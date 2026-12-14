@@ -4,9 +4,69 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Form } from 'antd'
 import dayjs from 'dayjs'
 import { useTaskStore } from '../stores'
-import type { CreateTaskData } from '../api/tasks'
+import type { CreateTaskData, TaskPlacement } from '../api/tasks'
 import { tasksApi } from '../api/tasks'
 import { taskContentForEditing } from '../utils/taskContent'
+
+/** 表单的「放置要求」简单模式（地域 + 必需标签）→ 后端 placement 对象。
+ *  留空则不传，保持「本机任意节点」的默认行为。 */
+/** 表单里的任务预算（token / 时长 / 成本 / 回合 / 下限 / 策略）→ 后端字段。
+ *  留空则显式传 null，表示「不限」。
+ *  同时产出 v2 ``budget`` 与旧三列：后端两者双向同步，旧客户端零破坏。 */
+export function buildBudget(values: any): {
+  token_budget: number | null
+  time_budget_seconds: number | null
+  budget_policy: { on_overrun: 'report' | 'stop' | 'ask'; note?: string } | null
+  budget: Record<string, number | string> | null
+} {
+  const tokens = values.token_budget
+  const minutes = values.time_budget_minutes
+  const cost = values.budget_cost_usd
+  const turns = values.budget_turns
+  const tokensMin = values.budget_tokens_min
+  const minutesMin = values.budget_minutes_min
+  const note = typeof values.budget_note === 'string' ? values.budget_note.trim() : ''
+  const onOverrun = values.budget_on_overrun === 'stop' ? 'stop'
+    : values.budget_on_overrun === 'ask' ? 'ask' : 'report'
+  const anyBudget = (typeof tokens === 'number' && tokens > 0)
+    || (typeof minutes === 'number' && minutes > 0)
+    || (typeof cost === 'number' && cost > 0)
+    || (typeof turns === 'number' && turns > 0)
+    || (typeof tokensMin === 'number' && tokensMin > 0)
+    || (typeof minutesMin === 'number' && minutesMin > 0)
+
+  const budget = anyBudget
+    ? {
+        ...(typeof tokens === 'number' && tokens > 0 ? { tokens_max: tokens } : {}),
+        ...(typeof minutes === 'number' && minutes > 0 ? { time_seconds_max: Math.round(minutes * 60) } : {}),
+        ...(typeof cost === 'number' && cost > 0 ? { cost_usd_max: cost } : {}),
+        ...(typeof turns === 'number' && turns > 0 ? { turns_max: turns } : {}),
+        ...(typeof tokensMin === 'number' && tokensMin > 0 ? { tokens_min: tokensMin } : {}),
+        ...(typeof minutesMin === 'number' && minutesMin > 0 ? { time_seconds_min: Math.round(minutesMin * 60) } : {}),
+        on_overrun: onOverrun,
+        ...(note ? { note } : {}),
+      }
+    : null
+
+  return {
+    token_budget: typeof tokens === 'number' && tokens > 0 ? tokens : null,
+    time_budget_seconds:
+      typeof minutes === 'number' && minutes > 0 ? Math.round(minutes * 60) : null,
+    // 没有实际预算时不传策略，避免无意义的默认值
+    budget_policy: anyBudget ? { on_overrun: onOverrun, ...(note ? { note } : {}) } : null,
+    budget,
+  }
+}
+
+function buildPlacement(values: any): TaskPlacement | undefined {
+  const placement: TaskPlacement = {}
+  const region = typeof values.node_region === 'string' ? values.node_region.trim() : ''
+  if (region) placement.region = region
+  const labels = (values.node_required_labels || []).map((v: string) => String(v).trim()).filter(Boolean)
+  if (labels.length) placement.required_node_labels = labels
+  return Object.keys(placement).length ? placement : undefined
+}
+
 
 interface CreateTaskHook {
 form: any
@@ -278,6 +338,22 @@ tags: editDraft.tags || task.tags,
 is_ai_task: editDraft.is_ai_task !== undefined ? editDraft.is_ai_task : task.is_ai_task,
 id: task.id,
 required_capabilities: editDraft.required_capabilities || task.required_capabilities || [],
+node_region: task.placement?.region || undefined,
+node_required_labels: task.placement?.required_node_labels || [],
+token_budget: task.token_budget ?? (task.budget?.tokens_max as number | undefined) ?? undefined,
+time_budget_minutes: (task.budget?.time_seconds_max as number | undefined)
+  ? Math.round((task.budget?.time_seconds_max as number) / 60)
+  : task.time_budget_seconds
+    ? Math.round(task.time_budget_seconds / 60)
+    : undefined,
+budget_cost_usd: (task.budget?.cost_usd_max as number | undefined) ?? undefined,
+budget_turns: (task.budget?.turns_max as number | undefined) ?? undefined,
+budget_tokens_min: (task.budget?.tokens_min as number | undefined) ?? undefined,
+budget_minutes_min: (task.budget?.time_seconds_min as number | undefined)
+  ? Math.round((task.budget?.time_seconds_min as number) / 60)
+  : undefined,
+budget_on_overrun: task.budget?.on_overrun || task.budget_policy?.on_overrun || 'report',
+budget_note: (task.budget?.note as string | undefined) || task.budget_policy?.note || '',
 assignees: formatParticipantsForForm(editDraft.assignees || task.assignees || []),
 mentions: formatParticipantsForForm(editDraft.mentions || task.mentions || []),
 revision: task.revision || 1,
@@ -313,6 +389,8 @@ due_date: values.due_date ? values.due_date.format('YYYY-MM-DD') : undefined,
 tags: values.tags || [],
 is_ai_task: values.is_ai_task || false,
 required_capabilities: values.required_capabilities || [],
+placement: buildPlacement(values),
+...buildBudget(values),
 assignees: parseParticipants(values.assignees),
 mentions: parseParticipants(values.mentions),
 expected_revision: values.revision,
@@ -358,6 +436,8 @@ due_date: values.due_date ? values.due_date.format('YYYY-MM-DD') : undefined,
 tags: values.tags || [],
 is_ai_task: values.is_ai_task || false,
 required_capabilities: values.required_capabilities || [],
+placement: buildPlacement(values),
+...buildBudget(values),
 assignees: parseParticipants(values.assignees),
 mentions: parseParticipants(values.mentions),
 expected_revision: values.revision,
@@ -405,6 +485,8 @@ due_date: values.due_date ? values.due_date.format('YYYY-MM-DD') : undefined,
 tags: values.tags || [],
 is_ai_task: values.is_ai_task || false,
 required_capabilities: values.required_capabilities || [],
+placement: buildPlacement(values),
+...buildBudget(values),
 assignees: parseParticipants(values.assignees),
 mentions: parseParticipants(values.mentions),
 }

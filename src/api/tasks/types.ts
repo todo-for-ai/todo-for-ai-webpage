@@ -51,6 +51,16 @@ export interface Task {
   ai_waiting_feedback?: boolean  // AI是否等待人类反馈
   parent_task_id?: number  // 父任务ID（子任务指向父任务）
   required_capabilities?: string[]  // Agent 能力要求
+  placement?: TaskPlacement  // 跨机器放置要求
+  /** 任务级预算（软约束）：给执行 Agent 的「这次能花多少」 */
+  token_budget?: number | null
+  time_budget_seconds?: number | null
+  budget_policy?: TaskBudgetPolicy | null
+  /** 预算 v2（max/min + 策略），写入 tasks.budget */
+  budget?: TaskBudget | null
+  budget_enforcement?: BudgetEnforcement | null
+  /** 服务端返回的预算现状（目标 + 已用/剩余/超支） */
+  budget_status?: TaskBudgetStatus | null
   subtask_count?: number  // 子任务总数
   subtask_done_count?: number  // 已完成子任务数
   project?: {
@@ -64,6 +74,71 @@ export interface Task {
     is_overdue: boolean
     days_until_due?: number
   }
+}
+
+export interface TaskBudgetPolicy {
+  /** 超预算动作：report=继续完成并说明用量；stop=到上限即停并汇报未完成；
+   *  ask=写审批事件交人决定是否追加额度 */
+  on_overrun?: 'report' | 'stop' | 'ask'
+  note?: string
+}
+
+/** 任务预算 v2 结构（写入 tasks.budget；与旧三列双向同步） */
+export interface TaskBudget {
+  tokens_max?: number
+  tokens_min?: number
+  time_seconds_max?: number
+  time_seconds_min?: number
+  cost_usd_max?: number
+  turns_max?: number
+  on_overrun?: 'report' | 'stop' | 'ask'
+  on_underflow?: 'report' | 'ask'
+  note?: string
+}
+
+/** 强制等级：metered > enforced > observed > unverified（服务端不允许静默降级） */
+export type BudgetEnforcement = 'metered' | 'enforced' | 'observed' | 'unverified'
+
+/** 任务预算现状（服务端 GET /tasks/<id> 的 budget_status 字段） */
+export interface TaskBudgetStatus {
+  has_budget: boolean
+  token_budget: number | null
+  time_budget_seconds: number | null
+  on_overrun?: 'report' | 'stop' | 'ask'
+  on_underflow?: 'report' | 'ask'
+  note?: string | null
+  used: { tokens: number; seconds: number; cost_usd?: number; turns?: number }
+  remaining: {
+    tokens: number | null
+    seconds: number | null
+    cost_usd?: number | null
+    turns?: number | null
+  }
+  usage_ratio?: {
+    tokens: number | null
+    seconds: number | null
+    cost_usd?: number | null
+    turns?: number | null
+  }
+  overrun: boolean
+  overrun_tokens: number
+  overrun_seconds: number
+  overrun_dimensions?: string[]
+  underflow?: boolean
+  underflow_dimensions?: string[]
+  enforcement?: BudgetEnforcement
+  enforcement_requested?: string | null
+  degraded?: boolean
+  degraded_reason?: string | null
+  limits?: Record<string, { max: number | null; min?: number | null; source?: string | null }>
+}
+
+export interface TaskPlacement {
+  region?: string
+  required_node_labels?: string[]
+  node_labels?: Record<string, string>
+  node_key?: string
+  prefer_region?: string
 }
 
 export interface CreateTaskData {
@@ -83,6 +158,12 @@ export interface CreateTaskData {
   creator_identifier?: string  // 添加creator_identifier属性
   parent_task_id?: number  // 父任务ID（创建子任务时传入）
   required_capabilities?: string[]  // Agent能力要求
+  placement?: TaskPlacement
+  token_budget?: number | null
+  time_budget_seconds?: number | null
+  budget_policy?: TaskBudgetPolicy | null
+  budget?: TaskBudget | null
+  budget_enforcement?: BudgetEnforcement | null
 }
 
 export interface UpdateTaskData {
@@ -101,6 +182,12 @@ export interface UpdateTaskData {
   related_files?: string[]  // 添加related_files属性
   created_by?: string  // 添加created_by属性
   required_capabilities?: string[]  // Agent能力要求
+  placement?: TaskPlacement
+  token_budget?: number | null
+  time_budget_seconds?: number | null
+  budget_policy?: TaskBudgetPolicy | null
+  budget?: TaskBudget | null
+  budget_enforcement?: BudgetEnforcement | null
 }
 
 export interface TaskQueryParams {

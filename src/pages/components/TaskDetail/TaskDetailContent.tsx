@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { Button, Card, Descriptions, Input, List, message, Popconfirm, Tag, Typography } from 'antd'
+import { Alert, Button, Card, Descriptions, Input, List, message, Popconfirm, Tag, Typography } from 'antd'
 import { DeleteOutlined, LinkOutlined, PlusOutlined, SaveOutlined } from '@ant-design/icons'
 import TaskIdBadge from '../../../components/TaskIdBadge'
 import { MarkdownEditor } from '../../../components/MarkdownEditor'
@@ -12,6 +12,20 @@ import { AgentTerminal } from './AgentTerminal'
 import SubtaskTree from '../../../components/Task/SubtaskTree'
 
 const { Paragraph, Text, Link } = Typography
+
+/** 跨站任务来源：标签约定是 ['federation', <delegation_id>, 'fed:<对端站点>']。
+ *  没有这一段时用户看到的只是普通标签，无法判断任务是从别的实例派来的。 */
+function parseFederationOrigin(tags?: string[]) {
+  if (!Array.isArray(tags) || !tags.includes('federation')) return null
+  const delegationId = tags.find(
+    (t) => typeof t === 'string' && t !== 'federation' && !t.startsWith('fed:'),
+  )
+  const fromSite = tags.find((t) => typeof t === 'string' && t.startsWith('fed:'))
+  return {
+    delegationId: delegationId || '',
+    fromSiteId: fromSite ? fromSite.slice(4) : '',
+  }
+}
 
 const statusColor = (s: string) =>
   s === 'done' ? 'green'
@@ -166,6 +180,31 @@ export const TaskDetailContent: React.FC<TaskDetailContentProps> = ({
       </div>
 
       <div style={{ flex: 2 }}>
+        {(() => {
+          const origin = parseFederationOrigin(task.tags)
+          if (!origin) return null
+          return (
+            <Alert
+              type="info"
+              showIcon
+              style={{ marginBottom: 8 }}
+              message="该任务由其他站点派发"
+              description={
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                  <Text>来源站点：{origin.fromSiteId || '（未记录）'}</Text>
+                  {origin.delegationId && (
+                    <Text type="secondary" copyable={{ text: origin.delegationId }}>
+                      委托编号：{origin.delegationId}
+                    </Text>
+                  )}
+                  <Text type="secondary">
+                    执行完成后结果会自动签名回传发起方；发起方撤回时本任务会被置为已取消。
+                  </Text>
+                </div>
+              }
+            />
+          )
+        })()}
         <Card title={tp('info.title')}>
           <Descriptions column={1} size="small">
             <Descriptions.Item label={tp('info.taskId')}>
@@ -204,6 +243,102 @@ export const TaskDetailContent: React.FC<TaskDetailContentProps> = ({
                 </div>
               </Descriptions.Item>
             )}
+            {(() => {
+              const status = task.budget_status
+              const b = task.budget
+              const tokensMax = status?.token_budget ?? b?.tokens_max ?? task.token_budget
+              const secondsMax = status?.time_budget_seconds ?? b?.time_seconds_max ?? task.time_budget_seconds
+              const costMax = b?.cost_usd_max ?? status?.limits?.cost_usd?.max
+              const turnsMax = b?.turns_max ?? status?.limits?.turns?.max
+              if (!tokensMax && !secondsMax && !costMax && !turnsMax) return null
+              const overrunPolicy = b?.on_overrun || task.budget_policy?.on_overrun || 'report'
+              return (
+                <Descriptions.Item label="任务预算">
+                  <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center' }}>
+                    {tokensMax ? (
+                      <Tag color="cyan">Token ≈ {Number(tokensMax).toLocaleString()}</Tag>
+                    ) : null}
+                    {secondsMax ? (
+                      <Tag color="gold">时长 ≈ {Math.round(Number(secondsMax) / 60)} 分钟</Tag>
+                    ) : null}
+                    {costMax ? <Tag color="blue">成本 ≤ ${Number(costMax).toFixed(2)}</Tag> : null}
+                    {turnsMax ? <Tag color="geekblue">回合 ≤ {turnsMax}</Tag> : null}
+                    {b?.tokens_min ? (
+                      <Tag color="green">Token ≥ {Number(b.tokens_min).toLocaleString()}</Tag>
+                    ) : null}
+                    {b?.time_seconds_min ? (
+                      <Tag color="green">时长 ≥ {Math.round(Number(b.time_seconds_min) / 60)} 分钟</Tag>
+                    ) : null}
+                    {overrunPolicy === 'stop' ? (
+                      <Tag color="volcano">到上限即停</Tag>
+                    ) : overrunPolicy === 'ask' ? (
+                      <Tag color="orange">超限走审批</Tag>
+                    ) : (
+                      <Tag>超限继续并说明</Tag>
+                    )}
+                    {(() => {
+                      if (!status) return null
+                      const used = status.used
+                      if (status.overrun) {
+                        const dims = status.overrun_dimensions || []
+                        return (
+                          <Tag color="red">
+                            已超支：{used.tokens.toLocaleString()} tokens
+                            {status.overrun_tokens ? `（+${status.overrun_tokens.toLocaleString()}）` : ''}
+                            {used.cost_usd ? ` · $${Number(used.cost_usd).toFixed(2)}` : ''}
+                            {used.turns ? ` · ${used.turns} 回合` : ''}
+                            {` · ${Math.round(used.seconds / 60)} 分钟`}
+                            {dims.length ? `（${dims.join('/')}）` : ''}
+                          </Tag>
+                        )
+                      }
+                      if (status.underflow) {
+                        return (
+                          <Tag color="lime">
+                            未达下限：{used.tokens.toLocaleString()} tokens
+                            {` · ${Math.round(used.seconds / 60)} 分钟`}
+                          </Tag>
+                        )
+                      }
+                      if (status.remaining?.tokens != null || used.tokens || used.seconds
+                          || used.cost_usd || used.turns) {
+                        return (
+                          <Tag color="green">
+                            已用 {used.tokens.toLocaleString()} tokens
+                            {status.remaining?.tokens != null
+                              ? `，剩余 ${Number(status.remaining.tokens).toLocaleString()}`
+                              : ''}
+                            {used.cost_usd ? ` · $${Number(used.cost_usd).toFixed(2)}` : ''}
+                            {used.turns ? ` · ${used.turns} 回合` : ''}
+                            {used.seconds ? ` · ${Math.round(used.seconds / 60)} 分钟` : ''}
+                          </Tag>
+                        )
+                      }
+                      return null
+                    })()}
+                    {/* 强制等级：让人看见这份预算是「真拦住」还是「只能事后问责」 */}
+                    {status?.enforcement ? (
+                      <Tag color={status.enforcement === 'metered'
+                        ? 'green'
+                        : status.enforcement === 'enforced' ? 'blue'
+                          : status.enforcement === 'observed' ? 'gold' : 'default'}>
+                        {status.enforcement === 'metered' ? '网关强制'
+                          : status.enforcement === 'enforced' ? '本地硬闸'
+                            : status.enforcement === 'observed' ? '仅可观测' : '未验证'}
+                      </Tag>
+                    ) : null}
+                    {status?.degraded ? (
+                      <Tag color="orange" title={status.degraded_reason || ''}>
+                        已降级
+                      </Tag>
+                    ) : null}
+                    {(b?.note || task.budget_policy?.note) ? (
+                      <Text type="secondary">{b?.note || task.budget_policy?.note}</Text>
+                    ) : null}
+                  </div>
+                </Descriptions.Item>
+              )
+            })()}
           </Descriptions>
         </Card>
 

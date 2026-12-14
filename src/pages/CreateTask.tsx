@@ -1,5 +1,5 @@
 import React, { useEffect, useCallback, useState } from 'react'
-import { Form, Input, DatePicker, Select, Button, Space, Card, Row, Col, Checkbox, Breadcrumb, message, Typography, Upload } from 'antd'
+import { Form, Input, InputNumber, DatePicker, Select, Button, Space, Card, Row, Col, Checkbox, Breadcrumb, message, Typography, Upload } from 'antd'
 import { SaveOutlined, ArrowLeftOutlined, HomeOutlined, PlusOutlined } from '@ant-design/icons'
 import type { UploadFile } from 'antd'
 import { useNavigate } from 'react-router-dom'
@@ -282,6 +282,33 @@ const CreateTask: React.FC = () => {
                   </Form.Item>
                 </Col>
                 <Col span={6}>
+                  <Form.Item
+                    label="放置要求（可选）"
+                    name="node_required_labels"
+                    tooltip="跨机器路由：指定任务必须由带这些标签的执行节点承接（如 gpu / builders）。留空表示任意节点"
+                  >
+                    <Select
+                      mode="tags"
+                      placeholder="如 gpu、builders"
+                      style={{ width: '100%' }}
+                      options={[
+                        { value: 'gpu', label: 'gpu' },
+                        { value: 'builders', label: 'builders' },
+                        { value: 'windows', label: 'windows' },
+                      ]}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={6}>
+                  <Form.Item
+                    label="节点地域（可选）"
+                    name="node_region"
+                    tooltip="跨机器路由：只把任务派给该地域的执行节点（如 cn-east）。留空表示不限"
+                  >
+                    <Input placeholder="如 cn-east" allowClear />
+                  </Form.Item>
+                </Col>
+                <Col span={6}>
                   <Form.Item label="Agent 能力要求" name="required_capabilities" tooltip="指定需要哪些能力的 Agent 来处理此任务，系统会优先分配匹配的 Agent">
                     <Select
                       mode="multiple"
@@ -300,6 +327,101 @@ const CreateTask: React.FC = () => {
                         { value: 'security', label: '安全' },
                       ]}
                     />
+                  </Form.Item>
+                </Col>
+              </Row>
+              <Row gutter={16}>
+                <Col span={6}>
+                  <Form.Item
+                    label="Token 预算上限（可选）"
+                    name="token_budget"
+                    tooltip="执行面强制上限（口径 input+output，不含缓存）：到上限即被拦截"
+                  >
+                    <InputNumber<number>
+                      min={0}
+                      placeholder="如 50000"
+                      style={{ width: '100%' }}
+                      formatter={(v) => (v ? `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '')}
+                      parser={(v) => Number((v || '').replace(/,/g, ''))}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={6}>
+                  <Form.Item
+                    label="时长预算上限（分钟）"
+                    name="time_budget_minutes"
+                    tooltip="硬超时：到上限即中止（report 策略下也生效）。留空表示不限"
+                  >
+                    <InputNumber min={0} placeholder="如 30" style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+                <Col span={6}>
+                  <Form.Item
+                    label="成本上限（美元）"
+                    name="budget_cost_usd"
+                    tooltip="引擎上报真实成本时生效（Claude Code 的 total_cost_usd）"
+                  >
+                    <InputNumber<number> min={0} step={0.1} placeholder="如 3" style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+                <Col span={6}>
+                  <Form.Item
+                    label="回合上限"
+                    name="budget_turns"
+                    tooltip="Claude Code 的 --max-turns 硬上限；其它引擎不支持则该维度不生效"
+                  >
+                    <InputNumber min={0} placeholder="如 20" style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+              </Row>
+              <Row gutter={16}>
+                <Col span={6}>
+                  <Form.Item
+                    label="Token 预算下限（可选）"
+                    name="budget_tokens_min"
+                    tooltip="软下限：低于该值且仍有实质工作可做时，执行者会被要求继续推进（防糊弄）"
+                  >
+                    <InputNumber<number>
+                      min={0}
+                      placeholder="如 20000"
+                      style={{ width: '100%' }}
+                      formatter={(v) => (v ? `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : '')}
+                      parser={(v) => Number((v || '').replace(/,/g, ''))}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={6}>
+                  <Form.Item
+                    label="时长预算下限（分钟）"
+                    name="budget_minutes_min"
+                    tooltip="软下限：用于研究型/长跑任务，避免过早收工"
+                  >
+                    <InputNumber min={0} placeholder="如 10" style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+                <Col span={6}>
+                  <Form.Item
+                    label="超预算时"
+                    name="budget_on_overrun"
+                    tooltip="report=继续完成并说明；stop=到上限即停；ask=写审批事件，由人决定是否追加额度"
+                  >
+                    <Select
+                      style={{ width: '100%' }}
+                      options={[
+                        { value: 'report', label: '继续完成并说明' },
+                        { value: 'stop', label: '到上限即停' },
+                        { value: 'ask', label: '暂停并走审批' },
+                      ]}
+                    />
+                  </Form.Item>
+                </Col>
+                <Col span={6}>
+                  <Form.Item
+                    label="预算备注（可选）"
+                    name="budget_note"
+                    tooltip="会随预算一起下发给 Agent，例如「先做核心链路」"
+                  >
+                    <Input placeholder="如 先做核心链路" allowClear maxLength={200} />
                   </Form.Item>
                 </Col>
               </Row>
