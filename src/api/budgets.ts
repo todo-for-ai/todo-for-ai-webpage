@@ -2,7 +2,7 @@
 import { apiClient } from './client/index.js'
 
 export type BudgetScopeType = 'agent' | 'project' | 'workspace'
-export type BudgetResource = 'tokens' | 'duration_minutes' | 'concurrent'
+export type BudgetResource = 'tokens' | 'cost_usd' | 'num_turns' | 'duration_minutes' | 'concurrent'
 export type BudgetPeriod = 'total' | 'daily' | 'weekly' | 'monthly'
 
 export interface BudgetUsage {

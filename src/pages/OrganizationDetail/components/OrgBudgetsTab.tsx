@@ -37,6 +37,8 @@ const SCOPE_OPTIONS: { value: BudgetScopeType; label: string }[] = [
 
 const RESOURCE_OPTIONS: { value: BudgetResource; label: string; unit: string }[] = [
   { value: 'tokens', label: 'Token 用量', unit: 'tokens' },
+  { value: 'cost_usd', label: '成本（美元）', unit: '美元' },
+  { value: 'num_turns', label: '回合数', unit: '回合' },
   { value: 'duration_minutes', label: '执行时长', unit: '分钟' },
   { value: 'concurrent', label: '并发执行数', unit: '个' },
 ]
@@ -59,6 +61,8 @@ const periodLabel = (period: string) =>
 
 export const OrgBudgetsTab = ({ organizationId, canManage = false }: OrgBudgetsTabProps) => {
   const [form] = Form.useForm()
+  // 成本资源允许小数上限；表单实时跟随所选资源
+  const resourceForForm = Form.useWatch('resource', form)
   const [budgets, setBudgets] = useState<Budget[]>([])
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -355,7 +359,12 @@ export const OrgBudgetsTab = ({ organizationId, canManage = false }: OrgBudgetsT
             name="limit_value"
             rules={[{ required: true, message: `请输入${scopeRefLabel === 'Agent' ? '' : ''}上限值` }]}
           >
-            <InputNumber min={1} precision={0} style={{ width: '100%' }} placeholder="正整数" />
+            <InputNumber<number>
+              min={1}
+              precision={resourceForForm === 'cost_usd' ? 2 : 0}
+              style={{ width: '100%' }}
+              placeholder={resourceForForm === 'cost_usd' ? '金额（美元，可带小数）' : '正整数'}
+            />
           </Form.Item>
         </Form>
       </Modal>
