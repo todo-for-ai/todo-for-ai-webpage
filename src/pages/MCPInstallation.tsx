@@ -179,9 +179,9 @@ const MCPInstallation: React.FC = () => {
                     value={toolset}
                     onChange={setToolset}
                     options={[
-                      { value: 'core', label: 'core（21，任务闭环）' },
-                      { value: 'standard', label: 'standard（42，含编排）' },
-                      { value: 'all', label: 'all（271，全量）' },
+                      { value: 'core', label: 'core（25，任务闭环）' },
+                      { value: 'standard', label: 'standard（47，含编排）' },
+                      { value: 'all', label: 'all（275，全量）' },
                     ]}
                     style={{ width: 220 }}
                   />
