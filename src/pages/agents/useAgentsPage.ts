@@ -38,6 +38,20 @@ export function useAgentsPage() {
   // Channels：频道/聊天领域块
   const channelsPanel = useAgentChannelsPanel()
 
+  // 收件箱/私信/推荐任务三小块
+  // 必须早于 dispatchPanel：后者在调用期（函数体内）解构 ctx，getter
+  // `loadInbox` 会立即求值 `inbox.loadInbox`；若 inbox 仍在其下方定义，
+  // 页面渲染即抛 "Cannot access 'inbox' before initialization" 白屏。
+  const inbox = useAgentInboxDmTasks()
+
+  // 以下三块同样必须早于 dispatchPanel：ctx getter 在调用期求值，
+  // 引用未初始化的 const 会抛 ReferenceError（TDZ）导致整页白屏。
+  const [feedbackForm] = Form.useForm()
+  // Agent 智能面板领域块
+  const intelligence = useAgentIntelligencePanel(selectedAgent, () => crud.loadAgents)
+  // 协作模板 + 知识库领域块
+  const collabKnowledge = useAgentCollabKnowledgePanel(selectedAgent, () => crud.loadAgents)
+
   // 派发面板领域块（经 getter 注入跨域依赖，保持实时读取）
   const dispatchPanel = useAgentDispatchPanel({
     get selectedAgent() { return selectedAgent },
@@ -73,22 +87,12 @@ export function useAgentsPage() {
     loadAssignments: dispatchPanel.loadAssignments,
   })
 
-  // 收件箱/私信/推荐任务三小块
-  const inbox = useAgentInboxDmTasks()
-
-  // Agent 智能面板领域块
-  const intelligence = useAgentIntelligencePanel(selectedAgent, () => crud.loadAgents)
-  // 协作模板 + 知识库领域块
-  const collabKnowledge = useAgentCollabKnowledgePanel(selectedAgent, () => crud.loadAgents)
-
   // 沙盒面板领域块
   const sandboxPanel = useAgentSandboxPanel()
   // Workflow step dynamic reconfiguration 域块
   const stepOverrides = useAgentStepOverrides()
   // Conflict detection & resolution 域块
   const conflicts = useAgentConflicts()
-
-  const [feedbackForm] = Form.useForm()
 
   useEffect(() => {
     crud.loadAgents()

@@ -12,6 +12,7 @@ import { Popover, Tooltip } from 'antd'
 import { BgColorsOutlined } from '@ant-design/icons'
 import { apiClient } from '../../api'
 import {
+  DEFAULT_PALETTE_ID,
   PALETTES,
   PALETTE_GROUPS,
   applyPalette,
@@ -38,11 +39,25 @@ export function PaletteSwitcher() {
       .get('/user-settings')
       .then((resp: any) => {
         // apiClient 已解包后端标准结构，data 本体或再包一层 data 都兼容
-        const serverTheme = resp?.theme || resp?.data?.theme
-        if (!cancelled && serverTheme && serverTheme !== readSavedPaletteId()) {
-          applyPalette(serverTheme)
-          savePaletteId(serverTheme)
-          setCurrent(serverTheme)
+        const rawTheme = resp?.theme || resp?.data?.theme
+        if (cancelled || !rawTheme) return
+        // 「谁是真相」：本机用户**主动选过**就以本机为准。
+        // 之前无条件以服务端为准，导致：本机换成深色后一刷新，又被服务端旧的
+        // 默认值覆盖回浅色（用户体感是「选的皮肤存不住」）。
+        // 旧默认值 sky 迁移为 super-mario，与服务端取值保持同一迁移口径。
+        const normalized = rawTheme === 'sky' ? DEFAULT_PALETTE_ID : rawTheme
+        const localChoice = readSavedPaletteId()
+        const hasLocalChoice = localChoice !== DEFAULT_PALETTE_ID
+        if (!hasLocalChoice) {
+          // 本机从未选过：跟随服务端（跨设备同步）
+          applyPalette(normalized)
+          savePaletteId(normalized)
+          setCurrent(normalized)
+        } else if (localChoice !== normalized) {
+          // 本机有明确选择：以本机为准，并把服务端拉齐，避免下次再冲突
+          applyPalette(localChoice)
+          setCurrent(localChoice)
+          apiClient.put('/user-settings', { theme: localChoice }).catch(() => {})
         }
       })
       .catch(() => {

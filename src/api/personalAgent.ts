@@ -1,0 +1,324 @@
+/**
+ * Personal Agent API —— 当前用户的个人代理（画像/记忆/同侪/私信/委托）。
+ *
+ * 所有端点都基于登录态，不需要显式传 agent_id。
+ */
+import { apiClient } from './client/index.js'
+
+export type DelegationStatus = 'pending' | 'accepted' | 'declined' | 'cancelled'
+
+export interface PersonalAgentOwner {
+  id: number
+  username: string
+  name: string
+  avatar_url?: string | null
+}
+
+export interface PersonalAgentAgentSummary {
+  id: number
+  name: string
+  display_name?: string | null
+  status?: string
+  kind?: string
+  capabilities?: string[]
+}
+
+export interface PersonalAgentProfile {
+  id: number
+  user_id: number
+  agent_id: number
+  workspace_id?: number | null
+  display_name?: string | null
+  persona?: string | null
+  language: string
+  timezone?: string | null
+  default_project_id?: number | null
+  auto_accept_delegations: boolean
+  delegation_policy?: Record<string, unknown> | null
+  settings?: Record<string, unknown> | null
+  is_enabled: boolean
+  provisioned_at?: string | null
+  created_at?: string
+  updated_at?: string
+  /** 首次调用自动创建时为 true */
+  created?: boolean
+  agent?: PersonalAgentAgentSummary
+  owner?: PersonalAgentOwner
+}
+
+export interface UpdatePersonalAgentInput {
+  display_name?: string
+  persona?: string
+  language?: string
+  timezone?: string
+  default_project_id?: number | null
+  auto_accept_delegations?: boolean
+  delegation_policy?: Record<string, unknown> | null
+  settings?: Record<string, unknown>
+  is_enabled?: boolean
+}
+
+export interface PersonalAgentMemory {
+  id: number
+  scope_type?: string
+  kind?: string
+  title?: string
+  content?: string
+  confidence?: number
+  human_edited?: boolean
+  created_at?: string
+  updated_at?: string
+  score?: number
+}
+
+export interface PersonalAgentContextSummary {
+  id: number | null
+  agent_id?: number
+  name?: string | null
+  display_name?: string | null
+  persona?: string | null
+  language?: string
+  timezone?: string | null
+  capabilities?: string[]
+  status?: string | null
+  last_seen_at?: string | null
+  workspace_id?: number | null
+  auto_accept_delegations?: boolean
+}
+
+export interface PersonalAgentRecallHit {
+  kind?: string
+  title?: string
+  snippet?: string
+  score?: number
+  scope?: string
+}
+
+export interface PersonalAgentContext {
+  personal_agent: PersonalAgentContextSummary
+  owner: PersonalAgentOwner
+  default_project_id?: number | null
+  pending_delegations: { incoming: number; outgoing: number }
+  active_assignments: Array<{
+    id: number
+    task_id: number
+    state?: string
+    task?: { id: number; title?: string; status?: string }
+    created_at?: string
+  }>
+  memories: PersonalAgentMemory[]
+  memory_hits?: PersonalAgentRecallHit[]
+}
+
+export interface PersonalAgentPeer extends PersonalAgentProfile {
+  owner?: PersonalAgentOwner
+}
+
+export interface PersonalAgentMessage {
+  id: number
+  from_user_id: number
+  from_agent_id: number
+  to_user_id: number
+  to_agent_id: number
+  task_id?: number | null
+  content: string
+  payload?: Record<string, unknown> | null
+  read_at?: string | null
+  unread: boolean
+  direction?: 'incoming' | 'outgoing'
+  from_agent_name?: string | null
+  to_agent_name?: string | null
+  created_at?: string
+  task?: { id: number; title: string; status?: string }
+}
+
+export interface PersonalAgentMessagePage {
+  items: PersonalAgentMessage[]
+  pagination: {
+    page: number
+    per_page: number
+    total: number
+    has_prev: boolean
+    has_next: boolean
+  }
+  unread_count: number
+}
+
+export interface PersonalAgentDelegation {
+  id: number
+  task_id: number
+  from_user_id: number
+  from_agent_id: number
+  to_user_id: number
+  to_agent_id: number
+  status: DelegationStatus
+  note?: string | null
+  assignment_id?: number | null
+  decided_at?: string | null
+  created_at?: string
+  updated_at?: string
+  task?: {
+    id: number
+    title: string
+    status?: string
+    priority?: string
+    project_id?: number
+  }
+  from_agent_name?: string | null
+  to_agent_name?: string | null
+}
+
+function buildQuery(params: Record<string, unknown>): string {
+  const search = new URLSearchParams()
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      search.append(key, String(value))
+    }
+  })
+  const query = search.toString()
+  return query ? `?${query}` : ''
+}
+
+class PersonalAgentApi {
+  async getMyAgent(workspaceId?: number): Promise<PersonalAgentProfile> {
+    return apiClient.get<PersonalAgentProfile>(
+      `/agents/personal${buildQuery({ workspace_id: workspaceId })}`
+    )
+  }
+
+  async updateMyAgent(data: UpdatePersonalAgentInput): Promise<PersonalAgentProfile> {
+    return apiClient.put<PersonalAgentProfile>('/agents/personal', data)
+  }
+
+  async getContext(query?: string, memoryLimit = 10): Promise<PersonalAgentContext> {
+    return apiClient.get<PersonalAgentContext>(
+      `/agents/personal/context${buildQuery({ query, memory_limit: memoryLimit })}`
+    )
+  }
+
+  async discover(params?: {
+    workspace_id?: number
+    search?: string
+    limit?: number
+  }): Promise<{ items: PersonalAgentPeer[]; total: number }> {
+    return apiClient.get<{ items: PersonalAgentPeer[]; total: number }>(
+      `/agents/personal/discover${buildQuery(params || {})}`
+    )
+  }
+
+  async listMemories(params?: {
+    query?: string
+    kind?: string
+    limit?: number
+  }): Promise<{ items: PersonalAgentMemory[]; total: number }> {
+    return apiClient.get<{ items: PersonalAgentMemory[]; total: number }>(
+      `/agents/personal/memories${buildQuery(params || {})}`
+    )
+  }
+
+  async addMemory(data: {
+    title: string
+    content: string
+    kind?: string
+    confidence?: number
+  }): Promise<{ created: boolean; memory: PersonalAgentMemory }> {
+    return apiClient.post<{ created: boolean; memory: PersonalAgentMemory }>(
+      '/agents/personal/memories',
+      data
+    )
+  }
+
+  async forgetMemory(memoryId: number): Promise<{ id: number; forgotten: boolean }> {
+    return apiClient.delete<{ id: number; forgotten: boolean }>(
+      `/agents/personal/memories/${memoryId}`
+    )
+  }
+
+  async message(data: {
+    content: string
+    to_user_id?: number
+    to_agent_id?: number
+    task_id?: number
+    metadata?: Record<string, unknown>
+  }): Promise<{ delivered: boolean; to_agent_id: number; to_user_id: number }> {
+    return apiClient.post('/agents/personal/message', data)
+  }
+
+  async listMessages(params?: {
+    direction?: 'incoming' | 'outgoing' | 'all'
+    peer_user_id?: number
+    task_id?: number
+    unread_only?: boolean
+    page?: number
+    per_page?: number
+  }): Promise<PersonalAgentMessagePage> {
+    return apiClient.get<PersonalAgentMessagePage>(
+      `/agents/personal/messages${buildQuery(params || {})}`
+    )
+  }
+
+  async readMessage(messageId: number): Promise<PersonalAgentMessage> {
+    return apiClient.post<PersonalAgentMessage>(
+      `/agents/personal/messages/${messageId}/read`
+    )
+  }
+
+  async readMessages(data: {
+    message_ids?: number[]
+    peer_user_id?: number
+    all?: boolean
+  }): Promise<{ updated: number; unread_count: number }> {
+    return apiClient.post<{ updated: number; unread_count: number }>(
+      '/agents/personal/messages/read',
+      data
+    )
+  }
+
+  async createDelegation(data: {
+    task_id: number
+    to_user_id?: number
+    to_agent_id?: number
+    note?: string
+  }): Promise<PersonalAgentDelegation> {
+    return apiClient.post<PersonalAgentDelegation>('/agents/personal/delegations', data)
+  }
+
+  async listDelegations(params?: {
+    direction?: 'incoming' | 'outgoing'
+    status?: DelegationStatus
+    page?: number
+    per_page?: number
+  }): Promise<{
+    items: PersonalAgentDelegation[]
+    pagination: {
+      page: number
+      per_page: number
+      total: number
+      has_prev: boolean
+      has_next: boolean
+    }
+  }> {
+    return apiClient.get(
+      `/agents/personal/delegations${buildQuery(params || {})}`
+    )
+  }
+
+  async decideDelegation(
+    delegationId: number,
+    decision: 'accept' | 'decline',
+    note?: string
+  ): Promise<PersonalAgentDelegation> {
+    return apiClient.post<PersonalAgentDelegation>(
+      `/agents/personal/delegations/${delegationId}/${decision}`,
+      note ? { note } : {}
+    )
+  }
+
+  async cancelDelegation(delegationId: number): Promise<PersonalAgentDelegation> {
+    return apiClient.post<PersonalAgentDelegation>(
+      `/agents/personal/delegations/${delegationId}/cancel`
+    )
+  }
+}
+
+export const personalAgentApi = new PersonalAgentApi()

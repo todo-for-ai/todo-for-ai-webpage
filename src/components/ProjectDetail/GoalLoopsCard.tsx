@@ -146,11 +146,24 @@ export function GoalLoopsCard({ projectId, overview, canManage }: GoalLoopsCardP
       title: tp('goalLoop.colStatus'),
       dataIndex: 'status',
       width: 120,
-      render: (status: string) => (
-        <Tooltip title={tp(`goalLoop.statusHint.${status}`)}>
-          <Tag color={statusMeta(status).color}>{tp(`goalLoop.status.${status}`)}</Tag>
-        </Tooltip>
-      ),
+      render: (status: string, record) => {
+        // 「等待执行者」不是故障：Agent 暂时离线，循环会在它上线后自动继续。
+        // 单独标出来，避免用户看到 last_error 里的 awaiting 字样误以为卡死。
+        const awaiting = status === 'running' && String(record.last_error || '')
+          .startsWith('awaiting_online_executor')
+        return (
+          <Space size={4}>
+            <Tooltip title={tp(`goalLoop.statusHint.${status}`)}>
+              <Tag color={statusMeta(status).color}>{tp(`goalLoop.status.${status}`)}</Tag>
+            </Tooltip>
+            {awaiting && (
+              <Tooltip title="Agent 当前离线，循环会等待它上线后自动继续（不算受阻）">
+                <Tag color="cyan">等待执行者</Tag>
+              </Tooltip>
+            )}
+          </Space>
+        )
+      },
     },
     {
       title: tp('goalLoop.colRounds'),

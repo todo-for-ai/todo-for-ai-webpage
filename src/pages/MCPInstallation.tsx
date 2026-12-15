@@ -1,17 +1,46 @@
 import React, { useEffect, useState } from 'react'
-import { Alert, Card, List, Tabs, Typography } from 'antd'
-import { ApiOutlined } from '@ant-design/icons'
+import { Alert, Button, Card, Input, List, Select, Space, Tabs, Tag, Typography, message } from 'antd'
+import { ApiOutlined, CopyOutlined, RobotOutlined } from '@ant-design/icons'
 import { useSearchParams } from 'react-router-dom'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
 import { PageIntro } from '../components/common/PageIntro'
 
 const { Title, Paragraph, Text } = Typography
 
-const validTabs = ['skill', 'mcp', 'openclaw']
+/** 生成客户端可复制的配置（令牌由用户粘贴，不预填，避免在页面里暴露） */
+function buildClientConfig(client: string, token: string, baseUrl: string, toolset: string) {
+  const env = {
+    TODO_API_TOKEN: token || '<你的 API 令牌>',
+    TODO_API_BASE_URL: baseUrl,
+    TODO_MCP_TOOLSET: toolset,
+  }
+  if (client === 'claude-code') {
+    return `claude mcp add todo-for-ai \\\n  --env TODO_API_TOKEN=${env.TODO_API_TOKEN} \\\n  --env TODO_API_BASE_URL=${env.TODO_API_BASE_URL} \\\n  --env TODO_MCP_TOOLSET=${env.TODO_MCP_TOOLSET} \\\n  -- npx -y @todo-for-ai/mcp`
+  }
+  if (client === 'codex') {
+    return `[mcp_servers.todo-for-ai]\ncommand = "npx"\nargs = ["-y", "@todo-for-ai/mcp"]\n\n[mcp_servers.todo-for-ai.env]\nTODO_API_TOKEN = "${env.TODO_API_TOKEN}"\nTODO_API_BASE_URL = "${env.TODO_API_BASE_URL}"\nTODO_MCP_TOOLSET = "${env.TODO_MCP_TOOLSET}"`
+  }
+  // cursor / claude desktop 共用 JSON
+  return JSON.stringify({
+    mcpServers: {
+      'todo-for-ai': {
+        command: 'npx',
+        args: ['-y', '@todo-for-ai/mcp'],
+        env,
+      },
+    },
+  }, null, 2)
+}
+
+const validTabs = ['skill', 'mcp', 'clients', 'openclaw']
 
 const MCPInstallation: React.FC = () => {
   const { tp, tc } = usePageTranslation('mcpInstallation')
   const [searchParams, setSearchParams] = useSearchParams()
+  const [clientKind, setClientKind] = useState<'claude-code' | 'codex' | 'json'>('claude-code')
+  const [toolset, setToolset] = useState('standard')
+  const [tokenInput, setTokenInput] = useState('')
+  const apiBaseUrl = `${window.location.origin}/todo-for-ai/api/v1`
   const [activeTab, setActiveTab] = useState(() => {
     const tabParam = searchParams.get('tab')
     return validTabs.includes(tabParam || '') ? tabParam! : 'skill'
@@ -108,6 +137,90 @@ const MCPInstallation: React.FC = () => {
                 ]}
                 renderItem={(item) => <List.Item>{item}</List.Item>}
               />
+            </Card>
+          )
+        },
+        {
+          key: 'clients',
+          label: 'Claude Code / Codex',
+          children: (
+            <Card>
+              <Title level={4}>
+                <RobotOutlined style={{ marginRight: 8 }} />
+                把 Claude Code / Codex / Cursor 接进来
+              </Title>
+              <Paragraph>
+                本平台的 MCP 服务是 <Text strong>stdio</Text> 模式：客户端把
+                <Text code>npx -y @todo-for-ai/mcp</Text> 当子进程拉起即可，
+                <Text strong>不要</Text>填一个 URL。
+              </Paragraph>
+              <Alert
+                type="warning"
+                showIcon
+                style={{ marginBottom: 16 }}
+                message="令牌不要写进命令行参数"
+                description="实测 --api-token 会出现在 ps 输出里。请用下面的 env 配置；令牌只显示一次，粘贴后由客户端保存。"
+              />
+              <Space direction="vertical" style={{ width: '100%' }} size="middle">
+                <Space wrap>
+                  <span>客户端：</span>
+                  <Select
+                    value={clientKind}
+                    onChange={setClientKind}
+                    options={[
+                      { value: 'claude-code', label: 'Claude Code' },
+                      { value: 'codex', label: 'Codex' },
+                      { value: 'json', label: 'Cursor / Claude Desktop (JSON)' },
+                    ]}
+                    style={{ width: 240 }}
+                  />
+                  <span>工具集：</span>
+                  <Select
+                    value={toolset}
+                    onChange={setToolset}
+                    options={[
+                      { value: 'core', label: 'core（21，任务闭环）' },
+                      { value: 'standard', label: 'standard（42，含编排）' },
+                      { value: 'all', label: 'all（271，全量）' },
+                    ]}
+                    style={{ width: 220 }}
+                  />
+                </Space>
+                <Space wrap>
+                  <span>API 令牌：</span>
+                  <Input.Password
+                    value={tokenInput}
+                    onChange={(e) => setTokenInput(e.target.value)}
+                    placeholder="粘贴你的 todo4ai-… 令牌（仅用于生成本地配置）"
+                    style={{ width: 360 }}
+                  />
+                  <Text type="secondary">令牌不会发往服务端</Text>
+                </Space>
+                <Card size="small" title={<Space><Tag>配置</Tag><Text type="secondary">API: {apiBaseUrl}</Text></Space>}>
+                  <pre style={{
+                    whiteSpace: 'pre-wrap', wordBreak: 'break-all', margin: 0,
+                    fontSize: 12, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+                  }}>
+                    {buildClientConfig(clientKind, tokenInput, apiBaseUrl, toolset)}
+                  </pre>
+                  <Button
+                    size="small"
+                    icon={<CopyOutlined />}
+                    style={{ marginTop: 8 }}
+                    onClick={() => {
+                      navigator.clipboard?.writeText(
+                        buildClientConfig(clientKind, tokenInput, apiBaseUrl, toolset))
+                      message.success('已复制')
+                    }}
+                  >
+                    复制配置
+                  </Button>
+                </Card>
+                <Paragraph type="secondary">
+                  更多细节（常见问题、跨站协作用法）见仓库
+                  <Text code>docs/AI_CLIENT_INTEGRATION.md</Text>。
+                </Paragraph>
+              </Space>
             </Card>
           )
         },

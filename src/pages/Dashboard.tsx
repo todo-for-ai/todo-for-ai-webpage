@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Typography, Card, Row, Col, Statistic, Spin, message, List, Tag, Select, Table, Tooltip, Empty, Space, Button, Popconfirm, Modal, DatePicker, Segmented, Input, InputNumber, Dropdown, Checkbox, Slider, Badge, Alert } from 'antd'
+import { Typography, Card, Row, Col, Statistic, Spin, message, List, Tag, Select, Table, Tooltip, Empty, Space, Button, Popconfirm, Modal, DatePicker, Segmented, Input, InputNumber, Dropdown, Checkbox, Slider, Badge, Alert, Collapse } from 'antd'
 import {
   ProjectOutlined,
   CheckSquareOutlined,
@@ -37,6 +37,7 @@ import SecurityTrendSection from '../components/SecurityTrendSection'
 import SecurityEventListItem from '../components/SecurityEventListItem'
 import SecurityEventDetailModal from '../components/SecurityEventDetailModal'
 import CollabGraphCard from './dashboard/CollabGraphCard'
+import WorkbenchShell from './dashboard/WorkbenchShell'
 import TimelineReplayCard from './dashboard/TimelineReplayCard'
 import { useDashboardData } from './dashboard/useDashboardData'
 import RecentProjectsTasksCard from './dashboard/RecentProjectsTasksCard'
@@ -270,18 +271,29 @@ agentCollaboration,
         </Paragraph>
       </div>
 
-      <Title level={4} style={{ marginTop: 0 }}>
-        {tp('sections.ownedScope')}
-      </Title>
-      <AgentStatsRow
-        loading={ loading }
-        owned={ owned }
-        stats={ stats }
-      />
+      {/* 第一屏：今天要做的事。指标墙下移到折叠区，行动优先于观测。 */}
+      <WorkbenchShell />
 
-      {/* Agent 协作概览 */}
-      <CollabOverviewRow
-        agentCollaboration={ agentCollaboration }
+      <Collapse
+        bordered={false}
+        style={{ marginTop: 16, background: 'transparent' }}
+        items={[{
+          key: 'ops',
+          label: <Text strong>平台运营指标（点开查看全量统计）</Text>,
+          children: (
+            <>
+              <Title level={4} style={{ marginTop: 0 }}>
+                {tp('sections.ownedScope')}
+              </Title>
+              <AgentStatsRow
+                loading={ loading }
+                owned={ owned }
+                stats={ stats }
+              />
+
+              {/* Agent 协作概览 */}
+              <CollabOverviewRow
+                agentCollaboration={ agentCollaboration }
         hasExpiredLeases={ hasExpiredLeases }
         reviewOrExpiredAssignments={ reviewOrExpiredAssignments }
       />
@@ -417,6 +429,11 @@ agentCollaboration,
         orchestrationLoading={orchestrationLoading}
         onRun={runOrchestration}
         onOpenHistory={openHistory}
+      />
+
+            </>
+          ),
+        }]}
       />
 
       {/* 编排运行历史 */}

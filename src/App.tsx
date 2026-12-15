@@ -11,6 +11,8 @@ import PageTracker from './components/PageTracker'
 import {
   Dashboard,
   CommandCenter,
+  PersonalAgentPage,
+  SiteFederationPage,
   DeploymentGuide,
   SystemMonitor,
   Projects,
@@ -122,6 +124,8 @@ function App() {
               <Route path="integrations" element={<Integrations />} />
               <Route path="workflows" element={<Workflows />} />
               <Route path="command-center" element={<CommandCenter />} />
+              <Route path="personal-agent" element={<PersonalAgentPage />} />
+              <Route path="site-federation" element={<SiteFederationPage />} />
               <Route path="projects" element={<Projects />} />
               <Route path="organizations" element={<Organizations />} />
               <Route path="organizations/:organizationId" element={<OrganizationDetail />} />

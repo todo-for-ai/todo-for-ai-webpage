@@ -6,11 +6,12 @@
   right: 0;
   z-index: 1000;
   padding: 0 24px;
-  background: #fff;
+  background: var(--mario-white, #fff);
+  color: var(--mario-black, #1f2430);
   display: flex;
   align-items: center;
   justify-content: center; /* 居中对齐 */
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid rgba(120, 130, 145, 0.22);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   height: 64px;
 }
@@ -112,10 +113,22 @@
   }
 }
 
-/* 菜单项激活状态 */
+/* 菜单项激活状态：选中底用主色的低透明度叠加，深色皮肤下不会出现亮白块 */
 .top-navigation .ant-menu-item-selected {
-  background-color: #f0faf5 !important;
-  /* 移除重复的下划线，Ant Design已经提供了默认的下划线效果 */
+  background-color: color-mix(in srgb, var(--mario-green, #00b96b) 14%, transparent) !important;
+  color: var(--mario-black, inherit) !important;
+}
+.top-navigation .ant-menu-item,
+.top-navigation .ant-menu-submenu-title {
+  color: var(--mario-black, rgba(0, 0, 0, 0.88));
+}
+.top-navigation .ant-menu-item-selected::after {
+  border-bottom-color: var(--mario-green, #00b96b) !important;
+}
+
+/* Logo 标题 / 说明文字随皮肤墨色 */
+.top-navigation .logo-section .ant-typography {
+  color: var(--mario-green-dark, #00b96b);
 }
 
 /* Logo区域悬停效果 */
@@ -126,6 +139,6 @@
 
 /* 文档链接悬停效果 */
 .top-navigation .ant-btn:hover {
-  color: #00b96b !important;
-  background-color: #f0f8ff !important;
+  color: var(--mario-green-dark, #00b96b) !important;
+  background-color: color-mix(in srgb, var(--mario-blue, #00b96b) 10%, transparent) !important;
 }

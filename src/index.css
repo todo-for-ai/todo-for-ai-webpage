@@ -166,7 +166,7 @@ a:active {
 .user-name {
   font-size: 14px;
   font-weight: 500;
-  color: #262626;
+  color: var(--mario-black, #262626);
   line-height: 1.2;
   margin: 0;
   /* 重复原则：统一的字体样式 */
@@ -189,34 +189,46 @@ a:active {
   min-height: calc(100vh - 64px);
 }
 
+/*
+ * 通用页面外壳 —— 全部取自皮肤变量（--mario-white / --mario-black）。
+ *
+ * 此前这里写死 #fff 面板与 #e8e8e8 边框：40+ 套皮肤里有近半是深色底，
+ * 换到深色皮肤后页面容器仍是白面板，墨色文字变量却是浅色 → 浅字白底，
+ * 整页不可读。改用变量后浅色皮肤视觉等价，深色皮肤跟随面板/墨色。
+ * 边框用墨色低透明度而不是固定灰，同样避免深色皮肤下出现亮边。
+ */
 .page-container {
   padding: 32px;
-  background: #fff;
+  background: var(--mario-white, #fff);
+  color: var(--mario-black, rgba(0, 0, 0, 0.88));
   margin: 16px;
   border-radius: 6px;
-  border: 1px solid #e8e8e8;
-  box-shadow: none;
+  border: 1px solid rgba(120, 130, 145, 0.22);
+  border-color: color-mix(in srgb, var(--mario-black, #1f2430) 14%, transparent);
+  box-shadow: 0 1px 3px rgba(31, 36, 48, 0.06);
 }
 
 .page-header {
   margin-bottom: 16px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid rgba(120, 130, 145, 0.2);
 }
 
 .page-title {
   font-size: 20px;
   font-weight: 600;
-  color: rgba(0, 0, 0, 0.88);
+  /* antd Typography.Title 自带 color，必须显式覆盖否则深色皮肤下仍是深墨色 */
+  color: var(--mario-black, rgba(0, 0, 0, 0.88)) !important;
   margin: 0;
 }
 
 .page-description {
-  color: rgba(0, 0, 0, 0.65);
+  color: var(--mario-black, rgba(0, 0, 0, 0.65)) !important;
+  opacity: 0.72;
   margin-top: 2px;
   margin-bottom: 0;
   font-size: 12px;
-  line-height: 1.3;
+  line-height: 1.5;
 }
 
 
@@ -273,7 +285,7 @@ a:active {
   margin-bottom: 4px;
   font-size: 14px;
   line-height: 1.4;
-  color: #262626;
+  color: var(--mario-black, #262626);
 }
 
 .kanban-card-description {

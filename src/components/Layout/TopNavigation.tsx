@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect, useRef, useCallback } from 'react'
-import { Layout, Menu, Typography } from 'antd'
+import { Button, Dropdown, Layout, Menu, Typography } from 'antd'
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import {
   DashboardOutlined,
@@ -11,7 +11,10 @@ import {
   PushpinOutlined,
   ControlOutlined,
   CloudServerOutlined,
-  CodeOutlined
+  CloudSyncOutlined,
+  CodeOutlined,
+  RobotOutlined,
+  DownOutlined
 } from '@ant-design/icons'
 import { UserAvatar } from '../UserProfile'
 import NotificationBell from '../NotificationBell'
@@ -133,31 +136,47 @@ const TopNavigation: React.FC = () => {
     const taskCount = taskCounts.find(tc => tc.project_id === projectId)
     return taskCount?.pending_tasks || 0
   }
-  const mainMenuItems = [
+  // 导航层级：先给 5 个高频入口，其余收进「更多」分组。
+  // 之前 9 项平铺 + 中英文混杂（Agents / Workflows / 个人代理 / 站点联邦），
+  // 用户很难建立「平台是干什么的」心智；分组后一级菜单只保留动作路径。
+  const primaryMenuItems = [
     {
       key: '/todo-for-ai/pages',
       icon: <DashboardOutlined />,
-      label: tn('menu.dashboard'),
+      label: '首页',
     },
     {
       key: '/todo-for-ai/pages/projects',
       icon: <ProjectOutlined />,
-      label: tn('menu.projects'),
+      label: '项目',
     },
     {
       key: '/todo-for-ai/pages/agents',
       icon: <ApiOutlined />,
-      label: 'Agents',
+      label: 'Agent',
     },
     {
       key: '/todo-for-ai/pages/workflows',
       icon: <ApartmentOutlined />,
-      label: 'Workflows',
+      label: '工作流',
     },
     {
       key: '/todo-for-ai/pages/command-center',
       icon: <ControlOutlined />,
       label: '指挥中心',
+    },
+  ]
+
+  const moreMenuItems = [
+    {
+      key: '/todo-for-ai/pages/personal-agent',
+      icon: <RobotOutlined />,
+      label: '个人代理',
+    },
+    {
+      key: '/todo-for-ai/pages/site-federation',
+      icon: <CloudSyncOutlined />,
+      label: '站点联邦',
     },
     {
       key: '/todo-for-ai/pages/console',
@@ -166,7 +185,7 @@ const TopNavigation: React.FC = () => {
     },
     {
       key: '/todo-for-ai/pages/integrations',
-      icon: <ApiOutlined />,
+      icon: <AppstoreOutlined />,
       label: '集成中心',
     },
     ...(isAdmin && setupComplete === false
@@ -181,51 +200,38 @@ const TopNavigation: React.FC = () => {
     ...pinnedProjects.map(pin => {
       const projectId = pin.project?.id || pin.project_id
       const taskCount = getProjectTaskCount(projectId)
-      const projectColor = pin.project?.color || '#00b96b'
+      const projectColor = pin.project?.color || 'var(--mario-blue)'
       return {
         key: `/todo-for-ai/pages/projects/${projectId}`,
         icon: <PushpinOutlined style={{ color: projectColor }} />,
         label: (
-          <span
-            style={{
-              position: 'relative',
-              display: 'inline-block',
-              lineHeight: '1.2'
-            }}
-          >
-            <span style={{ position: 'relative', display: 'inline-block' }}>
-              {pin.project?.name || tn('menu.pinnedProject', { projectId: pin.project_id })}
-              {taskCount > 0 && (
-                <span
-                  style={{
-                    position: 'absolute',
-                    top: '100%',
-                    left: '100%',
-                    transform: 'translate(-50%, -50%)',
-                    backgroundColor: projectColor,
-                    color: '#fff',
-                    fontSize: '10px',
-                    minWidth: '16px',
-                    height: '16px',
-                    lineHeight: '16px',
-                    borderRadius: '8px',
-                    boxShadow: '0 0 0 1px #fff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontWeight: 'bold',
-                    zIndex: 1
-                  }}
-                >
-                  {taskCount}
-                </span>
-              )}
-            </span>
+          <span style={{ position: 'relative', display: 'inline-block', lineHeight: '1.2' }}>
+            {pin.project?.name || tn('menu.pinnedProject', { projectId: pin.project_id })}
+            {taskCount > 0 && (
+              <span
+                style={{
+                  position: 'absolute', top: '-4px', left: '100%',
+                  transform: 'translateX(2px)',
+                  backgroundColor: projectColor, color: '#fff',
+                  fontSize: '10px', minWidth: '16px', height: '16px', lineHeight: '16px',
+                  borderRadius: '8px', padding: '0 4px',
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                  fontWeight: 'bold',
+                }}
+              >
+                {taskCount}
+              </span>
+            )}
           </span>
         ),
       }
-    })
+    }),
   ]
+
+  // 一级菜单左侧 5 项；「更多」用下拉承接其余入口与 pinned 项目
+  const hasMore = moreMenuItems.length > 0
+  const moreActive = moreMenuItems.some(it => location.pathname.startsWith(it.key))
+
   const handleMenuClick = ({ key }: { key: string }) => {
     navigate(key)
   }
@@ -287,11 +293,13 @@ const TopNavigation: React.FC = () => {
         right: 0,
         zIndex: 1000,
         padding: '0 24px',
-        background: '#fff',
+        // 背景/描边取皮肤变量：白底写死会让深色皮肤下导航与内容区脱节
+        background: 'var(--mario-white, #fff)',
+        color: 'var(--mario-black, #1f2430)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center', // 改为居中对齐
-        borderBottom: '1px solid #f0f0f0',
+        borderBottom: '1px solid color-mix(in srgb, var(--mario-black, #1f2430) 12%, transparent)',
         boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
         height: '64px',
       }}
@@ -314,7 +322,7 @@ const TopNavigation: React.FC = () => {
           level={4}
           style={{
             margin: 0,
-            color: '#00b96b',
+            color: 'var(--mario-green-dark, #00b96b)',
             fontSize: '18px',
             fontWeight: 600
           }}
@@ -328,22 +336,32 @@ const TopNavigation: React.FC = () => {
         alignItems: 'center',
         flex: '1',
         justifyContent: 'center',
-        maxWidth: 'calc(100% - 400px)' // 为左右两侧留出空间
+        gap: 4,
       }}>
-        {/* 主要菜单 */}
+        {/* 主要菜单（5 个高频入口） */}
         <Menu
           mode="horizontal"
           selectedKeys={getSelectedKeys()}
-          items={mainMenuItems}
+          items={primaryMenuItems}
           onClick={handleMenuClick}
-          style={{
-            border: 'none',
-            background: 'transparent',
-            minWidth: 'auto',
-            flex: '1 1 auto'
-          }}
-          overflowedIndicator={null}
+          style={{ border: 'none', background: 'transparent', minWidth: 'auto' }}
         />
+        {hasMore && (
+          <Dropdown
+            menu={{
+              items: moreMenuItems.map(it => ({ ...it, label: it.label })),
+              onClick: ({ key }) => navigate(key),
+            }}
+            trigger={['click']}
+          >
+            <Button
+              type="text"
+              style={{ color: moreActive ? 'var(--mario-green-dark)' : undefined, marginLeft: 4 }}
+            >
+              更多 <DownOutlined style={{ fontSize: 10 }} />
+            </Button>
+          </Dropdown>
+        )}
       </div>
       {/* GitHub徽标 - 紧贴右上角的倒三角形设计 */}
       <GitHubBadge
@@ -376,7 +394,9 @@ const TopNavigation: React.FC = () => {
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              color: location.pathname === '/todo-for-ai/pages/mcp-installation' ? '#00b96b' : '#666',
+              color: location.pathname === '/todo-for-ai/pages/mcp-installation'
+                ? 'var(--mario-green-dark, #00b96b)'
+                : 'var(--mario-black, #666)',
               fontWeight: location.pathname === '/todo-for-ai/pages/mcp-installation' ? 500 : 400,
             }}
           >
