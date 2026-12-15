@@ -4,10 +4,12 @@ import {
   Button,
   Card,
   Form,
+  Divider,
   InputNumber,
+  List,
+  Popconfirm,
   message,
   Modal,
-  Popconfirm,
   Progress,
   Select,
   Space,
@@ -19,6 +21,7 @@ import {
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
 import { budgetsApi } from '../../../api/budgets'
 import type { Budget, BudgetPeriod, BudgetResource, BudgetScopeType } from '../../../api/budgets'
+import { approvalsApi, type PendingApproval } from '../../../api/approvals'
 import { organizationAgentsApi } from '../../../api/organizationAgents'
 import { projectsApi } from '../../../api/projects'
 
@@ -71,6 +74,36 @@ export const OrgBudgetsTab = ({ organizationId, canManage = false }: OrgBudgetsT
   const [scopeType, setScopeType] = useState<BudgetScopeType>('workspace')
   const [agentOptions, setAgentOptions] = useState<{ label: string; value: number }[]>([])
   const [projectOptions, setProjectOptions] = useState<{ label: string; value: number }[]>([])
+  // 预算超支审批：工作区审批队列里 interaction_type=budget_exceeded 的条目
+  const [overrunApprovals, setOverrunApprovals] = useState<PendingApproval[]>([])
+  const [decidingId, setDecidingId] = useState<string | null>(null)
+
+  const reloadOverrunApprovals = async () => {
+    try {
+      const data = await approvalsApi.getPending(organizationId)
+      setOverrunApprovals(
+        (data.items || []).filter((item) => item.interaction_type === 'budget_exceeded')
+      )
+    } catch {
+      setOverrunApprovals([])
+    }
+  }
+
+  const decideOverrun = async (interactionId: string, decision: 'approved' | 'rejected') => {
+    setDecidingId(interactionId)
+    try {
+      await approvalsApi.decideBudgetApproval(organizationId, interactionId, {
+        decision,
+        ...(decision === 'approved' ? { clear_limit: false } : {}),
+      })
+      message.success(decision === 'approved' ? '已追加额度，任务将重新派发' : '已拒绝，任务保持暂停')
+      await Promise.all([reload(), reloadOverrunApprovals()])
+    } catch (error: any) {
+      message.error(error?.message || '裁决失败')
+    } finally {
+      setDecidingId(null)
+    }
+  }
 
   const reload = async () => {
     setLoading(true)
@@ -86,6 +119,7 @@ export const OrgBudgetsTab = ({ organizationId, canManage = false }: OrgBudgetsT
 
   useEffect(() => {
     void reload()
+    void reloadOverrunApprovals()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [organizationId])
 
@@ -319,6 +353,48 @@ export const OrgBudgetsTab = ({ organizationId, canManage = false }: OrgBudgetsT
         pagination={false}
         locale={{ emptyText: '暂无预算配置' }}
       />
+
+      <Divider orientation="left" style={{ marginTop: 24 }}>
+        待审批的预算超支
+      </Divider>
+      {overrunApprovals.length === 0 ? (
+        <Text type="secondary">暂无待审批的预算超支</Text>
+      ) : (
+        <List
+          size="small"
+          dataSource={overrunApprovals}
+          renderItem={(item) => (
+            <List.Item
+              actions={[
+                <Popconfirm
+                  key="approve"
+                  title="追加额度并让任务重新派发？"
+                  onConfirm={() => void decideOverrun(item.interaction_id, 'approved')}
+                >
+                  <Button type="link" size="small" loading={decidingId === item.interaction_id}>
+                    追加额度
+                  </Button>
+                </Popconfirm>,
+                <Button
+                  key="reject"
+                  type="link"
+                  size="small"
+                  danger
+                  loading={decidingId === item.interaction_id}
+                  onClick={() => void decideOverrun(item.interaction_id, 'rejected')}
+                >
+                  拒绝
+                </Button>,
+              ]}
+            >
+              <List.Item.Meta
+                title={`任务 #${item.task_id} ${item.task_title || ''}`}
+                description={`Agent：${item.agent_name || '-'} · 风险：${item.risk_tier || '-'}`}
+              />
+            </List.Item>
+          )}
+        />
+      )}
 
       <Modal
         title={editing ? '编辑预算' : '新建预算'}
