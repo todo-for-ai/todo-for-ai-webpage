@@ -1,4 +1,13 @@
-/* 顶部导航栏样式 */
+/*
+ * 顶部导航栏样式
+ *
+ * 布局契约：三块内容（Logo / 中间菜单+更多 / 右侧通知·AI接入·用户）
+ * 都是**普通 flex 子项**，按「Logo 固定宽 → 用户区固定宽 → 菜单弹性」
+ * 分配剩余空间；不再用 absolute 定位把左右两块钉死再让菜单居中。
+ * 之前 Logo/用户区 absolute、菜单 flex:1 居中，窗口一窄三块就互相压字
+ * （1024 下「更多」压到通知铃，820 下 Logo 压「首页」）。
+ * 现在的规则是：菜单区允许被压缩并横向滚动，任何宽度下都不重叠。
+ */
 .top-navigation {
   position: fixed !important;
   top: 0;
@@ -9,36 +18,26 @@
   background: var(--mario-white, #fff);
   color: var(--mario-black, #1f2430);
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  justify-content: center; /* 居中对齐 */
+  justify-content: flex-start;
+  gap: 8px;
   border-bottom: 1px solid rgba(120, 130, 145, 0.22);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   height: 64px;
+  overflow: hidden;
 }
 
-/* 用户区域样式 */
-.header-user-section {
-  display: flex;
-  align-items: center;
-  gap: 8px; /* 减少间距到8px */
-}
-
-.welcome-text {
-  color: #666;
-  font-size: 14px;
-  margin-right: 8px;
-}
-
-/* Logo区域样式 */
+/* Logo 区：固定宽度、不可压缩、不换行 */
 .logo-section {
-  position: absolute;
-  left: 24px;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 12px;
   cursor: pointer;
   height: 64px;
   padding: 8px 0;
+  white-space: nowrap;
 }
 
 .logo-section img {
@@ -52,20 +51,79 @@
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
-/* 用户区域样式 */
-.header-user-section {
-  position: absolute;
-  right: 24px;
+/*
+ * 中间菜单区：占满 Logo 与用户区之间的剩余宽度。
+ * 内层按内容宽度居中；窄屏外层横向滚动，不会把菜单文字压进两侧区块。
+ */
+.nav-center {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-/* 响应式设计 */
-@media (max-width: 768px) {
+.nav-center::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-center-inner {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  /* auto 外边距：放得下时居中；放不下时自动变 0，从最左开始排并可完整横向滚动
+     （justify-content:center 在溢出时会把左侧内容裁到滚动原点之外，滚不到） */
+  margin-left: auto;
+  margin-right: auto;
+  height: 64px;
+}
+
+.nav-center-inner > .nav-more-button {
+  flex: 0 0 auto;
+}
+
+/* GitHub 徽标（包裹容器）：桌面端显示，窄屏由媒体查询隐藏 */
+.nav-github-badge {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+/* 用户区：固定最大宽度、不可压缩；空间不足时由媒体查询逐级隐藏元素 */
+.header-user-section {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.welcome-text {
+  color: #666;
+  font-size: 14px;
+  margin-right: 8px;
+}
+
+/* 响应式：窗口越窄，逐级收起低优先级元素，保证菜单与头像始终可点 */
+@media (max-width: 1100px) {
+  /* 徽标让位给菜单 */
+  .nav-github-badge {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
   .top-navigation {
     padding: 0 16px;
+    gap: 6px;
   }
 
   .logo-section {
-    left: 16px;
+    gap: 8px;
   }
 
   .logo-section img {
@@ -73,28 +131,21 @@
     height: 40px;
   }
 
-  .header-user-section {
-    right: 16px;
-    gap: 8px;
-  }
-
-  .welcome-text {
+  /* 隐藏 Logo 文字，只留图标（48px 宽），给菜单让出空间 */
+  .logo-section .ant-typography {
     display: none;
   }
 
-  /* 在小屏幕上隐藏文档链接的文字，只显示图标 */
+  /* 收起「AI接入」文字，只留图标 */
   .top-navigation .ant-btn span:not(.anticon) {
     display: none;
   }
 }
 
-@media (max-width: 576px) {
+@media (max-width: 640px) {
   .top-navigation {
     padding: 0 12px;
-  }
-
-  .logo-section {
-    left: 12px;
+    gap: 4px;
   }
 
   .logo-section img {
@@ -102,13 +153,8 @@
     height: 36px;
   }
 
-  .header-user-section {
-    right: 12px;
-    gap: 6px;
-  }
-
-  /* 在更小的屏幕上隐藏部分文档链接 */
-  .top-navigation .ant-btn:last-child {
+  /* 移动端隐藏「更多」，其余入口仍可从「指挥中心」等页内入口进入 */
+  .nav-center-inner > .nav-more-button {
     display: none;
   }
 }

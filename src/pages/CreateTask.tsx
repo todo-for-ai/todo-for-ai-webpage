@@ -135,7 +135,7 @@ const CreateTask: React.FC = () => {
   }, [selectedProjectId])
 
   return (
-    <div style={{ padding: '24px', width: '80%', margin: '0 auto', minWidth: '800px', maxWidth: '1600px' }}>
+    <div style={{ padding: '24px', width: '100%', maxWidth: '1200px', minWidth: 0, margin: '0 auto' }}>
       <PageIntro
         storageKey="page-intro:createTask:v1"
         title={tc('pageIntro.createTask.title')}

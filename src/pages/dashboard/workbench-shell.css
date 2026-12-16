@@ -109,3 +109,10 @@
     display: none;
   }
 }
+
+/* 窄屏：分数行（近 30 天活跃 | 次数 | 活跃天数 | 进度条）自换行，
+   此前单行 Space 在 390px 下逐字竖排，整屏被撑到横向溢出 */
+.wb-activity .ant-space {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}

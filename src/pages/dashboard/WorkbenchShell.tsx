@@ -266,7 +266,7 @@ export default function WorkbenchShell() {
             {activity ? ` · 连续活跃 ${activity.streak} 天` : ''}
           </Text>
         </div>
-        <Space>
+        <Space wrap>
           <Segmented
             value={focus}
             onChange={(v) => setFocus(v as any)}
@@ -325,7 +325,7 @@ export default function WorkbenchShell() {
 
       {activity && (
         <Card size="small" className="wb-card wb-activity" style={{ marginTop: 16 }}>
-          <Space split={<span style={{ color: 'var(--mario-black)', opacity: 0.25 }}>|</span>}>
+          <Space wrap split={<span style={{ color: 'var(--mario-black)', opacity: 0.25 }}>|</span>}>
             <Text type="secondary">近 30 天活跃</Text>
             <Text strong>{activity.total} 次</Text>
             <Text type="secondary">活跃 {activity.activeDays} 天</Text>

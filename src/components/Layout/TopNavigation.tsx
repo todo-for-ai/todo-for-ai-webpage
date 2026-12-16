@@ -296,15 +296,12 @@ const TopNavigation: React.FC = () => {
         // 背景/描边取皮肤变量：白底写死会让深色皮肤下导航与内容区脱节
         background: 'var(--mario-white, #fff)',
         color: 'var(--mario-black, #1f2430)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center', // 改为居中对齐
         borderBottom: '1px solid color-mix(in srgb, var(--mario-black, #1f2430) 12%, transparent)',
         boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
         height: '64px',
       }}
     >
-      {/* 左侧：Logo - 绝对定位到左边 */}
+      {/* 左：Logo（普通 flex 子项，随窗口收窄） */}
       <div
         className="logo-section"
         onClick={() => navigate('/todo-for-ai/pages')}
@@ -330,60 +327,60 @@ const TopNavigation: React.FC = () => {
           Todo for AI
         </Title>
       </div>
-      {/* 中间：主要菜单 - 居中显示 */}
-      <div style={{
-        display: 'flex',
-        alignItems: 'center',
-        flex: '1',
-        justifyContent: 'center',
-        gap: 4,
-      }}>
-        {/* 主要菜单（5 个高频入口） */}
-        <Menu
-          mode="horizontal"
-          selectedKeys={getSelectedKeys()}
-          items={primaryMenuItems}
-          onClick={handleMenuClick}
-          style={{ border: 'none', background: 'transparent', minWidth: 'auto' }}
-        />
-        {hasMore && (
-          <Dropdown
-            menu={{
-              items: moreMenuItems.map(it => ({ ...it, label: it.label })),
-              onClick: ({ key }) => navigate(key),
-            }}
-            trigger={['click']}
-          >
-            <Button
-              type="text"
-              style={{ color: moreActive ? 'var(--mario-green-dark)' : undefined, marginLeft: 4 }}
-            >
-              更多 <DownOutlined style={{ fontSize: 10 }} />
-            </Button>
-          </Dropdown>
-        )}
-      </div>
-      {/* GitHub徽标 - 紧贴右上角的倒三角形设计 */}
-      <GitHubBadge
+      {/* 中：主菜单（窄屏可横向滚动） + 更多；三个区块同排、不重叠 */}
+      <div
+        className="nav-center"
         style={{
-          position: 'absolute',
-          top: '2px',
-          right: '2px',
-          zIndex: 1001
+          display: 'flex',
+          alignItems: 'center',
+          flex: '1 1 auto',
+          minWidth: 0,
         }}
-      />
-      {/* 右侧：文档链接 + 用户区域 - 紧贴用户头像 */}
+      >
+        <div className="nav-center-inner">
+          {/* 主要菜单（5 个高频入口） */}
+          <Menu
+            mode="horizontal"
+            selectedKeys={getSelectedKeys()}
+            items={primaryMenuItems}
+            onClick={handleMenuClick}
+            style={{ border: 'none', background: 'transparent', minWidth: 'auto' }}
+          />
+          {hasMore && (
+            <Dropdown
+              menu={{
+                items: moreMenuItems.map(it => ({ ...it, label: it.label })),
+                onClick: ({ key }) => navigate(key),
+              }}
+              trigger={['click']}
+            >
+              <Button
+                type="text"
+                className="nav-more-button"
+                style={{ color: moreActive ? 'var(--mario-green-dark)' : undefined, marginLeft: 4 }}
+              >
+                更多 <DownOutlined style={{ fontSize: 10 }} />
+              </Button>
+            </Dropdown>
+          )}
+        </div>
+      </div>
+      {/* GitHub 徽标：宽屏才显示（窄屏空间优先给菜单与用户区）。
+          GitHubBadge 三角形变体自带内联 display:flex，直接给组件加
+          display:none 的外层会失效，所以用包裹容器控制显隐。 */}
+      <div className="nav-github-badge">
+        <GitHubBadge />
+      </div>
+      {/* 右：通知 + AI 接入 + 用户区（普通 flex 子项，不压菜单） */}
       <div
         className="header-user-section"
         style={{
-          position: 'absolute',
-          right: '26px',
           display: 'flex',
           alignItems: 'center',
           gap: '0px', // 消除间距，使文档链接紧贴用户头像
         }}
       >
-        {/* 文档链接 */}
+        {/* 通知 + 文档链接 */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <NotificationBell />
           <LinkButton

@@ -143,7 +143,14 @@ export function PaletteSwitcher() {
       styles={{ body: { padding: 0, background: 'transparent', border: 'none' } }}
     >
       <div
+        className="palette-switcher-trigger"
         style={{
+          // 自身锚定到左下角：此前依赖被放进 fixed 全宽容器，容器消失后
+          // 这个触发器退回文档流，变成页脚上方一条横贯整页的黑条
+          position: 'fixed',
+          left: 12,
+          bottom: 14,
+          zIndex: 900,
           display: 'flex',
           alignItems: 'center',
           gap: 6,

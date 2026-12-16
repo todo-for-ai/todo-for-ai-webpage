@@ -106,7 +106,10 @@ const ResizableContainer: React.FC<ResizableContainerProps> = ({
       ref={containerRef}
       className={`resizable-container ${className}`}
       style={{
-        width: isMobile ? '100%' : `${width}px`,
+        // 非移动端按用户拖拽宽度显示，但窗口比该宽度窄时收缩到容器宽度
+        // （此前直接写死 px，1024 视口下 1000px + 两侧留白就把整页撑出横向滚动）
+        width: isMobile ? '100%' : `min(${width}px, 100%)`,
+        maxWidth: '100%',
         margin: '0 auto',
         position: 'relative',
         transition: isDragging ? 'none' : 'width 0.2s ease',
