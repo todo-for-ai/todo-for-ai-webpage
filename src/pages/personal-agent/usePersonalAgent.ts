@@ -36,9 +36,18 @@ export function usePersonalAgent() {
     return data
   }, [])
 
-  const loadContext = useCallback(async () => {
+  // 召回用的查询词：搜索记忆时同步刷新 context 的 memory_hits，
+  // 否则「记忆召回」面板永远是空的（后端只在带 query 时召回）。
+  const contextQueryRef = useRef<string | undefined>(undefined)
+
+  const loadContext = useCallback(async (query?: string) => {
     try {
-      setContext(await personalAgentApi.getContext(undefined, 10))
+      // undefined = 沿用上次的关键词；空字符串 = 明确清空召回
+      const effective = query === undefined
+        ? contextQueryRef.current
+        : (query.trim() || undefined)
+      contextQueryRef.current = effective
+      setContext(await personalAgentApi.getContext(effective, 10))
     } catch {
       // 上下文失败不应阻断页面主流程（例如用户尚未加入组织）
       setContext(null)
@@ -53,6 +62,14 @@ export function usePersonalAgent() {
       setMemories([])
     }
   }, [])
+
+  /** 搜索框回车：同时过滤记忆列表并按同一关键词刷新召回命中。 */
+  const searchMemories = useCallback(async (query: string) => {
+    await Promise.all([
+      loadMemories(query.trim() || undefined),
+      loadContext(query),
+    ])
+  }, [loadContext, loadMemories])
 
   const loadPeers = useCallback(async (search?: string) => {
     try {
@@ -216,6 +233,7 @@ export function usePersonalAgent() {
     unreadCount,
     refreshAll,
     loadMemories,
+    searchMemories,
     searchPeers,
     switchMessageDirection,
     markMessagesRead,

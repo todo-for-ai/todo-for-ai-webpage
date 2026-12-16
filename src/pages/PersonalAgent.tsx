@@ -131,7 +131,7 @@ export default function PersonalAgentPage() {
                 memories={pa.memories}
                 onAdd={pa.addMemory}
                 onForget={pa.forgetMemory}
-                onSearch={(query) => pa.loadMemories(query)}
+                onSearch={(query) => pa.searchMemories(query)}
               />
               <PeersCard
                 peers={pa.peers}
@@ -192,7 +192,7 @@ export default function PersonalAgentPage() {
                 <Text strong>记忆召回</Text>
                 {recallHits.length === 0 ? (
                   <Paragraph type="secondary" style={{ marginTop: 8, marginBottom: 0 }}>
-                    带上 query 调用上下文接口时会返回召回片段。
+                    在上方「个人记忆」搜索框输入关键词回车，即按该关键词召回。
                   </Paragraph>
                 ) : (
                   <List
@@ -201,7 +201,12 @@ export default function PersonalAgentPage() {
                     renderItem={(hit) => (
                       <List.Item style={{ paddingLeft: 0, paddingRight: 0 }}>
                         <Space direction="vertical" size={0}>
-                          <Text strong>{hit.title || hit.kind}</Text>
+                          <Space size={6} wrap>
+                            {hit.scope ? (
+                              <Tag color="cyan" style={{ borderRadius: 4 }}>{hit.scope}</Tag>
+                            ) : null}
+                            <Text strong>{hit.title || hit.kind}</Text>
+                          </Space>
                           <Text type="secondary">{hit.snippet}</Text>
                         </Space>
                       </List.Item>

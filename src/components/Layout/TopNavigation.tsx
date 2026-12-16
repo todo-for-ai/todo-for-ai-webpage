@@ -347,12 +347,6 @@ const TopNavigation: React.FC = () => {
           style={{ border: 'none', background: 'transparent', minWidth: 0, flex: '1 1 auto' }}
         />
       </div>
-      {/* GitHub 徽标：宽屏才显示（窄屏空间优先给菜单与用户区）。
-          GitHubBadge 三角形变体自带内联 display:flex，直接给组件加
-          display:none 的外层会失效，所以用包裹容器控制显隐。 */}
-      <div className="nav-github-badge">
-        <GitHubBadge />
-      </div>
       {/* 右：通知 + AI 接入 + 用户区（普通 flex 子项，不压菜单） */}
       <div
         className="header-user-section"
@@ -404,6 +398,13 @@ const TopNavigation: React.FC = () => {
           */}
         </div>
         <UserAvatar onPinUpdate={reloadPinnedProjects} />
+      </div>
+      {/* GitHub 徽标：压在头像右侧、紧贴视口右边缘。
+          之前放在头像左侧，用户找不到入口也挤占了菜单空间；
+          现在是导航的收尾元素，用负外边距抵消 Header 的右 padding，
+          让三角形直接贴边（窄屏由媒体查询隐藏）。 */}
+      <div className="nav-github-badge">
+        <GitHubBadge />
       </div>
     </Header>
   )
