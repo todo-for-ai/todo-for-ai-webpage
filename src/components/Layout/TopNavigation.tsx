@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useEffect, useRef, useCallback } from 'react'
-import { Button, Dropdown, Layout, Menu, Typography } from 'antd'
+import { Layout, Menu, Typography } from 'antd'
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom'
 import {
   DashboardOutlined,
@@ -228,9 +228,10 @@ const TopNavigation: React.FC = () => {
     }),
   ]
 
-  // 一级菜单左侧 5 项；「更多」用下拉承接其余入口与 pinned 项目
-  const hasMore = moreMenuItems.length > 0
-  const moreActive = moreMenuItems.some(it => location.pathname.startsWith(it.key))
+  // 一级菜单 5 项 + 其余入口 + pinned 项目全部交给 antd 菜单，
+  // 宽度不够时由菜单自身把放不下的项收进溢出子菜单（「⋯」），
+  // 不再出现「更多」按钮被右侧裁掉一半、或「指挥中心」被切半的情况。
+  const menuItems = [...primaryMenuItems, ...moreMenuItems]
 
   const handleMenuClick = ({ key }: { key: string }) => {
     navigate(key)
@@ -327,7 +328,7 @@ const TopNavigation: React.FC = () => {
           Todo for AI
         </Title>
       </div>
-      {/* 中：主菜单（窄屏可横向滚动） + 更多；三个区块同排、不重叠 */}
+      {/* 中：主菜单。拥有横向弹性宽度；放不下的项由 antd 菜单收进「⋯」子菜单 */}
       <div
         className="nav-center"
         style={{
@@ -337,33 +338,14 @@ const TopNavigation: React.FC = () => {
           minWidth: 0,
         }}
       >
-        <div className="nav-center-inner">
-          {/* 主要菜单（5 个高频入口） */}
-          <Menu
-            mode="horizontal"
-            selectedKeys={getSelectedKeys()}
-            items={primaryMenuItems}
-            onClick={handleMenuClick}
-            style={{ border: 'none', background: 'transparent', minWidth: 'auto' }}
-          />
-          {hasMore && (
-            <Dropdown
-              menu={{
-                items: moreMenuItems.map(it => ({ ...it, label: it.label })),
-                onClick: ({ key }) => navigate(key),
-              }}
-              trigger={['click']}
-            >
-              <Button
-                type="text"
-                className="nav-more-button"
-                style={{ color: moreActive ? 'var(--mario-green-dark)' : undefined, marginLeft: 4 }}
-              >
-                更多 <DownOutlined style={{ fontSize: 10 }} />
-              </Button>
-            </Dropdown>
-          )}
-        </div>
+        <Menu
+          mode="horizontal"
+          selectedKeys={getSelectedKeys()}
+          items={menuItems}
+          onClick={handleMenuClick}
+          overflowedIndicator={<DownOutlined style={{ fontSize: 12 }} />}
+          style={{ border: 'none', background: 'transparent', minWidth: 0, flex: '1 1 auto' }}
+        />
       </div>
       {/* GitHub 徽标：宽屏才显示（窄屏空间优先给菜单与用户区）。
           GitHubBadge 三角形变体自带内联 display:flex，直接给组件加

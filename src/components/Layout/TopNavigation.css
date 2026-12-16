@@ -53,36 +53,18 @@
 
 /*
  * 中间菜单区：占满 Logo 与用户区之间的剩余宽度。
- * 内层按内容宽度居中；窄屏外层横向滚动，不会把菜单文字压进两侧区块。
+ * 不用 overflow 容器，宽度不够时交给 antd 菜单自己的溢出逻辑
+ * （把右侧放不下的项收进「⋯」），任何宽度下都不会只露出半截文字。
  */
 .nav-center {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
 }
 
-.nav-center::-webkit-scrollbar {
-  display: none;
-}
-
-.nav-center-inner {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  width: max-content;
-  /* auto 外边距：放得下时居中；放不下时自动变 0，从最左开始排并可完整横向滚动
-     （justify-content:center 在溢出时会把左侧内容裁到滚动原点之外，滚不到） */
-  margin-left: auto;
-  margin-right: auto;
-  height: 64px;
-}
-
-.nav-center-inner > .nav-more-button {
-  flex: 0 0 auto;
+.nav-center > .ant-menu-horizontal {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 /* GitHub 徽标（包裹容器）：桌面端显示，窄屏由媒体查询隐藏 */
@@ -151,11 +133,6 @@
   .logo-section img {
     width: 36px;
     height: 36px;
-  }
-
-  /* 移动端隐藏「更多」，其余入口仍可从「指挥中心」等页内入口进入 */
-  .nav-center-inner > .nav-more-button {
-    display: none;
   }
 }
 
