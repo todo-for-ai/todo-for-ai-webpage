@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Alert,
   Button,
@@ -16,6 +17,7 @@ import {
 import {
   ClockCircleOutlined,
   MailOutlined,
+  MessageOutlined,
   ReloadOutlined,
   RobotOutlined,
   ThunderboltOutlined,
@@ -37,6 +39,7 @@ const { Title, Paragraph, Text } = Typography
  */
 export default function PersonalAgentPage() {
   const pa = usePersonalAgent()
+  const navigate = useNavigate()
   const [peer, setPeer] = useState<PersonalAgentPeer | null>(null)
   const [peerMode, setPeerMode] = useState<PeerActionMode>(null)
 
@@ -65,9 +68,18 @@ export default function PersonalAgentPage() {
           </Paragraph>
         </Col>
         <Col>
-          <Button icon={<ReloadOutlined />} onClick={() => void pa.refreshAll()} loading={pa.loading}>
-            刷新
-          </Button>
+          <Space>
+            <Button
+              type="primary"
+              icon={<MessageOutlined />}
+              onClick={() => navigate('/todo-for-ai/pages/personal-agent/chat')}
+            >
+              和助手对话
+            </Button>
+            <Button icon={<ReloadOutlined />} onClick={() => void pa.refreshAll()} loading={pa.loading}>
+              刷新
+            </Button>
+          </Space>
         </Col>
       </Row>
 

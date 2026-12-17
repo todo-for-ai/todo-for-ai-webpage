@@ -12,6 +12,7 @@ import {
   Dashboard,
   CommandCenter,
   PersonalAgentPage,
+  PersonalAgentChatPage,
   SiteFederationPage,
   DeploymentGuide,
   SystemMonitor,
@@ -125,6 +126,8 @@ function App() {
               <Route path="workflows" element={<Workflows />} />
               <Route path="command-center" element={<CommandCenter />} />
               <Route path="personal-agent" element={<PersonalAgentPage />} />
+              <Route path="personal-agent/chat" element={<PersonalAgentChatPage />} />
+              <Route path="personal-agent/chat/:conversationId" element={<PersonalAgentChatPage />} />
               <Route path="site-federation" element={<SiteFederationPage />} />
               <Route path="projects" element={<Projects />} />
               <Route path="organizations" element={<Organizations />} />

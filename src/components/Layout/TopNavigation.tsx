@@ -14,6 +14,7 @@ import {
   CloudSyncOutlined,
   CodeOutlined,
   RobotOutlined,
+  MessageOutlined,
   DownOutlined
 } from '@ant-design/icons'
 import { UserAvatar } from '../UserProfile'
@@ -144,6 +145,11 @@ const TopNavigation: React.FC = () => {
       key: '/todo-for-ai/pages',
       icon: <DashboardOutlined />,
       label: '首页',
+    },
+    {
+      key: '/todo-for-ai/pages/personal-agent/chat',
+      icon: <MessageOutlined />,
+      label: '助手',
     },
     {
       key: '/todo-for-ai/pages/projects',

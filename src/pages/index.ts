@@ -1,6 +1,7 @@
 export { default as Dashboard } from './Dashboard'
 export { default as CommandCenter } from './CommandCenter'
 export { default as PersonalAgentPage } from './PersonalAgent'
+export { default as PersonalAgentChatPage } from './PersonalAgentChat'
 export { default as SiteFederationPage } from './SiteFederation'
 export { default as DeploymentGuide } from './DeploymentGuide'
 export { default as SystemMonitor } from './SystemMonitor'

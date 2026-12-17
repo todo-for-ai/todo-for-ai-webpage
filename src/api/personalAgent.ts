@@ -168,6 +168,57 @@ export interface PersonalAgentDelegation {
   to_agent_name?: string | null
 }
 
+
+export interface PersonalAgentToolCall {
+  name: string
+  arguments: Record<string, unknown>
+  call_id?: string | null
+  status: 'pending' | 'ok' | 'error' | string
+  result?: string | null
+  error?: string | null
+}
+
+export interface PersonalAgentChatMessage {
+  id: number
+  conversation_id?: number | null
+  role: 'user' | 'assistant' | 'system' | 'tool' | string
+  content: string
+  status: 'pending' | 'done' | 'failed' | 'cancelled' | string
+  tool_calls: PersonalAgentToolCall[]
+  tokens_in?: number | null
+  tokens_out?: number | null
+  model?: string | null
+  created_at?: string | null
+  metadata: Record<string, unknown>
+}
+
+export interface PersonalAgentConversation {
+  id: number
+  title?: string | null
+  kind: 'chat' | 'task' | 'digest' | string
+  task_id?: number | null
+  project_id?: number | null
+  last_message_at?: string | null
+  message_count: number
+  unread: number
+  created_at?: string | null
+  updated_at?: string | null
+  metadata: Record<string, unknown>
+}
+
+export interface PersonalAgentChatReply {
+  conversation: PersonalAgentConversation
+  user_message: PersonalAgentChatMessage
+  assistant_message: PersonalAgentChatMessage
+}
+
+export interface PersonalAgentChatStatus {
+  configured: boolean
+  source: 'system_settings' | 'env' | string
+  model?: string | null
+  provider?: string | null
+}
+
 function buildQuery(params: Record<string, unknown>): string {
   const search = new URLSearchParams()
   Object.entries(params).forEach(([key, value]) => {
@@ -318,6 +369,65 @@ class PersonalAgentApi {
     return apiClient.post<PersonalAgentDelegation>(
       `/agents/personal/delegations/${delegationId}/cancel`
     )
+  }
+
+  async chatStatus(): Promise<PersonalAgentChatStatus> {
+    return apiClient.get<PersonalAgentChatStatus>('/agents/personal/chat/status')
+  }
+
+  async listConversations(params?: {
+    kind?: string
+    task_id?: number
+    page?: number
+    per_page?: number
+  }): Promise<{
+    items: PersonalAgentConversation[]
+    pagination: { page: number; per_page: number; total: number; has_prev: boolean; has_next: boolean }
+  }> {
+    return apiClient.get(
+      `/agents/personal/conversations${buildQuery(params || {})}`
+    )
+  }
+
+  async createConversation(data?: {
+    title?: string
+    kind?: string
+    task_id?: number
+    project_id?: number
+    metadata?: Record<string, unknown>
+  }): Promise<PersonalAgentConversation> {
+    return apiClient.post<PersonalAgentConversation>(
+      '/agents/personal/conversations', data || {}
+    )
+  }
+
+  async deleteConversation(conversationId: number): Promise<{ id: number; deleted: boolean }> {
+    return apiClient.delete<{ id: number; deleted: boolean }>(
+      `/agents/personal/conversations/${conversationId}`
+    )
+  }
+
+  async listChatMessages(conversationId: number, params?: {
+    after_id?: number
+    limit?: number
+  }): Promise<{ items: PersonalAgentChatMessage[]; total: number }> {
+    return apiClient.get<{ items: PersonalAgentChatMessage[]; total: number }>(
+      `/agents/personal/conversations/${conversationId}/messages${buildQuery(params || {})}`
+    )
+  }
+
+  async chat(data: {
+    text: string
+    conversation_id?: number
+    task_id?: number
+    project_id?: number
+    with_tools?: boolean
+  }): Promise<PersonalAgentChatReply> {
+    return apiClient.post<PersonalAgentChatReply>('/agents/personal/chat', data)
+  }
+
+  async digest(force = false): Promise<{ pushed: boolean } & Partial<PersonalAgentChatReply>> {
+    return apiClient.post('/agents/personal/chat/digest', { force })
   }
 }
 
