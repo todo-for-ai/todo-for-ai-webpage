@@ -23,6 +23,8 @@ const PAGES = [
   { name: 'workflows', path: '/todo-for-ai/pages/workflows', ready: 'h1, .ant-card' },
   { name: 'command-center', path: '/todo-for-ai/pages/command-center', ready: 'h1, .ant-card' },
   { name: 'personal-agent', path: '/todo-for-ai/pages/personal-agent', ready: 'h1, .ant-card' },
+  // 助手对话页：会话列表壳 + 输入框。后端未配置模型时也应能渲染（回显模式）。
+  { name: 'personal-agent-chat', path: '/todo-for-ai/pages/personal-agent/chat', ready: 'textarea' },
   { name: 'site-federation', path: '/todo-for-ai/pages/site-federation', ready: 'h1, .ant-card' },
   { name: 'console', path: '/todo-for-ai/pages/console', ready: 'body' },
   { name: 'projects', path: '/todo-for-ai/pages/projects', ready: 'h1, .ant-card' },
