@@ -4,6 +4,7 @@
  * 所有端点都基于登录态，不需要显式传 agent_id。
  */
 import { apiClient } from './client/index.js'
+import { getApiBaseUrl } from '../utils/apiConfig'
 
 export type DelegationStatus = 'pending' | 'accepted' | 'declined' | 'cancelled'
 
@@ -190,6 +191,8 @@ export interface PersonalAgentChatMessage {
   model?: string | null
   created_at?: string | null
   metadata: Record<string, unknown>
+  /** 模型思考摘要（宿主/模型不提供时为 null） */
+  reasoning?: string | null
 }
 
 export interface PersonalAgentConversation {
@@ -428,6 +431,74 @@ class PersonalAgentApi {
 
   async digest(force = false): Promise<{ pushed: boolean } & Partial<PersonalAgentChatReply>> {
     return apiClient.post('/agents/personal/chat/digest', { force })
+  }
+
+  /**
+   * 流式发言（SSE over fetch）。
+   *
+   * EventSource 不支持 POST，所以用 fetch + ReadableStream 手动解析 SSE 帧。
+   * 回调在解析过程中同步触发；``done`` 事件或流结束时 resolve。
+   */
+  async chatStream(
+    body: { text: string; conversation_id?: number; task_id?: number; project_id?: number; with_tools?: boolean },
+    handlers: {
+      onDelta?: (text: string) => void
+      onReasoning?: (text: string) => void
+      onToolStart?: (payload: PersonalAgentToolCall) => void
+      onToolResult?: (payload: PersonalAgentToolCall) => void
+      onMessage?: (message: PersonalAgentChatMessage) => void
+      onError?: (message: string) => void
+    },
+    signal?: AbortSignal,
+  ): Promise<void> {
+    const token = localStorage.getItem('auth_token') || localStorage.getItem('access_token') || ''
+    const resp = await fetch(`${getApiBaseUrl()}/agents/personal/chat/stream`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+      signal,
+    })
+    if (!resp.ok || !resp.body) {
+      let msg = `HTTP ${resp.status}`
+      try {
+        msg = (await resp.json())?.message || msg
+      } catch { /* 忽略非 JSON */ }
+      handlers.onError?.(msg)
+      return
+    }
+    const reader = resp.body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      let sep = buffer.indexOf('\n\n')
+      while (sep !== -1) {
+        const frame = buffer.slice(0, sep)
+        buffer = buffer.slice(sep + 2)
+        let event = 'message'
+        const dataLines: string[] = []
+        for (const line of frame.split('\n')) {
+          if (line.startsWith('event: ')) event = line.slice(7).trim()
+          else if (line.startsWith('data: ')) dataLines.push(line.slice(6))
+        }
+        if (dataLines.length) {
+          try {
+            const payload = JSON.parse(dataLines.join('\n'))
+            if (event === 'delta') handlers.onDelta?.(payload.text || '')
+            else if (event === 'reasoning') handlers.onReasoning?.(payload.text || '')
+            else if (event === 'tool_start') handlers.onToolStart?.(payload)
+            else if (event === 'tool_result') handlers.onToolResult?.(payload)
+            else if (event === 'message') handlers.onMessage?.(payload)
+            else if (event === 'error') handlers.onError?.(payload.message || 'stream error')
+          } catch {
+            /* 半帧/坏帧：跳过 */
+          }
+        }
+        sep = buffer.indexOf('\n\n')
+      }
+    }
   }
 }
 

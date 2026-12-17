@@ -124,36 +124,81 @@ export default function PersonalAgentChatPage() {
     if (!text || sending) return
     setSending(true)
     setDraft('')
-    // 乐观回显用户消息（助手回复由回包补上）
+    const tempId = -Date.now()
     const optimistic: PersonalAgentChatMessage = {
-      id: -Date.now(),
+      id: tempId,
       role: 'user',
       content: text,
-      status: 'pending',
+      status: 'done',
       tool_calls: [],
       metadata: {},
     }
-    setMessages((prev) => [...prev, optimistic])
+    // 助手流式占位：整段结束后用落库消息替换（id 变成真实 id）
+    const streamId = tempId - 1
+    const streaming: PersonalAgentChatMessage = {
+      id: streamId,
+      role: 'assistant',
+      content: '',
+      status: 'pending',
+      tool_calls: [],
+      metadata: {},
+      reasoning: '',
+    }
+    setMessages((prev) => [...prev, optimistic, streaming])
+    const patchStream = (fn: (m: PersonalAgentChatMessage) => PersonalAgentChatMessage) =>
+      setMessages((prev) => prev.map((m) => (m.id === streamId ? fn(m) : m)))
     try {
-      const reply = await personalAgentApi.chat({
-        text,
-        conversation_id: activeId,
-      })
-      const convId = reply.conversation.id
-      setMessages((prev) => [
-        ...prev.filter((m) => m.id !== optimistic.id),
-        reply.user_message,
-        reply.assistant_message,
-      ])
-      await loadConversations()
-      if (!activeId) openConversation(convId)
+      await personalAgentApi.chatStream(
+        { text, conversation_id: activeId },
+        {
+          onDelta: (chunk) => patchStream((m) => ({ ...m, content: m.content + chunk })),
+          onReasoning: (chunk) =>
+            patchStream((m) => ({ ...m, reasoning: (m.reasoning || '') + chunk })),
+          onToolStart: (call) => patchStream((m) => ({
+            ...m,
+            tool_calls: [...m.tool_calls, { ...call, status: 'pending' }],
+          })),
+          onToolResult: (call) => patchStream((m) => ({
+            ...m,
+            // 按 call_id 优先；流式工具调用在网关侧有时不带 id，退回按名字匹配「最后一个同名未完成项」
+            tool_calls: m.tool_calls.map((t) => {
+              const sameId = t.call_id && call.call_id && t.call_id === call.call_id
+              const sameName = !call.call_id && t.name === call.name && t.status === 'pending'
+              return sameId || sameName ? { ...t, ...call } : t
+            }),
+          })),
+          onMessage: (final) => patchStream((m) => ({
+            ...m, ...final,
+            // 服务端回的是最终消息；保留已流出的正文以免极短回复闪一下
+            content: final.content || m.content,
+          })),
+          onError: (msg) => {
+            patchStream((m) => ({
+              ...m, status: 'failed',
+              content: m.content || `这次没能拿到回复：${msg}`,
+            }))
+          },
+        },
+      )
+      const list = await loadConversations()
+      if (!activeId) {
+        // 首轮发言会在服务端新建会话：取最新的那条并切过去（随后重新拉消息）
+        const latest = list[0]
+        if (latest) {
+          openConversation(latest.id)
+          return
+        }
+      }
+      // 用服务端消息（真实 id）覆盖占位，保证刷新/分页一致
+      setMessages((prev) => prev.filter((m) => m.id !== tempId && m.id !== streamId))
+      await loadMessages(activeId)
     } catch (error) {
-      setMessages((prev) => prev.filter((m) => m.id !== optimistic.id))
+      setMessages((prev) => prev.filter((m) => m.id !== streamId))
       antdMessage.error(error instanceof Error ? error.message : '发送失败')
     } finally {
       setSending(false)
     }
-  }, [activeId, draft, loadConversations, openConversation, sending])
+  }, [activeId, draft, loadConversations, loadMessages, openConversation, sending])
 
   const newConversation = useCallback(async () => {
     try {
@@ -390,6 +435,9 @@ function MessageBubble({ message }: { message: PersonalAgentChatMessage }) {
         <Avatar size={30} icon={<RobotOutlined />} style={{ background: ACCENT, marginRight: 8, flexShrink: 0 }} />
       ) : null}
       <div style={{ maxWidth: '78%' }}>
+        {!isUser && message.reasoning ? (
+          <ReasoningTrace text={message.reasoning} live={message.status === 'pending'} />
+        ) : null}
         <div
           style={{
             background: isUser ? ACCENT : failed ? '#fff2f0' : '#f5f5f5',
@@ -416,6 +464,44 @@ function MessageBubble({ message }: { message: PersonalAgentChatMessage }) {
           </Text>
         ) : null}
       </div>
+    </div>
+  )
+}
+
+/** 思考摘要：默认折叠，流式期间自动展开（「正在思考」）。 */
+function ReasoningTrace({ text, live }: { text: string; live: boolean }) {
+  const [open, setOpen] = useState(live)
+  useEffect(() => {
+    if (live) setOpen(true)
+  }, [live])
+  return (
+    <div style={{ marginBottom: 6 }}>
+      <Button
+        type="text"
+        size="small"
+        icon={<BulbOutlined />}
+        onClick={() => setOpen((v) => !v)}
+        style={{ paddingInline: 0, color: '#8c8c8c', fontSize: 12 }}
+      >
+        {live ? '正在思考…' : `思考过程（${text.length} 字）`}
+      </Button>
+      {open ? (
+        <div
+          style={{
+            background: '#fafafa',
+            border: '1px dashed #d9d9d9',
+            borderRadius: 6,
+            padding: '6px 10px',
+            color: '#595959',
+            fontSize: 12,
+            whiteSpace: 'pre-wrap',
+            maxHeight: 160,
+            overflowY: 'auto',
+          }}
+        >
+          {text}
+        </div>
+      ) : null}
     </div>
   )
 }
