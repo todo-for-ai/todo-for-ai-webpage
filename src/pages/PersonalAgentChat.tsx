@@ -37,6 +37,14 @@ const { Text } = Typography
 /** 本页强调色：主题主色是绿色，聊天气泡用蓝色更符合「助手」语义。 */
 const ACCENT = '#1677ff'
 
+/** 空态快捷语：点一下填进输入框，省去「不知道能问什么」。 */
+const SUGGESTIONS = [
+  '我现在最该做什么？',
+  '帮我把本周周报框架列出来',
+  '十分钟后提醒我检查发布状态',
+  '把到期的任务列出来',
+]
+
 const KIND_LABEL: Record<string, { label: string; color: string }> = {
   chat: { label: '对话', color: 'blue' },
   task: { label: '任务', color: 'cyan' },
@@ -358,18 +366,30 @@ export default function PersonalAgentChatPage() {
         >
           <Spin spinning={loadingThread} style={{ flex: 1 }}>
             {messages.length === 0 && !loadingThread ? (
-              <Empty
-                image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description={
-                  <Space direction="vertical" size={4}>
-                    <Text>跟我聊聊今天要做什么</Text>
-                    <Text type="secondary" style={{ fontSize: 12 }}>
-                      我可以建任务、列任务、改期、整理收件箱，也会记住你的偏好
-                    </Text>
-                  </Space>
-                }
-                style={{ marginTop: 60 }}
-              />
+              <div style={{ marginTop: 48 }}>
+                <Empty
+                  image={Empty.PRESENTED_IMAGE_SIMPLE}
+                  description={
+                    <Space direction="vertical" size={4}>
+                      <Text>跟我聊聊今天要做什么</Text>
+                      <Text type="secondary" style={{ fontSize: 12 }}>
+                        我能建任务、改期、回读确认、整理收件箱、到点提醒你，也会记住你的偏好
+                      </Text>
+                    </Space>
+                  }
+                />
+                <Space wrap style={{ justifyContent: 'center', width: '100%', marginTop: 8 }}>
+                  {SUGGESTIONS.map((s) => (
+                    <Tag
+                      key={s}
+                      style={{ borderRadius: 6, cursor: 'pointer', padding: '4px 10px' }}
+                      onClick={() => setDraft(s)}
+                    >
+                      {s}
+                    </Tag>
+                  ))}
+                </Space>
+              </div>
             ) : (
               <div style={{ maxHeight: 'calc(100vh - 330px)', overflowY: 'auto', paddingRight: 4 }}>
                 <List
