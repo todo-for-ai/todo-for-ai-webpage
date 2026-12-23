@@ -4,6 +4,7 @@ import { MarkdownEditor } from '../MarkdownEditor'
 import { usePageTranslation } from '../../i18n/hooks/useTranslation'
 import { ProjectBasicInfoCard } from './ProjectBasicInfoCard'
 import { ProjectLinksCard } from './ProjectLinksCard'
+import { ProjectProfileCard } from './ProjectProfileCard'
 
 interface ProjectInfo {
   id: number
@@ -13,6 +14,11 @@ interface ProjectInfo {
   github_url?: string
   local_url?: string
   production_url?: string
+  tech_stack?: string[]
+  claude_md?: string
+  feishu_group_linked?: boolean
+  feishu_chat_id?: string | null
+  feishu_group_name?: string | null
   color: string
   status: string
   created_at: string
@@ -45,6 +51,11 @@ export const ProjectInfoSection: React.FC<ProjectInfoSectionProps> = ({ project 
       <Row style={{ marginTop: '16px' }}>
         <div style={{ width: '100%' }}>
           <ProjectBasicInfoCard project={project as never} />
+        </div>
+      </Row>
+      <Row style={{ marginTop: '16px' }}>
+        <div style={{ width: '100%' }}>
+          <ProjectProfileCard project={project as never} />
         </div>
       </Row>
       <Row style={{ marginTop: '16px' }}>

@@ -39,7 +39,17 @@
       "viewRepo": "查看仓库",
       "visitLocal": "访问本地",
       "visitOnline": "访问线上",
-      "notSet": "未设置"
+      "notSet": "未设置",
+      "noEnvUrls": "暂未配置环境 URL",
+      "primary": "主入口",
+      "environment": {
+        "local": "本地环境",
+        "dev": "开发环境",
+        "test": "测试环境",
+        "pre": "预发环境",
+        "prod": "生产环境",
+        "other": "其他环境"
+      }
     },
     "projectContext": {
       "title": "项目上下文"
@@ -57,6 +67,17 @@
       "governance": "治理",
       "notifications": "通知设置",
       "taskGraph": "任务图"
+    },
+    "projectProfile": {
+      "title": "项目配置",
+      "techStack": "技术栈倾向",
+      "feishuGroup": "飞书群关联",
+      "feishuLinked": "已关联",
+      "feishuUnlinked": "未关联",
+      "feishuGroupName": "群名称",
+      "feishuChatId": "群 chat_id",
+      "claudeMd": "CLAUDE.md 配置",
+      "notConfigured": "未配置"
     }
   },
   "members": {

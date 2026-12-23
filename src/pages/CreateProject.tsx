@@ -1,13 +1,78 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Card, Form, Input, message, Button, Space, Select } from 'antd'
-import { SaveOutlined } from '@ant-design/icons'
+import {
+  Card,
+  Form,
+  Input,
+  message,
+  Button,
+  Space,
+  Select,
+  Switch,
+  Row,
+  Col,
+  Divider,
+} from 'antd'
+import { SaveOutlined, PlusOutlined, DeleteOutlined } from '@ant-design/icons'
 import { useProjectStore } from '../stores'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
 import { organizationsApi, type Organization } from '../api/organizations'
-import { projectsApi } from '../api/projects'
+import {
+  projectsApi,
+  type CreateProjectData,
+  type ProjectUrlEnvironment,
+} from '../api/projects'
 import { getErrorMessage } from '../utils/errorUtils'
+
+const TECH_STACK_OPTIONS = [
+  'Python', 'Flask', 'FastAPI', 'Django',
+  'Node.js', 'TypeScript', 'React', 'Vue',
+  'Go', 'Rust', 'Java', 'Spring Boot',
+  'PostgreSQL', 'MySQL', 'Redis', 'MongoDB',
+  'Docker', 'Kubernetes',
+].map((value) => ({ label: value, value }))
+
+const URL_ENVIRONMENTS: ProjectUrlEnvironment[] = [
+  'local', 'dev', 'test', 'pre', 'prod', 'other',
+]
+
+const buildFormUrls = (project: any): any[] => {
+  if (Array.isArray(project.urls) && project.urls.length > 0) {
+    return project.urls.map((item: any, index: number) => ({
+      environment: item.environment || 'other',
+      label: item.label || '',
+      url: item.url || '',
+      description: item.description || '',
+      is_primary: !!item.is_primary,
+      sort_order: item.sort_order ?? index,
+    }))
+  }
+
+  // 兼容只有旧字段的历史项目
+  const legacyUrls: any[] = []
+  if (project.local_url) {
+    legacyUrls.push({
+      environment: 'local',
+      label: '',
+      url: project.local_url,
+      description: '',
+      is_primary: true,
+      sort_order: 0,
+    })
+  }
+  if (project.production_url) {
+    legacyUrls.push({
+      environment: 'prod',
+      label: '',
+      url: project.production_url,
+      description: '',
+      is_primary: true,
+      sort_order: legacyUrls.length,
+    })
+  }
+  return legacyUrls
+}
 
 const CreateProject: React.FC = () => {
   const { tp } = usePageTranslation('createProject')
@@ -18,6 +83,11 @@ const CreateProject: React.FC = () => {
   const [organizations, setOrganizations] = useState<Organization[]>([])
   const [loading, setLoading] = useState(false)
   const { createProject, updateProject } = useProjectStore()
+
+  const environmentOptions = URL_ENVIRONMENTS.map((value) => ({
+    value,
+    label: tp(`form.urls.environmentOptions.${value}`),
+  }))
 
   useEffect(() => {
     tpRef.current = tp
@@ -43,10 +113,14 @@ const CreateProject: React.FC = () => {
           description: project.description,
           color: project.color,
           github_url: project.github_url,
-          local_url: project.local_url,
-          production_url: project.production_url,
           project_context: project.project_context,
           organization_id: project.organization_id ?? undefined,
+          tech_stack: project.tech_stack || [],
+          claude_md: project.claude_md || '',
+          feishu_group_linked: !!project.feishu_group_linked,
+          feishu_chat_id: project.feishu_chat_id || '',
+          feishu_group_name: project.feishu_group_name || '',
+          urls: buildFormUrls(project),
         })
       } catch (error) {
         message.error(getErrorMessage(error, tpRef.current('messages.loadFailed')))
@@ -60,15 +134,28 @@ const CreateProject: React.FC = () => {
 
   const handleSubmit = async (values: any) => {
     try {
-      const projectData = {
+      const projectData: CreateProjectData = {
         name: values.name,
         description: values.description,
         color: values.color || '#00b96b',
         github_url: values.github_url,
-        local_url: values.local_url,
-        production_url: values.production_url,
         project_context: values.project_context,
         organization_id: values.organization_id || null,
+        tech_stack: values.tech_stack || [],
+        claude_md: values.claude_md || '',
+        feishu_group_linked: !!values.feishu_group_linked,
+        feishu_chat_id: values.feishu_chat_id?.trim() || null,
+        feishu_group_name: values.feishu_group_name?.trim() || null,
+        urls: (values.urls || [])
+          .filter((item: any) => item && item.url && String(item.url).trim())
+          .map((item: any, index: number) => ({
+            environment: (item.environment || 'other') as ProjectUrlEnvironment,
+            label: item.label || '',
+            url: String(item.url).trim(),
+            description: item.description || '',
+            is_primary: !!item.is_primary,
+            sort_order: index,
+          })),
       }
 
       if (id) {
@@ -100,7 +187,14 @@ const CreateProject: React.FC = () => {
           layout="vertical"
           onFinish={handleSubmit}
           disabled={loading}
+          initialValues={{
+            tech_stack: [],
+            urls: [],
+            feishu_group_linked: false,
+          }}
         >
+          <Divider orientation="left" plain>{tp('sections.basicInfo')}</Divider>
+
           <Form.Item
             label={tp('form.name.label')}
             name="name"
@@ -141,6 +235,8 @@ const CreateProject: React.FC = () => {
             <Input type="color" />
           </Form.Item>
 
+          <Divider orientation="left" plain>{tp('sections.linkConfig')}</Divider>
+
           <Form.Item
             label={tp('form.githubUrl.label')}
             name="github_url"
@@ -150,19 +246,186 @@ const CreateProject: React.FC = () => {
           </Form.Item>
 
           <Form.Item
-            label={tp('form.localUrl.label')}
-            name="local_url"
-            extra={tp('form.localUrl.hint')}
+            label={tp('form.urls.label')}
+            extra={tp('form.urls.hint')}
           >
-            <Input placeholder={tp('form.localUrl.placeholder')} />
+            <Form.List name="urls">
+              {(fields, { add, remove }) => (
+                <>
+                  {fields.length === 0 && (
+                    <div style={{ color: '#8c8c8c', marginBottom: 8 }}>
+                      {tp('form.urls.empty')}
+                    </div>
+                  )}
+                  {fields.map(({ key, name, ...restField }) => (
+                    <div
+                      key={key}
+                      style={{
+                        border: '1px solid #f0f0f0',
+                        borderRadius: 8,
+                        padding: 12,
+                        marginBottom: 10,
+                      }}
+                    >
+                      <Row gutter={12}>
+                        <Col xs={24} md={5}>
+                          <Form.Item
+                            {...restField}
+                            label={tp('form.urls.environmentLabel')}
+                            name={[name, 'environment']}
+                            rules={[{
+                              required: true,
+                              message: tp('form.urls.environmentLabel'),
+                            }]}
+                            style={{ marginBottom: 8 }}
+                          >
+                            <Select options={environmentOptions} />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={24} md={5}>
+                          <Form.Item
+                            {...restField}
+                            label={tp('form.urls.labelLabel')}
+                            name={[name, 'label']}
+                            style={{ marginBottom: 8 }}
+                          >
+                            <Input placeholder={tp('form.urls.labelPlaceholder')} />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={24} md={9}>
+                          <Form.Item
+                            {...restField}
+                            label={tp('form.urls.urlLabel')}
+                            name={[name, 'url']}
+                            rules={[
+                              { required: true, message: tp('form.urls.urlRequired') },
+                              {
+                                pattern: /^https?:\/\//i,
+                                message: tp('form.urls.invalidUrl'),
+                              },
+                            ]}
+                            style={{ marginBottom: 8 }}
+                          >
+                            <Input placeholder={tp('form.urls.urlPlaceholder')} />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={12} md={3}>
+                          <Form.Item
+                            {...restField}
+                            label={tp('form.urls.primaryLabel')}
+                            name={[name, 'is_primary']}
+                            valuePropName="checked"
+                            tooltip={tp('form.urls.primaryHint')}
+                            style={{ marginBottom: 8 }}
+                          >
+                            <Switch size="small" />
+                          </Form.Item>
+                        </Col>
+                        <Col
+                          xs={12}
+                          md={2}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'flex-end',
+                            justifyContent: 'flex-start',
+                            paddingBottom: 16,
+                          }}
+                        >
+                          <Button
+                            type="text"
+                            danger
+                            icon={<DeleteOutlined />}
+                            onClick={() => remove(name)}
+                            aria-label={tp('form.urls.remove')}
+                            title={tp('form.urls.remove')}
+                          />
+                        </Col>
+                      </Row>
+                      <Form.Item
+                        {...restField}
+                        label={tp('form.urls.descriptionLabel')}
+                        name={[name, 'description']}
+                        style={{ marginBottom: 0 }}
+                      >
+                        <Input placeholder={tp('form.urls.descriptionPlaceholder')} />
+                      </Form.Item>
+                    </div>
+                  ))}
+                  <Button
+                    type="dashed"
+                    onClick={() => add({
+                      environment: 'test',
+                      label: '',
+                      url: '',
+                      description: '',
+                      is_primary: false,
+                    })}
+                    icon={<PlusOutlined />}
+                    block
+                  >
+                    {tp('form.urls.add')}
+                  </Button>
+                </>
+              )}
+            </Form.List>
+          </Form.Item>
+
+          <Divider orientation="left" plain>{tp('form.feishu.sectionLabel')}</Divider>
+
+          <Form.Item
+            label={tp('form.feishu.linkedLabel')}
+            name="feishu_group_linked"
+            valuePropName="checked"
+            extra={tp('form.feishu.linkedHint')}
+          >
+            <Switch />
+          </Form.Item>
+
+          <Row gutter={12}>
+            <Col xs={24} md={12}>
+              <Form.Item
+                label={tp('form.feishu.groupNameLabel')}
+                name="feishu_group_name"
+              >
+                <Input placeholder={tp('form.feishu.groupNamePlaceholder')} />
+              </Form.Item>
+            </Col>
+            <Col xs={24} md={12}>
+              <Form.Item
+                label={tp('form.feishu.chatIdLabel')}
+                name="feishu_chat_id"
+                extra={tp('form.feishu.chatIdHint')}
+              >
+                <Input placeholder={tp('form.feishu.chatIdPlaceholder')} />
+              </Form.Item>
+            </Col>
+          </Row>
+
+          <Divider orientation="left" plain>{tp('sections.projectContext')}</Divider>
+
+          <Form.Item
+            label={tp('form.techStack.label')}
+            name="tech_stack"
+            extra={tp('form.techStack.hint')}
+          >
+            <Select
+              mode="tags"
+              tokenSeparators={[',']}
+              placeholder={tp('form.techStack.placeholder')}
+              options={TECH_STACK_OPTIONS}
+            />
           </Form.Item>
 
           <Form.Item
-            label={tp('form.productionUrl.label')}
-            name="production_url"
-            extra={tp('form.productionUrl.hint')}
+            label={tp('form.claudeMd.label')}
+            name="claude_md"
+            extra={tp('form.claudeMd.hint')}
           >
-            <Input placeholder={tp('form.productionUrl.placeholder')} />
+            <Input.TextArea
+              rows={8}
+              placeholder={tp('form.claudeMd.placeholder')}
+              style={{ fontFamily: 'monospace' }}
+            />
           </Form.Item>
 
           <Form.Item

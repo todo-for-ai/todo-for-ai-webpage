@@ -39,7 +39,17 @@
       "viewRepo": "View Repository",
       "visitLocal": "Visit Local",
       "visitOnline": "Visit Online",
-      "notSet": "Not Set"
+      "notSet": "Not Set",
+      "noEnvUrls": "No environment URLs configured",
+      "primary": "Primary",
+      "environment": {
+        "local": "Local",
+        "dev": "Development",
+        "test": "Test",
+        "pre": "Pre-release",
+        "prod": "Production",
+        "other": "Other"
+      }
     },
     "projectContext": {
       "title": "Project Context"
@@ -57,6 +67,17 @@
       "governance": "Governance",
       "notifications": "Notifications",
       "taskGraph": "Task Graph"
+    },
+    "projectProfile": {
+      "title": "Project Profile",
+      "techStack": "Tech Stack Preference",
+      "feishuGroup": "Feishu Group",
+      "feishuLinked": "Linked",
+      "feishuUnlinked": "Not Linked",
+      "feishuGroupName": "Group Name",
+      "feishuChatId": "Chat ID",
+      "claudeMd": "CLAUDE.md Configuration",
+      "notConfigured": "Not configured"
     }
   },
   "members": {

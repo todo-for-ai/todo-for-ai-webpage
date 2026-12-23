@@ -18,8 +18,38 @@ export interface PaginatedResponse<T> {
   timestamp: string
 }
 
+export type ProjectUrlEnvironment = 'local' | 'dev' | 'test' | 'pre' | 'prod' | 'other'
+
+export interface ProjectUrl {
+  id?: number
+  project_id?: number
+  environment: ProjectUrlEnvironment
+  label?: string
+  url: string
+  description?: string
+  is_primary?: boolean
+  sort_order?: number
+  created_at?: string
+  updated_at?: string
+}
+
+export interface ProjectUrlInput {
+  environment?: ProjectUrlEnvironment
+  label?: string
+  url: string
+  description?: string
+  is_primary?: boolean
+  sort_order?: number
+}
+
+export interface FeishuGroupConfig {
+  feishu_group_linked?: boolean
+  feishu_chat_id?: string | null
+  feishu_group_name?: string | null
+}
+
 // 项目相关类型定义
-export interface Project {
+export interface Project extends FeishuGroupConfig {
   id: number
   name: string
   description: string
@@ -35,6 +65,9 @@ export interface Project {
   local_url?: string
   production_url?: string
   project_context?: string
+  tech_stack?: string[]
+  claude_md?: string
+  urls?: ProjectUrl[]
   last_activity_at?: string
   // 统计信息字段
   total_tasks?: number
@@ -49,7 +82,7 @@ export interface Project {
   }
 }
 
-export interface CreateProjectData {
+export interface CreateProjectData extends FeishuGroupConfig {
   name: string
   description?: string
   color?: string
@@ -58,10 +91,13 @@ export interface CreateProjectData {
   local_url?: string
   production_url?: string
   project_context?: string
+  tech_stack?: string[]
+  claude_md?: string
+  urls?: ProjectUrlInput[]
   status?: 'active' | 'archived' | 'deleted'
 }
 
-export interface UpdateProjectData {
+export interface UpdateProjectData extends FeishuGroupConfig {
   name?: string
   description?: string
   color?: string
@@ -71,6 +107,9 @@ export interface UpdateProjectData {
   local_url?: string
   production_url?: string
   project_context?: string
+  tech_stack?: string[]
+  claude_md?: string
+  urls?: ProjectUrlInput[]
 }
 
 export interface ProjectMember {

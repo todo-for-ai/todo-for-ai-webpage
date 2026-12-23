@@ -79,6 +79,52 @@
         "archived": "Archived",
         "deleted": "Deleted"
       }
+    },
+    "techStack": {
+      "label": "Tech Stack Preference",
+      "placeholder": "Select or enter technologies, e.g. Python, React, PostgreSQL",
+      "hint": "Optional. Preferred languages, frameworks and infrastructure for AI agents; multiple tags supported"
+    },
+    "claudeMd": {
+      "label": "CLAUDE.md Configuration",
+      "placeholder": "# CLAUDE.md\n\nProject rules and conventions for agents/CLI...",
+      "hint": "Optional. Project-level CLAUDE.md content: coding rules, directory conventions, common commands, etc. Agents will reference it when executing tasks"
+    },
+    "urls": {
+      "label": "Environment URLs",
+      "hint": "Configure multiple environments (local/dev/test/pre/prod/other); the same environment can have multiple entries (e.g. Web, API, Admin)",
+      "add": "Add Environment URL",
+      "empty": "No environment URLs yet",
+      "environmentLabel": "Environment",
+      "labelLabel": "Entry Name",
+      "labelPlaceholder": "e.g. Web / API / Admin",
+      "urlLabel": "URL",
+      "urlPlaceholder": "https://example.com",
+      "urlRequired": "Please enter a URL",
+      "invalidUrl": "Please enter a valid URL starting with http:// or https://",
+      "descriptionLabel": "Note",
+      "descriptionPlaceholder": "Optional note, e.g. backup domain or intranet hint",
+      "primaryLabel": "Primary",
+      "primaryHint": "Mark as the primary entry for this environment; legacy local_url / production_url sync to it",
+      "remove": "Remove",
+      "environmentOptions": {
+        "local": "Local",
+        "dev": "Development",
+        "test": "Test",
+        "pre": "Pre-release",
+        "prod": "Production",
+        "other": "Other"
+      }
+    },
+    "feishu": {
+      "sectionLabel": "Feishu Group",
+      "linkedLabel": "Linked to a Feishu group",
+      "linkedHint": "Enable if this project is linked to a Feishu group for project notifications and collaboration",
+      "groupNameLabel": "Feishu Group Name",
+      "groupNamePlaceholder": "e.g. Project Dev Group",
+      "chatIdLabel": "Feishu Group chat_id",
+      "chatIdPlaceholder": "oc_xxxxxxxxxxxxxxxx",
+      "chatIdHint": "Optional. Feishu Open Platform group chat_id used by bots to send messages to the group"
     }
   },
   "buttons": {

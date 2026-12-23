@@ -79,6 +79,52 @@
         "archived": "已归档",
         "deleted": "已删除"
       }
+    },
+    "techStack": {
+      "label": "技术栈倾向",
+      "placeholder": "选择或输入技术栈，如 Python、React、PostgreSQL",
+      "hint": "选填。告诉 AI Agent 这个项目偏好使用的语言、框架与基础设施，可添加多个标签"
+    },
+    "claudeMd": {
+      "label": "CLAUDE.md 配置",
+      "placeholder": "# CLAUDE.md\n\n输入给 Agent/CLI 使用的项目规范与约定...",
+      "hint": "选填。项目级 CLAUDE.md 内容：编码规范、目录约定、常用命令等，Agent 执行任务时会参考"
+    },
+    "urls": {
+      "label": "环境 URL",
+      "hint": "可配置多个环境（本地/开发/测试/预发/生产/其他），同一环境可添加多个入口（如 Web、API、管理后台）",
+      "add": "添加环境 URL",
+      "empty": "还没有配置环境 URL",
+      "environmentLabel": "环境",
+      "labelLabel": "入口名称",
+      "labelPlaceholder": "如 Web / API / 管理后台",
+      "urlLabel": "URL",
+      "urlPlaceholder": "https://example.com",
+      "urlRequired": "请输入 URL",
+      "invalidUrl": "请输入以 http:// 或 https:// 开头的有效 URL",
+      "descriptionLabel": "备注",
+      "descriptionPlaceholder": "选填，如备用域名、内网地址说明",
+      "primaryLabel": "主入口",
+      "primaryHint": "标记为该环境主入口，旧 local_url / production_url 字段会同步此地址",
+      "remove": "删除",
+      "environmentOptions": {
+        "local": "本地环境",
+        "dev": "开发环境",
+        "test": "测试环境",
+        "pre": "预发环境",
+        "prod": "生产环境",
+        "other": "其他环境"
+      }
+    },
+    "feishu": {
+      "sectionLabel": "飞书群关联",
+      "linkedLabel": "关联飞书群",
+      "linkedHint": "开启后表示该项目已关联飞书群，可在群内同步项目通知与协作信息",
+      "groupNameLabel": "飞书群名称",
+      "groupNamePlaceholder": "如 项目研发群",
+      "chatIdLabel": "飞书群 chat_id",
+      "chatIdPlaceholder": "oc_xxxxxxxxxxxxxxxx",
+      "chatIdHint": "选填。飞书开放平台中的群 chat_id，用于机器人向指定群发送消息"
     }
   },
   "buttons": {
