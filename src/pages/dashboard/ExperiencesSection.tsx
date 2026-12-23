@@ -38,7 +38,9 @@ import { ExperiencesConfidenceCard } from './ExperiencesConfidenceCard'
 
 const { Text } = Typography
 
-const ExperiencesSection = () => {  const data = useExperiencesData()
+const ExperiencesSection = () => {
+  // 只调用一次 hook，避免重复挂载 11 个经验分析请求与状态实例错位
+  const data = useExperiencesData()
   const {
     experiencesStats,
     setExperiencesStats,
@@ -62,10 +64,11 @@ const ExperiencesSection = () => {  const data = useExperiencesData()
     setExperiencesPropagationChain,
     skillCoverageRadar,
     setSkillCoverageRadar,
-  } = ((): ReturnType<typeof useExperiencesData> => useExperiencesData())()
+  } = data
 
   return (
-    <>      <ExperiencesConfidenceCard {...data} />
+    <>
+      <ExperiencesConfidenceCard {...data} />
 
       {/* Low Confidence Experiences */}
       <LowConfidenceExperiencesCard experiencesLowConfidence={experiencesLowConfidence} />
