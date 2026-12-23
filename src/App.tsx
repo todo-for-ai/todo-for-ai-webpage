@@ -16,6 +16,7 @@ import {
   SiteFederationPage,
   DeploymentGuide,
   SystemMonitor,
+  ClientSessions,
   Projects,
   Agents,
   Workflows,
@@ -149,6 +150,7 @@ function App() {
               <Route path="api-documentation" element={<APIDocumentation />} />
               <Route path="command-line-demo" element={<CommandLineDemo />} />
               <Route path="agents" element={<AgentsPage />} />
+              <Route path="client-sessions" element={<ClientSessions />} />
               <Route path="agents/create" element={<AgentCreatePage />} />
               <Route path="agents/storage-config/:workspaceId" element={<StorageConfigPage />} />
               <Route path="agents/:agentId/edit" element={<AgentEditPage />} />

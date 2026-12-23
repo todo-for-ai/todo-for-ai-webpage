@@ -28,3 +28,4 @@ export {
 export { notificationsApi } from './notifications'
 export { AuthAPI } from './auth'
 export { llmMetricsApi, type LlmMetricsSummary } from './llmMetrics'
+export { clientSessionsApi, type ClientSessionItem, type ClientSessionDetail, type ClientSessionListData } from './clientSessions'

@@ -1,5 +1,5 @@
 /**
- * HintIcon —— 全产品通用的"问号提示"图标。
+ * HintIcon —— 兼容旧用法的问号提示包装，底层统一走自定义 Tips 组件。
  *
  * 两种用法：
  *   <HintIcon title="自定义解释" />           直接给解释文本
@@ -9,9 +9,7 @@
  * 文案要求：解释"这是什么、对你意味着什么"，而不是重复标签本身。
  */
 import type { ReactNode } from 'react'
-import { Tooltip } from 'antd'
-import { QuestionCircleOutlined } from '@ant-design/icons'
-import { usePageTranslation } from '../../i18n/hooks/useTranslation'
+import { Tips } from './Tips'
 
 interface HintIconProps {
   /** 直接指定解释内容（优先于 term） */
@@ -22,24 +20,7 @@ interface HintIconProps {
 }
 
 export function HintIcon({ title, term, placement = 'top' }: HintIconProps) {
-  const { tc } = usePageTranslation('common')
-  let content = title
-  if (!content && term) {
-    const key = `glossary.${term}`
-    const lookup = tc(key)
-    content = lookup === key ? `（glossary.${term} 待补充）` : lookup
-  }
-  if (!content) {
-    return null
-  }
-  return (
-    <Tooltip title={content} placement={placement} overlayStyle={{ maxWidth: 380 }}>
-      <QuestionCircleOutlined
-        style={{ color: '#999', marginLeft: 4, cursor: 'help' }}
-        aria-label="说明"
-      />
-    </Tooltip>
-  )
+  return <Tips content={title} term={term} placement={placement} size="small" />
 }
 
 /**

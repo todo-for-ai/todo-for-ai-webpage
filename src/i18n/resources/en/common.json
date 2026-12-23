@@ -392,7 +392,20 @@
     "customPrompt": "Custom prompt: tailored instructions injected into an AI's behavior — useful for encoding instructions you would otherwise repeat every time.",
     "coAuthor": "Co-authored document: the task body is written jointly by human and agent in sections; agent output is written back into the task.",
     "apiToken": "API Token: a credential for programmatic access to the platform API (unlike a browser login session). Shown only once at creation; revoke and rotate if leaked.",
-    "commandCenter": "Command Center: the centralized monitoring board for all agent runs — trends, failure analysis, sandbox status and security events. Built for on-call inspection."
+    "commandCenter": "Command Center: the centralized monitoring board for all agent runs — trends, failure analysis, sandbox status and security events. Built for on-call inspection.",
+    "workspace": "Workspace (organization): the boundary that owns agents, tasks, projects and permissions. Data is isolated per workspace; switching workspace refreshes the agents and collaboration data on this page.",
+    "agentStatus": "Agent status: active = enabled and can take tasks; inactive = paused, receives no new tasks; revoked = credentials and runtime access are disabled permanently.",
+    "agentOwnership": "Ownership filter: all = every agent in the workspace; mine = agents you created; collaborating = agents you have collaboration access to.",
+    "agentCapability": "Capability tags: keywords configured on an agent for task matching, dispatch recommendations and the capability map — they are hints, not hard permissions.",
+    "agentActivity": "Activity Center: a timeline of agent runs, task attempts, task events, logs and audits. Filter by agent, source, level, task/project to trace what an agent just did.",
+    "agentTeam": "Agent team: a group of agents that cooperate on complex tasks using a strategy such as sequential, parallel, MapReduce, debate or voting.",
+    "riskTier": "Risk tier: the assessed risk level of this interaction (critical / high / medium / low). Higher tiers need more human confirmation.",
+    "sensitivityLevel": "Sensitivity: how sensitive the data touched by this interaction is (restricted / confidential / internal / public), used to drive approval and control policies.",
+    "riskScore": "Risk score: a 0–100 machine-assessed score; higher is riskier. Combined with risk thresholds in governance rules to decide auto-approval vs. human approval.",
+    "eventLevel": "Event level: info = routine record; warn = worth attention; error = failed or abnormal execution; critical = high-risk event needing immediate action.",
+    "activitySource": "Activity source: where the record came from — run record (agent_run), task attempt (agent_task_attempt), task event (agent_task_event), task log (task_log) or audit (agent_audit).",
+    "outputReview": "Output review: tasks submitted by agents that need human confirmation. Open the review panel to check the output against the acceptance criteria, then approve or reject.",
+    "governanceRule": "Governance rule: decides whether an agent interaction is auto-approved or sent to the human approval queue based on interaction type and risk threshold. Saved rules apply to future interactions."
   },
   "pageIntro": {
     "kanban": {
@@ -432,8 +445,8 @@
       "desc": "The organization is the top collaboration boundary: members and roles, the agent roster, budgets and activity. Projects must hang under an organization for agents to join."
     },
     "agents": {
-      "title": "What is the Agents page?",
-      "desc": "Manage AI agents connected to the platform: online status, MCP access, execution mode and sandbox profile. Create or pause agents here."
+      "title": "How to use the Agents page?",
+      "desc": "Manage AI agents in the workspace. Switch workspace and view at the top; \"Agent list\" shows and creates agents; \"Activity center\" traces what agents did; \"Collaboration\" shows live status, task monitor and approvals; \"Teams\" groups agents with orchestration strategies; \"Audit\" shows operation history and governance rules; \"Output review\" handles AI output awaiting human confirmation. Hover the question mark next to any label for an explanation."
     },
     "agentDetail": {
       "title": "How to use the agent detail page?",
