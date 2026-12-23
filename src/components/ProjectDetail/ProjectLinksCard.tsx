@@ -96,6 +96,13 @@ export const ProjectLinksCard: React.FC<ProjectLinksCardProps> = ({ project }) =
         </Space>
       </div>
 
+      <div style={{ marginBottom: 12 }}>
+        <Space size={8} align="center" wrap>
+          <strong>{tp('overview.projectLinks.defaultBranch')}：</strong>
+          <Text code>{project.default_branch || 'main'}</Text>
+        </Space>
+      </div>
+
       <Divider style={{ margin: '12px 0' }} />
 
       {grouped.length === 0 ? (

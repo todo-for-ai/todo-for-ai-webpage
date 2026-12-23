@@ -116,6 +116,8 @@ const CreateProject: React.FC = () => {
           project_context: project.project_context,
           organization_id: project.organization_id ?? undefined,
           tech_stack: project.tech_stack || [],
+          tags: project.tags || [],
+          default_branch: project.default_branch || 'main',
           claude_md: project.claude_md || '',
           feishu_group_linked: !!project.feishu_group_linked,
           feishu_chat_id: project.feishu_chat_id || '',
@@ -142,6 +144,8 @@ const CreateProject: React.FC = () => {
         project_context: values.project_context,
         organization_id: values.organization_id || null,
         tech_stack: values.tech_stack || [],
+        tags: values.tags || [],
+        default_branch: values.default_branch?.trim() || 'main',
         claude_md: values.claude_md || '',
         feishu_group_linked: !!values.feishu_group_linked,
         feishu_chat_id: values.feishu_chat_id?.trim() || null,
@@ -189,6 +193,8 @@ const CreateProject: React.FC = () => {
           disabled={loading}
           initialValues={{
             tech_stack: [],
+            tags: [],
+            default_branch: 'main',
             urls: [],
             feishu_group_linked: false,
           }}
@@ -243,6 +249,20 @@ const CreateProject: React.FC = () => {
             extra={tp('form.githubUrl.hint')}
           >
             <Input placeholder={tp('form.githubUrl.placeholder')} />
+          </Form.Item>
+
+          <Form.Item
+            label={tp('form.defaultBranch.label')}
+            name="default_branch"
+            extra={tp('form.defaultBranch.hint')}
+            rules={[
+              {
+                pattern: /^[^\s/][^\s]*$/,
+                message: tp('form.defaultBranch.invalid'),
+              },
+            ]}
+          >
+            <Input placeholder={tp('form.defaultBranch.placeholder')} />
           </Form.Item>
 
           <Form.Item
@@ -413,6 +433,18 @@ const CreateProject: React.FC = () => {
               tokenSeparators={[',']}
               placeholder={tp('form.techStack.placeholder')}
               options={TECH_STACK_OPTIONS}
+            />
+          </Form.Item>
+
+          <Form.Item
+            label={tp('form.tags.label')}
+            name="tags"
+            extra={tp('form.tags.hint')}
+          >
+            <Select
+              mode="tags"
+              tokenSeparators={[',']}
+              placeholder={tp('form.tags.placeholder')}
             />
           </Form.Item>
 

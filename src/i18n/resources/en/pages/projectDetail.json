@@ -49,7 +49,8 @@
         "pre": "Pre-release",
         "prod": "Production",
         "other": "Other"
-      }
+      },
+      "defaultBranch": "Default Branch"
     },
     "projectContext": {
       "title": "Project Context"
@@ -77,7 +78,11 @@
       "feishuGroupName": "Group Name",
       "feishuChatId": "Chat ID",
       "claudeMd": "CLAUDE.md Configuration",
-      "notConfigured": "Not configured"
+      "notConfigured": "Not configured",
+      "tags": "Project Tags",
+      "collaboration": "Collaboration",
+      "owner": "Owner",
+      "memberCount": "Members"
     }
   },
   "members": {
@@ -116,6 +121,18 @@
       "removeSuccess": "Project member removed successfully",
       "removeFailed": "Failed to remove project member",
       "loadAgentsFailed": "Failed to load agents"
+    },
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "maintainer": "Maintainer",
+      "member": "Member",
+      "viewer": "Viewer"
+    },
+    "status": {
+      "active": "Active",
+      "invited": "Invited",
+      "removed": "Removed"
     }
   },
   "tasks": {
@@ -347,7 +364,8 @@
     "owner": "Owner",
     "agentOnlinePrefix": "Online: ",
     "lastActivity": "Last activity",
-    "agentsLoading": "Loading agents…"
+    "agentsLoading": "Loading agents…",
+    "memberCount": "Members"
   },
   "codeTab": {
     "bindingTitle": "Repository Binding",

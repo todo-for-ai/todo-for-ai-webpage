@@ -125,6 +125,17 @@
       "chatIdLabel": "Feishu Group chat_id",
       "chatIdPlaceholder": "oc_xxxxxxxxxxxxxxxx",
       "chatIdHint": "Optional. Feishu Open Platform group chat_id used by bots to send messages to the group"
+    },
+    "defaultBranch": {
+      "label": "Git Default Branch",
+      "placeholder": "main",
+      "hint": "Optional. Default branch for team collaboration and agent commits; defaults to main when empty",
+      "invalid": "Branch name cannot contain whitespace or start/end with /"
+    },
+    "tags": {
+      "label": "Project Tags",
+      "placeholder": "Type a tag and press Enter, e.g. core, 2026-Q1, important",
+      "hint": "Optional. Multiple tags for categorizing and finding projects"
     }
   },
   "buttons": {

@@ -10,17 +10,27 @@ import { usePageTranslation } from '../../i18n/hooks/useTranslation'
 
 const { Text } = Typography
 
+type MemberRole = 'owner' | 'admin' | 'maintainer' | 'member' | 'viewer'
+type AssignableRole = Exclude<MemberRole, 'owner'>
+
+const ROLE_RANK: Record<MemberRole, number> = {
+  owner: 4,
+  admin: 3,
+  maintainer: 2,
+  member: 1,
+  viewer: 0,
+}
+
+const ASSIGNABLE_ROLES: AssignableRole[] = ['admin', 'maintainer', 'member', 'viewer']
+
+const roleRank = (role?: string | null): number =>
+  role && role in ROLE_RANK ? ROLE_RANK[role as MemberRole] : -1
+
 interface ProjectMembersTabProps {
   projectId: number
   workspaceId?: number | null
-  currentUserRole?: 'owner' | 'maintainer' | 'member' | 'viewer' | null
+  currentUserRole?: MemberRole | null
 }
-
-const ROLE_OPTIONS = [
-  { label: 'Maintainer', value: 'maintainer' },
-  { label: 'Member', value: 'member' },
-  { label: 'Viewer', value: 'viewer' },
-]
 
 const STATUS_COLORS: Record<string, string> = {
   active: 'green',
@@ -40,16 +50,35 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({
   const [agentItems, setAgentItems] = useState<Agent[]>([])
   const [loading, setLoading] = useState(false)
   const [inviteEmail, setInviteEmail] = useState('')
-  const [inviteRole, setInviteRole] = useState<'maintainer' | 'member' | 'viewer'>('member')
+  const [inviteRole, setInviteRole] = useState<AssignableRole>('member')
 
   useEffect(() => {
     tpRef.current = tp
   }, [tp])
 
+  const actorRank = useMemo(() => roleRank(currentUserRole), [currentUserRole])
+
   const canManage = useMemo(
-    () => currentUserRole === 'owner' || currentUserRole === 'maintainer',
+    () => currentUserRole === 'owner' || currentUserRole === 'admin' || currentUserRole === 'maintainer',
     [currentUserRole]
   )
+
+  const canManageTarget = useCallback(
+    (targetRole: string) => canManage && roleRank(targetRole) < actorRank,
+    [canManage, actorRank]
+  )
+
+  const roleOptions = useMemo(
+    () => ASSIGNABLE_ROLES
+      .filter((role) => ROLE_RANK[role] < actorRank)
+      .map((role) => ({
+        label: tp(`members.roles.${role}`),
+        value: role,
+      })),
+    [actorRank, tp]
+  )
+
+  const inviteRoleOptions = useMemo(() => roleOptions, [roleOptions])
 
   const loadMembers = useCallback(async () => {
     try {
@@ -86,6 +115,12 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({
     loadMembers()
     loadAgents()
   }, [loadMembers, loadAgents])
+
+  useEffect(() => {
+    if (!inviteRoleOptions.some((option) => option.value === inviteRole)) {
+      setInviteRole('member')
+    }
+  }, [inviteRoleOptions, inviteRole])
 
   const mergedItems = useMemo(() => {
     const humanRows = items.map((member) => ({
@@ -135,7 +170,7 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({
     }
   }
 
-  const updateMemberRole = async (member: ProjectMember, role: 'maintainer' | 'member' | 'viewer') => {
+  const updateMemberRole = async (member: ProjectMember, role: AssignableRole) => {
     try {
       setLoading(true)
       await projectsApi.updateProjectMember(projectId, member.user_id, { role })
@@ -212,16 +247,16 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({
           return <Tag>{tp('members.entity.agent')}</Tag>
         }
         const member = row.member as ProjectMember
-        if (!canManage || role === 'owner') {
-          return <Tag>{role}</Tag>
+        if (!canManageTarget(role)) {
+          return <Tag>{tp(`members.roles.${role}`)}</Tag>
         }
         return (
           <Select
             size="small"
-            style={{ width: 140 }}
+            style={{ width: 150 }}
             value={role}
-            onChange={(value) => updateMemberRole(member, value as 'maintainer' | 'member' | 'viewer')}
-            options={ROLE_OPTIONS}
+            onChange={(value) => updateMemberRole(member, value as AssignableRole)}
+            options={roleOptions}
           />
         )
       }
@@ -232,7 +267,7 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({
       key: 'status',
       render: (status: string) => (
         <Tag color={STATUS_COLORS[status] || 'default'}>
-          {status}
+          {tp(`members.status.${status}`)}
         </Tag>
       )
     },
@@ -245,7 +280,7 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({
           return null
         }
         const member = row.member as ProjectMember
-        if (!canManage || member.role === 'owner') {
+        if (!canManageTarget(member.role)) {
           return null
         }
         return (
@@ -282,9 +317,9 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({
             />
             <Select
               value={inviteRole}
-              style={{ width: 140 }}
+              style={{ width: 150 }}
               onChange={(value) => setInviteRole(value)}
-              options={ROLE_OPTIONS}
+              options={inviteRoleOptions}
             />
             <Button
               type="primary"

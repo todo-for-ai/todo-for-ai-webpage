@@ -211,7 +211,7 @@ const ProjectDetail = () => {
               children: (
                 <CodeTab
                   projectId={parseInt(id || '0', 10)}
-                  canManage={['owner', 'maintainer'].includes(currentProject.current_user_role || '')}
+                  canManage={['owner', 'admin', 'maintainer'].includes(currentProject.current_user_role || '')}
                   onOpenTab={handleTabChange}
                 />
               )
@@ -230,7 +230,7 @@ const ProjectDetail = () => {
                 <GovernanceTab
                   projectId={parseInt(id || '0', 10)}
                   overview={projectOverview}
-                  canManage={['owner', 'maintainer'].includes(currentProject.current_user_role || '')}
+                  canManage={['owner', 'admin', 'maintainer'].includes(currentProject.current_user_role || '')}
                 />
               )
             },
@@ -261,7 +261,7 @@ const ProjectDetail = () => {
                   scopeId={parseInt(id || '0')}
                   title="项目通知设置"
                   description="配置当前项目的外部通知同步渠道。"
-                  canManage={['owner', 'maintainer'].includes(currentProject.current_user_role || '')}
+                  canManage={['owner', 'admin', 'maintainer'].includes(currentProject.current_user_role || '')}
                 />
               )
             }

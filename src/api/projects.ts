@@ -57,7 +57,7 @@ export interface Project extends FeishuGroupConfig {
   status: 'active' | 'archived' | 'deleted'
   organization_id?: number | null
   owner_id?: number
-  current_user_role?: 'owner' | 'maintainer' | 'member' | 'viewer' | null
+  current_user_role?: 'owner' | 'admin' | 'maintainer' | 'member' | 'viewer' | null
   created_at: string
   updated_at: string
   created_by: string
@@ -66,8 +66,20 @@ export interface Project extends FeishuGroupConfig {
   production_url?: string
   project_context?: string
   tech_stack?: string[]
+  tags?: string[]
+  default_branch?: string
   claude_md?: string
   urls?: ProjectUrl[]
+  member_count?: number
+  owner?: {
+    id: number
+    username?: string
+    nickname?: string
+    full_name?: string
+    avatar_url?: string
+    bio?: string
+    created_at?: string
+  }
   last_activity_at?: string
   // 统计信息字段
   total_tasks?: number
@@ -92,6 +104,8 @@ export interface CreateProjectData extends FeishuGroupConfig {
   production_url?: string
   project_context?: string
   tech_stack?: string[]
+  tags?: string[]
+  default_branch?: string
   claude_md?: string
   urls?: ProjectUrlInput[]
   status?: 'active' | 'archived' | 'deleted'
@@ -108,6 +122,8 @@ export interface UpdateProjectData extends FeishuGroupConfig {
   production_url?: string
   project_context?: string
   tech_stack?: string[]
+  tags?: string[]
+  default_branch?: string
   claude_md?: string
   urls?: ProjectUrlInput[]
 }
@@ -116,7 +132,7 @@ export interface ProjectMember {
   id: number
   project_id: number
   user_id: number
-  role: 'owner' | 'maintainer' | 'member' | 'viewer'
+  role: 'owner' | 'admin' | 'maintainer' | 'member' | 'viewer'
   status: 'active' | 'invited' | 'removed'
   invited_by?: number | null
   joined_at?: string
@@ -223,7 +239,7 @@ export class ProjectsApi {
 
   // 获取项目成员
   async getProjectMembers(id: number) {
-    return apiClient.get<{ items: ProjectMember[]; project_id: number }>(`/projects/${id}/members`)
+    return apiClient.get<{ items: ProjectMember[]; project_id: number; owner_id?: number; member_count?: number }>(`/projects/${id}/members`)
   }
 
   // 邀请项目成员
@@ -231,7 +247,7 @@ export class ProjectsApi {
     id: number,
     data: {
       email: string
-      role?: 'maintainer' | 'member' | 'viewer'
+      role?: 'admin' | 'maintainer' | 'member' | 'viewer'
     }
   ) {
     return apiClient.post<ProjectMember>(`/projects/${id}/members/invite`, data)
@@ -242,7 +258,7 @@ export class ProjectsApi {
     id: number,
     userId: number,
     data: {
-      role?: 'maintainer' | 'member' | 'viewer'
+      role?: 'admin' | 'maintainer' | 'member' | 'viewer'
       status?: 'active' | 'invited' | 'removed'
     }
   ) {

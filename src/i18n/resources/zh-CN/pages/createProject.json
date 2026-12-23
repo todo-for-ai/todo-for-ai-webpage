@@ -125,6 +125,17 @@
       "chatIdLabel": "飞书群 chat_id",
       "chatIdPlaceholder": "oc_xxxxxxxxxxxxxxxx",
       "chatIdHint": "选填。飞书开放平台中的群 chat_id，用于机器人向指定群发送消息"
+    },
+    "defaultBranch": {
+      "label": "Git 默认分支",
+      "placeholder": "main",
+      "hint": "选填。团队协作与 Agent 提交代码时使用的默认分支，留空则使用 main",
+      "invalid": "默认分支不能包含空白字符或以 / 开头/结尾"
+    },
+    "tags": {
+      "label": "项目标签",
+      "placeholder": "输入标签后回车，如 core、2026-Q1、重要",
+      "hint": "选填。用于项目分类与检索的多组标签，可添加多个"
     }
   },
   "buttons": {

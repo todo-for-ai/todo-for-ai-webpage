@@ -36,6 +36,7 @@ describe('ProjectLinksCard', () => {
         project={{
           ...baseProject,
           github_url: 'https://github.com/example/demo',
+          default_branch: 'develop',
           urls: [
             {
               id: 1,
@@ -79,6 +80,8 @@ describe('ProjectLinksCard', () => {
     expect(screen.getByText('overview.projectLinks.environment.pre')).toBeInTheDocument()
     const githubLink = screen.getByText('https://github.com/example/demo').closest('a')
     expect(githubLink).toHaveAttribute('href', 'https://github.com/example/demo')
+    expect(screen.getByText(/overview\.projectLinks\.defaultBranch/)).toBeInTheDocument()
+    expect(screen.getByText('develop')).toBeInTheDocument()
   })
 
   it('无 urls 时兼容旧的 local_url 和 production_url', () => {
@@ -111,6 +114,10 @@ describe('ProjectProfileCard', () => {
         project={{
           ...baseProject,
           tech_stack: ['Python', 'React'],
+          tags: ['核心项目', '2026-Q1'],
+          owner_id: 7,
+          owner: { id: 7, username: 'alice' },
+          member_count: 4,
           feishu_group_linked: true,
           feishu_group_name: '项目协作群',
           feishu_chat_id: 'oc_123456',
@@ -121,6 +128,11 @@ describe('ProjectProfileCard', () => {
 
     expect(screen.getByText('Python')).toBeInTheDocument()
     expect(screen.getByText('React')).toBeInTheDocument()
+    expect(screen.getByText('核心项目')).toBeInTheDocument()
+    expect(screen.getByText('2026-Q1')).toBeInTheDocument()
+    expect(screen.getByText('overview.projectProfile.collaboration')).toBeInTheDocument()
+    expect(screen.getByText('alice')).toBeInTheDocument()
+    expect(screen.getByText('4')).toBeInTheDocument()
     expect(screen.getByText('overview.projectProfile.feishuLinked')).toBeInTheDocument()
     expect(screen.getByText('项目协作群')).toBeInTheDocument()
     expect(screen.getByText('oc_123456')).toBeInTheDocument()
@@ -130,6 +142,6 @@ describe('ProjectProfileCard', () => {
   it('未配置时展示占位文案', () => {
     render(<ProjectProfileCard project={baseProject} />)
     expect(screen.getByText('overview.projectProfile.feishuUnlinked')).toBeInTheDocument()
-    expect(screen.getAllByText('overview.projectProfile.notConfigured')).toHaveLength(2)
+    expect(screen.getAllByText('overview.projectProfile.notConfigured')).toHaveLength(4)
   })
 })

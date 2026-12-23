@@ -121,8 +121,11 @@ export function ProjectContextHeader({ project, overview, onOpenTab, actions }: 
         </Tooltip>
         {project.owner_id != null && (
           <Tag color="default">
-            {`${tp('contextHeader.owner')} #${project.owner_id}`}
+            {`${tp('contextHeader.owner')} ${project.owner?.full_name || project.owner?.nickname || project.owner?.username || `#${project.owner_id}`}`}
           </Tag>
+        )}
+        {project.member_count != null && (
+          <Tag color="blue">{`${tp('contextHeader.memberCount')} ${project.member_count}`}</Tag>
         )}
         {agents !== null && agents.length > 0 && (
           <Tag color="default">
