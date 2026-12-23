@@ -11,6 +11,7 @@ import PageTracker from './components/PageTracker'
 import {
   Dashboard,
   CommandCenter,
+  ClientSessions,
   PersonalAgentPage,
   PersonalAgentChatPage,
   SiteFederationPage,
@@ -125,6 +126,7 @@ function App() {
               <Route path="integrations" element={<Integrations />} />
               <Route path="workflows" element={<Workflows />} />
               <Route path="command-center" element={<CommandCenter />} />
+              <Route path="client-sessions" element={<ClientSessions />} />
               <Route path="personal-agent" element={<PersonalAgentPage />} />
               <Route path="personal-agent/chat" element={<PersonalAgentChatPage />} />
               <Route path="personal-agent/chat/:conversationId" element={<PersonalAgentChatPage />} />
