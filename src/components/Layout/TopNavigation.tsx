@@ -15,6 +15,7 @@ import {
   CodeOutlined,
   RobotOutlined,
   MessageOutlined,
+  MailOutlined,
   DesktopOutlined,
   DownOutlined
 } from '@ant-design/icons'
@@ -151,6 +152,11 @@ const TopNavigation: React.FC = () => {
       key: '/todo-for-ai/pages/personal-agent/chat',
       icon: <MessageOutlined />,
       label: '助手',
+    },
+    {
+      key: '/todo-for-ai/pages/inbox',
+      icon: <MailOutlined />,
+      label: '站内信',
     },
     {
       key: '/todo-for-ai/pages/projects',

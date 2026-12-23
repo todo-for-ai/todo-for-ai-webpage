@@ -8,7 +8,7 @@ const { Title, Text } = Typography
 
 /**
  * 本地 Claude Code 会话看板：查看 7×24 长驻会话的状态、事件流与预算用量，
- * 并从平台侧下发消息 / 中断 / 停止 / 恢复 / 预算调整指令。
+ * 并从平台侧下发消息 / 中断 / 停止 / 恢复 / 人工接管 / 交还自动 / 预算调整指令。
  */
 const ClientSessions: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -41,7 +41,7 @@ const ClientSessions: React.FC = () => {
           </Space>
           <Text type="secondary">
             本机 runner（scripts/todo4ai-claude-session）上报的长驻会话；可实时查看状态、事件流和预算用量，
-            并在平台侧接管：发消息、中断当前轮次、停止会话、恢复自动续跑、追加或调整预算。
+            并在平台侧接管：发消息、人工接管、交还自动模式、中断当前轮次、停止会话、恢复自动续跑、追加或调整预算。
           </Text>
         </Space>
       </Card>
@@ -83,6 +83,8 @@ const ClientSessions: React.FC = () => {
             onInterrupt={state.interrupt}
             onStop={state.stop}
             onResume={state.resume}
+            onTakeover={state.takeover}
+            onHandback={state.handback}
             onUpdateBudget={state.updateBudget}
           />
         </Col>

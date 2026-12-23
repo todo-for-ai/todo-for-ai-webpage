@@ -5,6 +5,8 @@ import {
   PlayCircleOutlined,
   SendOutlined,
   StopOutlined,
+  SwapLeftOutlined,
+  SwapRightOutlined,
 } from '@ant-design/icons'
 import type { ClientSessionCommand } from '../../api/clientSessions'
 import {
@@ -25,6 +27,8 @@ interface Props {
   onInterrupt: () => Promise<boolean>
   onStop: () => Promise<boolean>
   onResume: () => Promise<boolean>
+  onTakeover: (interrupt?: boolean) => Promise<boolean>
+  onHandback: () => Promise<boolean>
 }
 
 const SessionTakeover: React.FC<Props> = ({
@@ -36,6 +40,8 @@ const SessionTakeover: React.FC<Props> = ({
   onInterrupt,
   onStop,
   onResume,
+  onTakeover,
+  onHandback,
 }) => {
   const [text, setText] = useState('')
 
@@ -60,6 +66,44 @@ const SessionTakeover: React.FC<Props> = ({
       title={<Title level={5} style={{ margin: 0 }}>接管控制</Title>}
       extra={
         <Space wrap>
+          <Tooltip title="切换为人类接管：暂停自动续跑，人类消息优先处理">
+            <Button
+              icon={<SwapRightOutlined />}
+              loading={actionLoading === 'takeover'}
+              disabled={disabled}
+              onClick={() => onTakeover(false)}
+            >
+              人工接管
+            </Button>
+          </Tooltip>
+          <Popconfirm
+            title="接管并中断当前轮次"
+            description="立即暂停自动续跑并打断 Claude 当前轮次，保留上下文，确定？"
+            okText="接管并中断"
+            cancelText="取消"
+            onConfirm={() => onTakeover(true)}
+            disabled={disabled}
+          >
+            <Tooltip title="立即打断当前轮次并进入人类接管">
+              <Button
+                icon={<PauseCircleOutlined />}
+                loading={actionLoading === 'takeover'}
+                disabled={disabled}
+              >
+                接管并中断
+              </Button>
+            </Tooltip>
+          </Popconfirm>
+          <Tooltip title="交还自动模式：恢复 --keep-working 的自动续跑（需在预算内）">
+            <Button
+              icon={<SwapLeftOutlined />}
+              loading={actionLoading === 'handback'}
+              disabled={disabled}
+              onClick={onHandback}
+            >
+              交还自动
+            </Button>
+          </Tooltip>
           <Tooltip title="打断当前轮次（Claude 会保留上下文，可继续发消息）">
             <Button
               icon={<PauseCircleOutlined />}
