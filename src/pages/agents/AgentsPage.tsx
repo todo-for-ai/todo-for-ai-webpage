@@ -46,36 +46,18 @@ import {
 import { statusColorMap, type WorkspaceTabKey } from './utils'
 import './AgentsPage.css'
 import { PageIntro } from '../../components/common/PageIntro'
-import {
-  Tips,
-  TipsTitle,
-  TipsText,
-  TipsList,
-  TipsCallout,
-} from '../../components/common/Tips'
+import { Tips } from '../../components/common/Tips'
 
 const { Text } = Typography
 
-function CollaborationTipsContent() {
-  return (
-    <div>
-      <TipsTitle level={2} tone="info">协作中心看什么？</TipsTitle>
-      <TipsText>
-        把多个 Agent 的<strong>运行状态</strong>、<strong>任务进度</strong>与<strong>人工审批</strong>集中在一页。
-      </TipsText>
-      <TipsList
-        items={[
-          { label: 'Agent 状态', desc: '查看在线、忙碌或异常', tone: 'success' },
-          { label: '任务监控', desc: '追踪执行进度与耗时', tone: 'info' },
-          { label: '审批队列', desc: '处理高风险或敏感操作', tone: 'warning' },
-        ]}
-      />
-      <TipsCallout tone="warning" title="不会自动放行">
-        <TipsText italic>高风险或敏感操作会在这里等待人工决定，Agent 会暂停继续执行。</TipsText>
-      </TipsCallout>
-    </div>
-  )
-}
+const COLLABORATION_TIPS_TEMPLATE = [
+  '## 协作中心看什么？',
+  '把多个 Agent 的**运行状态**、**任务进度**与**人工审批**集中在一页。',
+  '- **Agent 状态**：查看在线、忙碌或异常',
+  '- **任务监控**：追踪执行进度与耗时',
+  '- **审批队列**：处理高风险或敏感操作',
+  '> [warning] **不会自动放行**：*高风险或敏感操作会在这里等待人工决定，Agent 会暂停继续执行。*',
+].join('\n')
 
 export default function AgentsPage() {
   const { tp, tc, pageTitle, pageSubtitle } = usePageTranslation('agents')
@@ -198,7 +180,7 @@ export default function AgentsPage() {
               title: (
                 <Space size={4}>
                   {tp('table.agent')}
-                  <Tips content="一个 Agent 就是一个可被调度的智能体实例。点击整行可进入它的概览、能力、运行记录与配置。" />
+                  <Tips template="一个 Agent 就是一个可被调度的智能体实例。点击整行可进入它的概览、能力、运行记录与配置。" />
                 </Space>
               ),
               key: 'name',
@@ -252,7 +234,7 @@ export default function AgentsPage() {
               title: (
                 <Space size={4}>
                   {tp('table.actions')}
-                  <Tips content="查看详情、编辑配置，或撤销（停用）该 Agent。撤销后它将不再被分配新任务，但历史记录保留。" />
+                  <Tips template="查看详情、编辑配置，或撤销（停用）该 Agent。撤销后它将不再被分配新任务，但历史记录保留。" />
                 </Space>
               ),
               key: 'actions',
@@ -438,7 +420,7 @@ export default function AgentsPage() {
             <Space>
               <Text type="secondary">
                 {tp('viewMode.label')}
-                <Tips content="列表视图适合按表格批量查看与筛选；卡片视图以卡片形式展示每个 Agent 的状态与主要操作，适合快速浏览。" />
+                <Tips template="列表视图适合按表格批量查看与筛选；卡片视图以卡片形式展示每个 Agent 的状态与主要操作，适合快速浏览。" />
               </Text>
               <Segmented<AgentsViewMode>
                 value={viewMode}
@@ -478,7 +460,7 @@ export default function AgentsPage() {
                 onChange={(value) => setWorkspaceId(value)}
               />
             </Space>
-            <Tips content="创建一个新的 Agent：填写名称、工作区和能力标签后即可加入当前工作区。未选择工作区时不可创建。" placement="bottom">
+            <Tips template="创建一个新的 Agent：填写名称、工作区和能力标签后即可加入当前工作区。未选择工作区时不可创建。" placement="bottom">
               <Button
                 type="primary"
                 icon={<PlusOutlined />}
@@ -505,7 +487,7 @@ export default function AgentsPage() {
             label: (
               <Space size={4}>
                 {tp('workspaceTabs.agents', { defaultValue: 'Agent List' })}
-                <Tips content="管理当前工作区下的全部 Agent：搜索、按状态/所有权筛选、切换列表或卡片视图，并进入详情或编辑。" />
+                <Tips template="管理当前工作区下的全部 Agent：搜索、按状态/所有权筛选、切换列表或卡片视图，并进入详情或编辑。" />
               </Space>
             ),
             children: listCard,
@@ -515,7 +497,7 @@ export default function AgentsPage() {
             label: (
               <Space size={4}>
                 {tp('workspaceTabs.activityCenter', { defaultValue: 'Activity Center' })}
-                <Tips content="集中查看工作区内 Agent 的实时活动与事件流，包括任务执行、协作、审批与风险事件。" />
+                <Tips template="集中查看工作区内 Agent 的实时活动与事件流，包括任务执行、协作、审批与风险事件。" />
               </Space>
             ),
             children: <AgentWorkspaceActivityCenter workspaceId={workspaceId} />,
@@ -525,7 +507,7 @@ export default function AgentsPage() {
             label: (
               <Space size={4}>
                 协作中心
-                <Tips tone="info" overlay={<CollaborationTipsContent />} />
+                <Tips tone="info" template={COLLABORATION_TIPS_TEMPLATE} />
               </Space>
             ),
             children: (
@@ -534,7 +516,7 @@ export default function AgentsPage() {
                   title={
                     <Space size={4}>
                       Agent 状态
-                      <Tips content="展示当前工作区内各 Agent 的实时状态、活跃任务数与资源占用，便于快速发现异常或空闲的 Agent。" />
+                      <Tips template="展示当前工作区内各 Agent 的实时状态、活跃任务数与资源占用，便于快速发现异常或空闲的 Agent。" />
                     </Space>
                   }
                   size="small"
@@ -546,7 +528,7 @@ export default function AgentsPage() {
                   title={
                     <Space size={4}>
                       任务监控
-                      <Tips content="查看当前活跃任务、今日完成/失败数量以及平均耗时，进度条表示任务完成比例。" />
+                      <Tips template="查看当前活跃任务、今日完成/失败数量以及平均耗时，进度条表示任务完成比例。" />
                     </Space>
                   }
                   size="small"
@@ -558,7 +540,7 @@ export default function AgentsPage() {
                   title={
                     <Space size={4}>
                       审批队列
-                      <Tips content="列出等待人工审批的高风险或敏感操作，可按类型、风险和敏感级别判断是否放行。" />
+                      <Tips template="列出等待人工审批的高风险或敏感操作，可按类型、风险和敏感级别判断是否放行。" />
                     </Space>
                   }
                   size="small"
@@ -574,7 +556,7 @@ export default function AgentsPage() {
             label: (
               <Space size={4}>
                 团队管理
-                <Tips content="团队用于把多个 Agent 组织起来按策略协作，例如顺序、并行、MapReduce、辩论或投票。" />
+                <Tips template="团队用于把多个 Agent 组织起来按策略协作，例如顺序、并行、MapReduce、辩论或投票。" />
               </Space>
             ),
             children: workspaceId ? <AgentTeamManager workspaceId={workspaceId} /> : null,
@@ -584,7 +566,7 @@ export default function AgentsPage() {
             label: (
               <Space size={4}>
                 审计日志
-                <Tips content="记录工作区内 Agent 的关键操作与治理事件，可按级别过滤，并配置治理规则与风险阈值。" />
+                <Tips template="记录工作区内 Agent 的关键操作与治理事件，可按级别过滤，并配置治理规则与风险阈值。" />
               </Space>
             ),
             children: workspaceId ? (
@@ -599,7 +581,7 @@ export default function AgentsPage() {
             label: (
               <Space size={4}>
                 输出审查
-                <Tips content="集中查看需要人工审查的 Agent 产出，确认无误后再放行或驳回。" />
+                <Tips template="集中查看需要人工审查的 Agent 产出，确认无误后再放行或驳回。" />
               </Space>
             ),
             children: workspaceId ? <ReviewQueue workspaceId={workspaceId} /> : null,

@@ -197,7 +197,7 @@ const GovernanceRuleEditor: React.FC<GovernanceRuleEditorProps> = ({ workspaceId
     >
       <Paragraph type="secondary" style={{ marginBottom: 16 }}>
         配置工作空间的治理规则，控制 AI Agent 的行为审批策略。
-        <Tips content="规则按交互类型和风险阈值决定操作是自动通过还是需要人工审批。修改后请点击右上角「保存」才会生效。" />
+        <Tips template="规则按交互类型和风险阈值决定操作是自动通过还是需要人工审批。修改后请点击右上角「保存」才会生效。" />
       </Paragraph>
 
       <List
@@ -248,7 +248,7 @@ const GovernanceRuleEditor: React.FC<GovernanceRuleEditorProps> = ({ workspaceId
                   )}
                   <Space size={16}>
                     <Space size={4}>
-                      <Tips label="需审批" content="打开后，命中该规则的交互必须先经人工审批才能执行；关闭则自动通过。" />
+                      <Tips label="需审批" template="打开后，命中该规则的交互必须先经人工审批才能执行；关闭则自动通过。" />
                       <Switch
                         size="small"
                         checked={rule.require_approval}
@@ -288,24 +288,24 @@ const GovernanceRuleEditor: React.FC<GovernanceRuleEditorProps> = ({ workspaceId
         <Form form={form} layout="vertical">
           <Form.Item
             name="name"
-            label={<Space size={4}>规则名称<Tips content="便于识别的规则名称，例如「低风险自动审批」。" /></Space>}
+            label={<Space size={4}>规则名称<Tips template="便于识别的规则名称，例如「低风险自动审批」。" /></Space>}
             rules={[{ required: true, message: '请输入规则名称' }]}
           >
             <Input placeholder="例如：低风险自动审批" />
           </Form.Item>
-          <Form.Item name="description" label={<Space size={4}>描述<Tips content="说明该规则的目的和适用范围。" /></Space>}>
+          <Form.Item name="description" label={<Space size={4}>描述<Tips template="说明该规则的目的和适用范围。" /></Space>}>
             <Input.TextArea placeholder="规则描述..." rows={2} />
           </Form.Item>
           <Form.Item
             name="interaction_type"
-            label={<Space size={4}>交互类型<Tips content="规则适用的操作类型；「所有类型」表示匹配全部交互。" /></Space>}
+            label={<Space size={4}>交互类型<Tips template="规则适用的操作类型；「所有类型」表示匹配全部交互。" /></Space>}
             rules={[{ required: true, message: '请选择交互类型' }]}
           >
             <Select options={INTERACTION_TYPE_OPTIONS} />
           </Form.Item>
           <Form.Item
             name="require_approval"
-            label={<Space size={4}>需要审批<Tips content="命中规则时是否暂停并等待人工审批。" /></Space>}
+            label={<Space size={4}>需要审批<Tips template="命中规则时是否暂停并等待人工审批。" /></Space>}
             valuePropName="checked"
           >
             <Switch />

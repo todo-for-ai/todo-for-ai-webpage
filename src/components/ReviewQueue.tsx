@@ -70,7 +70,7 @@ const ReviewQueue: React.FC<ReviewQueueProps> = ({ workspaceId }) => {
 
   const columns: ColumnsType<ReviewTask> = [
     {
-      title: <Tips label="任务名称" content="提交审查的任务标题，点击右侧「审查」可查看完整产出并给出结论。" />,
+      title: <Tips label="任务名称" template="提交审查的任务标题，点击右侧「审查」可查看完整产出并给出结论。" />,
       dataIndex: 'title',
       key: 'title',
       ellipsis: true,
@@ -81,7 +81,7 @@ const ReviewQueue: React.FC<ReviewQueueProps> = ({ workspaceId }) => {
       ),
     },
     {
-      title: <Tips label="创建者" content="任务由 AI Agent 还是人工创建；AI 创建的任务通常需要人工复核产出。" />,
+      title: <Tips label="创建者" template="任务由 AI Agent 还是人工创建；AI 创建的任务通常需要人工复核产出。" />,
       dataIndex: 'creator_type',
       key: 'creator',
       width: 120,
@@ -98,14 +98,14 @@ const ReviewQueue: React.FC<ReviewQueueProps> = ({ workspaceId }) => {
       },
     },
     {
-      title: <Tips label="提交时间" content="任务最近一次更新并进入待审查队列的时间。" />,
+      title: <Tips label="提交时间" template="任务最近一次更新并进入待审查队列的时间。" />,
       dataIndex: 'updated_at',
       key: 'updated_at',
       width: 140,
       render: (val: string) => formatRelativeTime(val),
     },
     {
-      title: <Tips label="操作" content="打开审查面板，查看 Agent 产出并选择通过或驳回。" />,
+      title: <Tips label="操作" template="打开审查面板，查看 Agent 产出并选择通过或驳回。" />,
       key: 'actions',
       width: 100,
       render: (_: unknown, record: ReviewTask) => (
@@ -126,7 +126,7 @@ const ReviewQueue: React.FC<ReviewQueueProps> = ({ workspaceId }) => {
       title={
         <Space>
           <span>待审查任务</span>
-          <Tips content="所有已完成、等待人工确认的任务产出。审查通过后可继续流转，驳回则需说明原因。" />
+          <Tips template="所有已完成、等待人工确认的任务产出。审查通过后可继续流转，驳回则需说明原因。" />
           <Badge count={total} overflowCount={99} size="small" />
         </Space>
       }

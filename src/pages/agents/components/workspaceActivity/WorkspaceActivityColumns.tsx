@@ -25,7 +25,7 @@ export function buildWorkspaceActivityColumns({
       title: (
         <Space size={4}>
           {tp('workspaceActivity.agent', { defaultValue: 'Agent' })}
-          <Tips content="产生该条活动记录的 Agent。" />
+          <Tips template="产生该条活动记录的 Agent。" />
         </Space>
       ),
       key: 'agent',
@@ -53,7 +53,7 @@ export function buildWorkspaceActivityColumns({
       title: (
         <Space size={4}>
           {tp('detail.activity.eventType', { defaultValue: 'Event Type' })}
-          <Tips content="事件的机器可读类型，例如 task.executed、agent.message 或 approval.requested。" />
+          <Tips template="事件的机器可读类型，例如 task.executed、agent.message 或 approval.requested。" />
         </Space>
       ),
       dataIndex: 'event_type',
@@ -77,7 +77,7 @@ export function buildWorkspaceActivityColumns({
       title: (
         <Space size={4}>
           {tp('detail.activity.related', { defaultValue: 'Related' })}
-          <Tips content="该活动关联的任务、项目、运行批次（Run）或执行尝试（Attempt）编号。" />
+          <Tips template="该活动关联的任务、项目、运行批次（Run）或执行尝试（Attempt）编号。" />
         </Space>
       ),
       key: 'related',
@@ -103,7 +103,7 @@ export function buildWorkspaceActivityColumns({
       title: (
         <Space size={4}>
           {tp('detail.activity.message', { defaultValue: 'Message' })}
-          <Tips content="活动摘要消息；如果该活动有风险评分，也会显示在消息下方。" />
+          <Tips template="活动摘要消息；如果该活动有风险评分，也会显示在消息下方。" />
         </Space>
       ),
       dataIndex: 'message',
@@ -122,7 +122,7 @@ export function buildWorkspaceActivityColumns({
       title: (
         <Space size={4}>
           {tp('detail.activity.occurredAt', { defaultValue: 'Occurred At' })}
-          <Tips content="活动发生的时间。" />
+          <Tips template="活动发生的时间。" />
         </Space>
       ),
       dataIndex: 'occurred_at',
