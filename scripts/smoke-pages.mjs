@@ -30,6 +30,7 @@ const PAGES = [
   { name: 'projects', path: '/todo-for-ai/pages/projects', ready: 'h1, .ant-card' },
   { name: 'organizations', path: '/todo-for-ai/pages/organizations', ready: 'h1, .ant-card' },
   { name: 'kanban', path: '/todo-for-ai/pages/kanban', ready: 'body' },
+  { name: 'client-sessions', path: '/todo-for-ai/pages/client-sessions', ready: 'h1, .ant-card' },
 ]
 
 async function guestToken(context) {
