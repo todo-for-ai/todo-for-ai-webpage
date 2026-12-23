@@ -111,7 +111,7 @@ export default function AgentsPage() {
       title={
         <Space size={4}>
           {tp('table.title')}
-          <Tips term="agent" />
+          <Tips template="{{term:agent}}" />
         </Space>
       }
       extra={
@@ -218,7 +218,7 @@ export default function AgentsPage() {
               title: (
                 <Space size={4}>
                   {tp('table.capabilities')}
-                  <Tips term="agentCapability" />
+                  <Tips template="{{term:agentCapability}}" />
                 </Space>
               ),
               key: 'capability_tags',
@@ -451,7 +451,7 @@ export default function AgentsPage() {
               />
             </Space>
             <Space size={4}>
-              <Tips label={tp('form.workspace')} term="workspace" />
+              <Tips label={tp('form.workspace')} template="{{term:workspace}}" />
               <Select
                 placeholder={tp('form.workspace')}
                 value={workspaceId || undefined}

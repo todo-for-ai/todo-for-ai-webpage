@@ -25,6 +25,7 @@
  * 模板简写（最常用的调用方式，一行字符串即可）：
  *   <Tips label="状态" template="**在线状态**：表示 Agent 是否在线。\n- 心跳：定期上报\n> 注意：离线会标红" />
  *   <Tips label="预算" template="当前已用 {{used}} / {{total}}" vars={{ used: 3, total: 10 }} />
+ *   <Tips template="{{term:agentStatus}}" />              从术语表解析（等价于 term="agentStatus"）
  * 支持的模板语法见 TipsTemplate.tsx 顶部注释。
  *
  * overlay 中可组合 TipsTitle / TipsText / TipsSection / TipsList / TipsKeyValue /
@@ -257,6 +258,22 @@ export function Tips({
     (typeof label === 'string' && label) ||
     '查看说明'
 
+  const templateVars: TipsTemplateVars = { ...vars }
+  if (hasTemplate) {
+    const termPattern = /\{\{\s*term:([\w.-]+)\s*\}\}/g
+    let match: RegExpExecArray | null
+    while ((match = termPattern.exec(template as string)) !== null) {
+      const key = match[1]
+      const varName = `term:${key}`
+      if (varName in templateVars) continue
+      const glossaryKey = `glossary.${key}`
+      const lookup = tc(glossaryKey)
+      if (lookup !== glossaryKey) {
+        templateVars[varName] = lookup
+      }
+    }
+  }
+
   const renderContext: TipsRenderContext = {
     label,
     title,
@@ -289,7 +306,7 @@ export function Tips({
         .join(' ')}
     >
       {hasTemplate ? (
-        <TipsTemplate template={template as string} vars={vars} />
+        <TipsTemplate template={template as string} vars={templateVars} />
       ) : hasRender ? (
         renderCustom(render)
       ) : hasOverlay ? (

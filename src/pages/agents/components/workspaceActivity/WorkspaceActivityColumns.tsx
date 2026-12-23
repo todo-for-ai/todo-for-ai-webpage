@@ -41,7 +41,7 @@ export function buildWorkspaceActivityColumns({
       title: (
         <Space size={4}>
           {tp('detail.activity.source', { defaultValue: 'Source' })}
-          <Tips term="activitySource" />
+          <Tips template="{{term:activitySource}}" />
         </Space>
       ),
       dataIndex: 'source',
@@ -65,7 +65,7 @@ export function buildWorkspaceActivityColumns({
       title: (
         <Space size={4}>
           {tp('detail.activity.level', { defaultValue: 'Level' })}
-          <Tips term="eventLevel" />
+          <Tips template="{{term:eventLevel}}" />
         </Space>
       ),
       dataIndex: 'level',

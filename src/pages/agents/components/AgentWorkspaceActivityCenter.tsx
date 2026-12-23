@@ -207,7 +207,7 @@ export function AgentWorkspaceActivityCenter({ workspaceId }: AgentWorkspaceActi
         title={
           <Space size={4}>
             {tp('workspaceActivity.title', { defaultValue: 'Workspace Activity Center' })}
-            <Tips term="agentActivity" />
+            <Tips template="{{term:agentActivity}}" />
           </Space>
         }
       >
@@ -221,7 +221,7 @@ export function AgentWorkspaceActivityCenter({ workspaceId }: AgentWorkspaceActi
       title={
         <Space size={4}>
           {tp('workspaceActivity.title', { defaultValue: 'Workspace Activity Center' })}
-          <Tips term="agentActivity" />
+          <Tips template="{{term:agentActivity}}" />
         </Space>
       }
     >
