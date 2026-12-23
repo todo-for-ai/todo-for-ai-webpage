@@ -241,4 +241,73 @@ describe('Tips 富文本与自定义布局', () => {
     expect(isTipsRenderer({ $$typeof: Symbol.for('react.memo') } as unknown)).toBe(true)
     expect(isTipsRenderer({ $$typeof: Symbol.for('react.element') } as unknown)).toBe(false)
   })
+
+  it('template 支持简写模板：标题、列表、提示块、行内格式与变量插值', async () => {
+    render(
+      <Tips
+        label="模板提示"
+        template={[
+          '# 协作规则',
+          '**默认策略**会按 *优先级* 调度 `worker`。',
+          '- 规则 A：{{name}} 优先',
+          '- 规则 B：[文档](https://example.com/docs)',
+          '> [warning] 高风险操作需人工确认',
+          '!! 禁止越权',
+          '---',
+        ].join('\n')}
+        vars={{ name: '高优任务' }}
+      />,
+    )
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '模板提示' }))
+    await waitFor(() => {
+      expect(screen.getByText('协作规则')).toBeTruthy()
+    })
+    expect(screen.getByText('协作规则').parentElement?.className).toContain('ui-tips-rich__title--1')
+    expect(screen.getByText('默认策略').tagName).toBe('STRONG')
+    expect(screen.getByText('优先级').tagName).toBe('EM')
+    expect(screen.getByText('worker').className).toContain('ui-tips-rich__code')
+    expect(document.body.textContent).toContain('规则 A：高优任务 优先')
+    const link = screen.getByRole('link', { name: '文档' })
+    expect(link.getAttribute('href')).toBe('https://example.com/docs')
+    expect(screen.getByText('高风险操作需人工确认').closest('.ui-tips-rich__callout')?.className).toContain('ui-tips-tone--warning')
+    expect(screen.getByText('禁止越权').closest('.ui-tips-rich__callout')?.className).toContain('ui-tips-tone--danger')
+    expect(screen.getByRole('separator')).toBeTruthy()
+  })
+
+  it('template 支持代码块与纯文本多行，且危险链接不会生成 a 标签', async () => {
+    render(
+      <Tips
+        label="代码模板"
+        template={[
+          '第一行',
+          '第二行',
+          '```',
+          'const a = 1',
+          '```',
+          '[点我](javascript:alert(1))',
+        ].join('\n')}
+      />,
+    )
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '代码模板' }))
+    await waitFor(() => {
+      expect(screen.getByText('const a = 1').className).toContain('ui-tips-rich__code-block')
+    })
+    expect(screen.queryByRole('link')).toBeNull()
+    expect(document.body.textContent).toContain('点我')
+  })
+
+  it('render / overlay 优先于 template', async () => {
+    render(
+      <Tips
+        label="优先级"
+        template="模板内容不显示"
+        overlay={() => <span>overlay 内容</span>}
+      />,
+    )
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '优先级' }))
+    await waitFor(() => {
+      expect(screen.getByText('overlay 内容')).toBeTruthy()
+    })
+    expect(document.body.textContent).not.toContain('模板内容不显示')
+  })
 })
