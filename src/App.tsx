@@ -11,12 +11,12 @@ import PageTracker from './components/PageTracker'
 import {
   Dashboard,
   CommandCenter,
+  ClientSessions,
   PersonalAgentPage,
   PersonalAgentChatPage,
   SiteFederationPage,
   DeploymentGuide,
   SystemMonitor,
-  ClientSessions,
   Projects,
   Agents,
   Workflows,
@@ -126,6 +126,7 @@ function App() {
               <Route path="integrations" element={<Integrations />} />
               <Route path="workflows" element={<Workflows />} />
               <Route path="command-center" element={<CommandCenter />} />
+              <Route path="client-sessions" element={<ClientSessions />} />
               <Route path="personal-agent" element={<PersonalAgentPage />} />
               <Route path="personal-agent/chat" element={<PersonalAgentChatPage />} />
               <Route path="personal-agent/chat/:conversationId" element={<PersonalAgentChatPage />} />
@@ -150,7 +151,6 @@ function App() {
               <Route path="api-documentation" element={<APIDocumentation />} />
               <Route path="command-line-demo" element={<CommandLineDemo />} />
               <Route path="agents" element={<AgentsPage />} />
-              <Route path="client-sessions" element={<ClientSessions />} />
               <Route path="agents/create" element={<AgentCreatePage />} />
               <Route path="agents/storage-config/:workspaceId" element={<StorageConfigPage />} />
               <Route path="agents/:agentId/edit" element={<AgentEditPage />} />

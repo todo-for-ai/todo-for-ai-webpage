@@ -54,7 +54,7 @@ export default function PersonalAgentPage() {
   }
 
   return (
-    <div style={{ padding: 24 }}>
+    <div style={{ padding: 24, width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
       <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
         <Col>
           <Title level={2} style={{ marginBottom: 4 }}>

@@ -5,6 +5,7 @@ import { agentTeamsApi } from '../api/agentTeams'
 import type { AgentTeam } from '../api/agentTeams'
 import { getErrorMessage } from '../utils/errorUtils'
 import AgentTeamDetail from './AgentTeamDetail'
+import { Tips } from './common/Tips'
 
 interface AgentTeamManagerProps {
   workspaceId: number
@@ -21,7 +22,7 @@ const STRATEGY_OPTIONS = [
 const STRATEGY_COLORS: Record<string, string> = {
   sequential: 'blue',
   parallel: 'green',
-  map_reduce: 'purple',
+  map_reduce: 'geekblue',
   debate: 'orange',
   voting: 'cyan',
 }
@@ -107,15 +108,23 @@ const AgentTeamManager: React.FC<AgentTeamManagerProps> = ({ workspaceId }) => {
     <>
       <Card
         className='flat-card'
-        title={<span><TeamOutlined style={{ marginRight: 8 }} />Agent Teams</span>}
+        title={
+          <span>
+            <TeamOutlined style={{ marginRight: 8 }} />
+            Agent Teams
+            <Tips term="agentTeam" />
+          </span>
+        }
         extra={
-          <Button
-            type='primary'
-            icon={<PlusOutlined />}
-            onClick={() => setCreateModalVisible(true)}
-          >
-            创建团队
-          </Button>
+          <Tips template="创建一个 Agent 团队：为团队命名并选择默认编排策略，随后可在团队详情中添加 Agent 成员。">
+            <Button
+              type='primary'
+              icon={<PlusOutlined />}
+              onClick={() => setCreateModalVisible(true)}
+            >
+              创建团队
+            </Button>
+          </Tips>
         }
       >
         {teams.length === 0 ? (
@@ -165,14 +174,18 @@ const AgentTeamManager: React.FC<AgentTeamManagerProps> = ({ workspaceId }) => {
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Tag color={STRATEGY_COLORS[team.default_strategy || ''] || 'default'}>
-                      {strategyLabel(team.default_strategy)}
-                    </Tag>
+                    <Tips template="默认编排策略：决定团队内多个 Agent 如何协作——顺序、并行、MapReduce、辩论或投票。">
+                      <Tag color={STRATEGY_COLORS[team.default_strategy || ''] || 'default'}>
+                        {strategyLabel(team.default_strategy)}
+                      </Tag>
+                    </Tips>
                     <Space size={8}>
                       <Tag color={STATUS_COLORS[team.status] || 'default'}>{team.status}</Tag>
-                      <span style={{ fontSize: 12, color: '#999' }}>
-                        {team.members?.length || 0} 成员
-                      </span>
+                      <Tips template="团队中已加入的 Agent 数量。点击卡片可查看成员并管理团队。">
+                        <span style={{ fontSize: 12, color: '#999' }}>
+                          {team.members?.length || 0} 成员
+                        </span>
+                      </Tips>
                     </Space>
                   </div>
                 </Card>
@@ -195,13 +208,13 @@ const AgentTeamManager: React.FC<AgentTeamManagerProps> = ({ workspaceId }) => {
         cancelText='取消'
       >
         <Form form={createForm} onFinish={handleCreate} layout='vertical'>
-          <Form.Item name='name' label='团队名称' rules={[{ required: true, message: '请输入团队名称' }]}>
+          <Form.Item name='name' label={<Space size={4}>团队名称<Tips template="用于在团队列表和工作区中识别该团队的名称。" /></Space>} rules={[{ required: true, message: '请输入团队名称' }]}>
             <Input placeholder='输入团队名称' />
           </Form.Item>
-          <Form.Item name='description' label='描述'>
+          <Form.Item name='description' label={<Space size={4}>描述<Tips template="说明这个团队的用途、职责或协作场景，方便其他成员理解。" /></Space>}>
             <Input.TextArea rows={3} placeholder='描述团队的用途和职责' />
           </Form.Item>
-          <Form.Item name='default_strategy' label='默认策略'>
+          <Form.Item name='default_strategy' label={<Space size={4}>默认策略<Tips template="新任务默认使用的编排策略：顺序=依次执行；并行=同时执行；MapReduce=拆分再汇总；辩论=多 Agent 互评；投票=多数表决。" /></Space>}>
             <Select options={STRATEGY_OPTIONS} placeholder='选择默认编排策略' />
           </Form.Item>
         </Form>

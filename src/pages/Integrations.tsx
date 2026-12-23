@@ -248,7 +248,7 @@ const IntegrationsPage: React.FC<IntegrationsPageProps> = ({ workspaceId: propWs
   ]
 
   return (
-    <div style={{ padding: 24, maxWidth: 1200, margin: '0 auto' }}>
+    <div style={{ padding: 24, width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
       <Title level={4} style={{ marginBottom: 4 }}><ApiOutlined /> 集成中心</Title>
       <Text type="secondary">把平台接入企业内部：IM 机器人入站建任务（飞书 / 企业微信 / 通用 Webhook）+ 出站事件订阅推送。</Text>
       {!wsId && <Alert style={{ marginTop: 12 }} type="info" showIcon message="尚未定位到工作区，请先创建组织或从组织详情进入本页。" />}

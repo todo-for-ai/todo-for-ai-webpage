@@ -17,6 +17,7 @@ import type { ColumnsType } from 'antd/es/table'
 import { taskReviewApi, type ReviewTask } from '../api/taskReview.js'
 import { getErrorMessage } from '../utils/errorUtils.js'
 import TaskReviewPanel from './TaskReviewPanel.js'
+import { Tips } from './common/Tips'
 
 interface ReviewQueueProps {
   workspaceId: number
@@ -69,7 +70,7 @@ const ReviewQueue: React.FC<ReviewQueueProps> = ({ workspaceId }) => {
 
   const columns: ColumnsType<ReviewTask> = [
     {
-      title: '任务名称',
+      title: <Tips label="任务名称" template="提交审查的任务标题，点击右侧「审查」可查看完整产出并给出结论。" />,
       dataIndex: 'title',
       key: 'title',
       ellipsis: true,
@@ -80,7 +81,7 @@ const ReviewQueue: React.FC<ReviewQueueProps> = ({ workspaceId }) => {
       ),
     },
     {
-      title: '创建者',
+      title: <Tips label="创建者" template="任务由 AI Agent 还是人工创建；AI 创建的任务通常需要人工复核产出。" />,
       dataIndex: 'creator_type',
       key: 'creator',
       width: 120,
@@ -97,14 +98,14 @@ const ReviewQueue: React.FC<ReviewQueueProps> = ({ workspaceId }) => {
       },
     },
     {
-      title: '提交时间',
+      title: <Tips label="提交时间" template="任务最近一次更新并进入待审查队列的时间。" />,
       dataIndex: 'updated_at',
       key: 'updated_at',
       width: 140,
       render: (val: string) => formatRelativeTime(val),
     },
     {
-      title: '操作',
+      title: <Tips label="操作" template="打开审查面板，查看 Agent 产出并选择通过或驳回。" />,
       key: 'actions',
       width: 100,
       render: (_: unknown, record: ReviewTask) => (
@@ -125,6 +126,7 @@ const ReviewQueue: React.FC<ReviewQueueProps> = ({ workspaceId }) => {
       title={
         <Space>
           <span>待审查任务</span>
+          <Tips template="所有已完成、等待人工确认的任务产出。审查通过后可继续流转，驳回则需说明原因。" />
           <Badge count={total} overflowCount={99} size="small" />
         </Space>
       }

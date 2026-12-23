@@ -154,7 +154,7 @@ function SystemMonitor() {
   const cores = server?.cpu?.count
 
   return (
-    <div style={{ padding: 24, maxWidth: 1100, margin: '0 auto' }}>
+    <div style={{ padding: 24, width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
       <Space align="center" style={{ marginBottom: 16 }}>
         <DashboardOutlined style={{ fontSize: 22 }} />
         <Typography.Title level={4} style={{ margin: 0 }}>

@@ -140,7 +140,7 @@ export const TaskEvidenceCard: React.FC<TaskEvidenceCardProps> = ({ taskId }) =>
                   <List.Item.Meta
                     avatar={meta.icon}
                     title={
-                      <Descriptions size="small" column={3} style={{ maxWidth: 720 }}>
+                      <Descriptions size="small" column={3} style={{ width: '100%' }}>
                         <Descriptions.Item label="Type">
                           {EVIDENCE_TYPE_LABELS[item.evidence_type] ?? item.evidence_type}
                         </Descriptions.Item>

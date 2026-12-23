@@ -24,6 +24,7 @@ import { auditEventsApi } from '../api/auditEvents.js'
 import type { AuditEvent, AuditStats } from '../api/auditEvents.js'
 import { getErrorMessage } from '../utils/errorUtils.js'
 import dayjs from 'dayjs'
+import { Tips } from './common/Tips'
 
 const { RangePicker } = DatePicker
 const { Text } = Typography
@@ -110,26 +111,26 @@ const AuditTrail: React.FC<AuditTrailProps> = ({ workspaceId }) => {
 
   const columns: ColumnsType<AuditEvent> = [
     {
-      title: '时间',
+      title: <Tips label="时间" template="审计事件实际发生的时间。" />,
       dataIndex: 'occurred_at',
       key: 'occurred_at',
       width: 180,
       render: (val: string) => new Date(val).toLocaleString(),
     },
     {
-      title: '事件类型',
+      title: <Tips label="事件类型" template="发生了什么：如任务创建/完成、Agent 动作、审批通过/拒绝、数据访问等。" />,
       dataIndex: 'event_type',
       key: 'event_type',
       width: 160,
       render: (type: string) => <Tag>{type}</Tag>,
     },
     {
-      title: '执行者',
+      title: <Tips label="执行者" template="触发该事件的执行主体：Agent、用户或系统。" />,
       key: 'actor',
       width: 180,
       render: (_: unknown, record: AuditEvent) => (
         <Space size={4}>
-          <Tag color={record.actor_type === 'agent' ? 'purple' : 'blue'}>
+          <Tag color={record.actor_type === 'agent' ? 'geekblue' : 'blue'}>
             {record.actor_type}
           </Tag>
           <Text type="secondary" style={{ fontSize: 12 }}>
@@ -139,7 +140,7 @@ const AuditTrail: React.FC<AuditTrailProps> = ({ workspaceId }) => {
       ),
     },
     {
-      title: '目标',
+      title: <Tips label="目标" template="该事件作用的对象类型与对象 ID。" />,
       key: 'target',
       width: 180,
       render: (_: unknown, record: AuditEvent) => (
@@ -152,7 +153,7 @@ const AuditTrail: React.FC<AuditTrailProps> = ({ workspaceId }) => {
       ),
     },
     {
-      title: '级别',
+      title: <Tips label="级别" term="eventLevel" />,
       dataIndex: 'level',
       key: 'level',
       width: 100,
@@ -161,7 +162,7 @@ const AuditTrail: React.FC<AuditTrailProps> = ({ workspaceId }) => {
       ),
     },
     {
-      title: '风险',
+      title: <Tips label="风险" term="riskScore" />,
       dataIndex: 'risk_score',
       key: 'risk_score',
       width: 80,
@@ -177,7 +178,7 @@ const AuditTrail: React.FC<AuditTrailProps> = ({ workspaceId }) => {
       ),
     },
     {
-      title: '耗时',
+      title: <Tips label="耗时" template="该操作从开始到结束的耗时，用于发现异常慢的调用。" />,
       dataIndex: 'duration_ms',
       key: 'duration_ms',
       width: 90,
@@ -186,15 +187,23 @@ const AuditTrail: React.FC<AuditTrailProps> = ({ workspaceId }) => {
   ]
 
   return (
-    <Card title={<Space><SafetyOutlined />审计日志</Space>}>
+    <Card
+      title={
+        <Space>
+          <SafetyOutlined />
+          审计日志
+          <Tips template="记录工作区内 Agent 与用户的关键操作，用于追溯行为、排查问题与安全审计。点击行首展开可查看事件原始数据。" />
+        </Space>
+      }
+    >
       {/* Stats row */}
       <Row gutter={16} style={{ marginBottom: 16 }}>
         <Col span={6}>
-          <Statistic title="总事件" value={stats.total} prefix={<SafetyOutlined />} />
+          <Statistic title={<Tips label="总事件" template="当前工作区内审计事件的总数。" />} value={stats.total} prefix={<SafetyOutlined />} />
         </Col>
         <Col span={6}>
           <Statistic
-            title="Info"
+            title={<Tips label="Info" template="普通信息级别事件，用于了解正常操作轨迹。" />}
             value={stats.by_level?.info || 0}
             prefix={<InfoCircleOutlined />}
             valueStyle={{ color: '#1677ff' }}
@@ -202,7 +211,7 @@ const AuditTrail: React.FC<AuditTrailProps> = ({ workspaceId }) => {
         </Col>
         <Col span={6}>
           <Statistic
-            title="Warning"
+            title={<Tips label="Warning" template="警告级别事件，可能表示风险操作或异常行为，建议关注。" />}
             value={stats.by_level?.warning || 0}
             prefix={<WarningOutlined />}
             valueStyle={{ color: '#fa8c16' }}
@@ -210,7 +219,7 @@ const AuditTrail: React.FC<AuditTrailProps> = ({ workspaceId }) => {
         </Col>
         <Col span={6}>
           <Statistic
-            title="Error"
+            title={<Tips label="Error" template="错误级别事件，通常代表操作失败或需要立即处理的问题。" />}
             value={stats.by_level?.error || 0}
             prefix={<CloseCircleOutlined />}
             valueStyle={{ color: '#cf1322' }}

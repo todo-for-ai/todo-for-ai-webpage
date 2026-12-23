@@ -84,7 +84,7 @@ const CommandLineDemoPage: React.FC = () => {
   }
 
   return (
-    <div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
+    <div style={{ padding: '24px', width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
         <div>
           <Title level={2}>

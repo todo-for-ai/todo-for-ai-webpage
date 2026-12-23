@@ -163,7 +163,7 @@ navigate('/todo-for-ai/pages/context-rules')
 }
 }
 return (
-<div style={{ padding: '24px', maxWidth: '1200px', margin: '0 auto' }}>
+<div style={{ padding: '24px', width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
       <PageIntro
         storageKey="page-intro:createContextRule:v1"
         title={tc('pageIntro.createContextRule.title')}
@@ -216,7 +216,7 @@ style={{ cursor: 'pointer' }}
 </Title>
 </div>
 {}
-<div style={{ maxWidth: '1000px', margin: '0 auto' }}>
+<div style={{ width: '100%', minWidth: 0 }}>
 <Form
 form={form}
 layout="vertical"

@@ -33,10 +33,13 @@ export interface NotificationListResponse {
     has_prev: boolean
     has_next: boolean
   }
+  unread_count?: number
+  unread_by_category?: Record<string, number>
 }
 
 export interface NotificationUnreadCountResponse {
   count: number
+  by_category?: Record<string, number>
 }
 
 export interface NotificationEventCatalogItem {

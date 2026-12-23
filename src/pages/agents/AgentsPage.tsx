@@ -46,8 +46,18 @@ import {
 import { statusColorMap, type WorkspaceTabKey } from './utils'
 import './AgentsPage.css'
 import { PageIntro } from '../../components/common/PageIntro'
+import { Tips } from '../../components/common/Tips'
 
 const { Text } = Typography
+
+const COLLABORATION_TIPS_TEMPLATE = [
+  '## 协作中心看什么？',
+  '把多个 Agent 的**运行状态**、**任务进度**与**人工审批**集中在一页。',
+  '- **Agent 状态**：查看在线、忙碌或异常',
+  '- **任务监控**：追踪执行进度与耗时',
+  '- **审批队列**：处理高风险或敏感操作',
+  '> [warning] **不会自动放行**：*高风险或敏感操作会在这里等待人工决定，Agent 会暂停继续执行。*',
+].join('\n')
 
 export default function AgentsPage() {
   const { tp, tc, pageTitle, pageSubtitle } = usePageTranslation('agents')
@@ -98,7 +108,12 @@ export default function AgentsPage() {
   const listCard = (
     <Card
       style={{ marginBottom: 16 }}
-      title={tp('table.title')}
+      title={
+        <Space size={4}>
+          {tp('table.title')}
+          <Tips term="agent" />
+        </Space>
+      }
       extra={
         <Space wrap>
           <Input.Search
@@ -162,7 +177,12 @@ export default function AgentsPage() {
           })}
           columns={[
             {
-              title: tp('table.agent'),
+              title: (
+                <Space size={4}>
+                  {tp('table.agent')}
+                  <Tips template="一个 Agent 就是一个可被调度的智能体实例。点击整行可进入它的概览、能力、运行记录与配置。" />
+                </Space>
+              ),
               key: 'name',
               render: (_, row) => (
                 <Space align="center">
@@ -195,7 +215,12 @@ export default function AgentsPage() {
               render: (value: string) => <Tag color={statusColorMap[value] || 'default'}>{value}</Tag>,
             },
             {
-              title: tp('table.capabilities'),
+              title: (
+                <Space size={4}>
+                  {tp('table.capabilities')}
+                  <Tips term="agentCapability" />
+                </Space>
+              ),
               key: 'capability_tags',
               render: (_, row) => (
                 <Space wrap>
@@ -206,7 +231,12 @@ export default function AgentsPage() {
               ),
             },
             {
-              title: tp('table.actions'),
+              title: (
+                <Space size={4}>
+                  {tp('table.actions')}
+                  <Tips template="查看详情、编辑配置，或撤销（停用）该 Agent。撤销后它将不再被分配新任务，但历史记录保留。" />
+                </Space>
+              ),
               key: 'actions',
               width: 300,
               render: (_, row) => (
@@ -374,7 +404,7 @@ export default function AgentsPage() {
 
   return (
     <div className="page-container">
-      <PageIntro storageKey="page-intro:agents:v1" title={tc('pageIntro.agents.title')} description={tc('pageIntro.agents.desc')} />
+      <PageIntro storageKey="page-intro:agents:v2" title={tc('pageIntro.agents.title')} description={tc('pageIntro.agents.desc')} />
       <div style={{ marginBottom: 16 }}>
         <Space align="center" style={{ width: '100%', justifyContent: 'space-between' }}>
           <div>
@@ -388,7 +418,10 @@ export default function AgentsPage() {
 
           <Space>
             <Space>
-              <Text type="secondary">{tp('viewMode.label')}</Text>
+              <Text type="secondary">
+                {tp('viewMode.label')}
+                <Tips template="列表视图适合按表格批量查看与筛选；卡片视图以卡片形式展示每个 Agent 的状态与主要操作，适合快速浏览。" />
+              </Text>
               <Segmented<AgentsViewMode>
                 value={viewMode}
                 onChange={(value) => {
@@ -417,25 +450,30 @@ export default function AgentsPage() {
                 ]}
               />
             </Space>
-            <Select
-              placeholder={tp('form.workspace')}
-              value={workspaceId || undefined}
-              options={workspaceOptions}
-              style={{ minWidth: 240 }}
-              onChange={(value) => setWorkspaceId(value)}
-            />
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={() =>
-                navigate(
-                  `/todo-for-ai/pages/agents/create${workspaceId ? `?workspace_id=${workspaceId}` : ''}`
-                )
-              }
-              disabled={!workspaceId}
-            >
-              {tp('form.create')}
-            </Button>
+            <Space size={4}>
+              <Tips label={tp('form.workspace')} term="workspace" />
+              <Select
+                placeholder={tp('form.workspace')}
+                value={workspaceId || undefined}
+                options={workspaceOptions}
+                style={{ minWidth: 240 }}
+                onChange={(value) => setWorkspaceId(value)}
+              />
+            </Space>
+            <Tips template="创建一个新的 Agent：填写名称、工作区和能力标签后即可加入当前工作区。未选择工作区时不可创建。" placement="bottom">
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={() =>
+                  navigate(
+                    `/todo-for-ai/pages/agents/create${workspaceId ? `?workspace_id=${workspaceId}` : ''}`
+                  )
+                }
+                disabled={!workspaceId}
+              >
+                {tp('form.create')}
+              </Button>
+            </Tips>
           </Space>
         </Space>
       </div>
@@ -446,26 +484,68 @@ export default function AgentsPage() {
         items={[
           {
             key: 'agents',
-            label: tp('workspaceTabs.agents', { defaultValue: 'Agent List' }),
+            label: (
+              <Space size={4}>
+                {tp('workspaceTabs.agents', { defaultValue: 'Agent List' })}
+                <Tips template="管理当前工作区下的全部 Agent：搜索、按状态/所有权筛选、切换列表或卡片视图，并进入详情或编辑。" />
+              </Space>
+            ),
             children: listCard,
           },
           {
             key: 'activity_center',
-            label: tp('workspaceTabs.activityCenter', { defaultValue: 'Activity Center' }),
+            label: (
+              <Space size={4}>
+                {tp('workspaceTabs.activityCenter', { defaultValue: 'Activity Center' })}
+                <Tips template="集中查看工作区内 Agent 的实时活动与事件流，包括任务执行、协作、审批与风险事件。" />
+              </Space>
+            ),
             children: <AgentWorkspaceActivityCenter workspaceId={workspaceId} />,
           },
           {
             key: 'collaboration',
-            label: '协作中心',
+            label: (
+              <Space size={4}>
+                协作中心
+                <Tips tone="info" template={COLLABORATION_TIPS_TEMPLATE} />
+              </Space>
+            ),
             children: (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-                <Card title="Agent 状态" size="small" className="flat-card">
+                <Card
+                  title={
+                    <Space size={4}>
+                      Agent 状态
+                      <Tips template="展示当前工作区内各 Agent 的实时状态、活跃任务数与资源占用，便于快速发现异常或空闲的 Agent。" />
+                    </Space>
+                  }
+                  size="small"
+                  className="flat-card"
+                >
                   <AgentStatusPanel workspaceId={workspaceId} />
                 </Card>
-                <Card title="任务监控" size="small" className="flat-card">
+                <Card
+                  title={
+                    <Space size={4}>
+                      任务监控
+                      <Tips template="查看当前活跃任务、今日完成/失败数量以及平均耗时，进度条表示任务完成比例。" />
+                    </Space>
+                  }
+                  size="small"
+                  className="flat-card"
+                >
                   <AgentTaskMonitor workspaceId={workspaceId} />
                 </Card>
-                <Card title="审批队列" size="small" className="flat-card">
+                <Card
+                  title={
+                    <Space size={4}>
+                      审批队列
+                      <Tips template="列出等待人工审批的高风险或敏感操作，可按类型、风险和敏感级别判断是否放行。" />
+                    </Space>
+                  }
+                  size="small"
+                  className="flat-card"
+                >
                   <ApprovalQueue workspaceId={workspaceId} />
                 </Card>
               </div>
@@ -473,12 +553,22 @@ export default function AgentsPage() {
           },
           {
             key: 'teams',
-            label: '团队管理',
+            label: (
+              <Space size={4}>
+                团队管理
+                <Tips template="团队用于把多个 Agent 组织起来按策略协作，例如顺序、并行、MapReduce、辩论或投票。" />
+              </Space>
+            ),
             children: workspaceId ? <AgentTeamManager workspaceId={workspaceId} /> : null,
           },
           {
             key: 'audit',
-            label: '审计日志',
+            label: (
+              <Space size={4}>
+                审计日志
+                <Tips template="记录工作区内 Agent 的关键操作与治理事件，可按级别过滤，并配置治理规则与风险阈值。" />
+              </Space>
+            ),
             children: workspaceId ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <AuditTrail workspaceId={workspaceId} />
@@ -488,7 +578,12 @@ export default function AgentsPage() {
           },
           {
             key: 'review',
-            label: '输出审查',
+            label: (
+              <Space size={4}>
+                输出审查
+                <Tips template="集中查看需要人工审查的 Agent 产出，确认无误后再放行或驳回。" />
+              </Space>
+            ),
             children: workspaceId ? <ReviewQueue workspaceId={workspaceId} /> : null,
           },
         ]}

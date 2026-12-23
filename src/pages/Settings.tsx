@@ -123,6 +123,8 @@ const Settings = () => {
           onFinish={onFinish}
           initialValues={{
             language: language,
+            in_app_enabled: true,
+            disabled_events: [],
           }}
         >
           <Form.Item
@@ -136,7 +138,33 @@ const Settings = () => {
             </Select>
           </Form.Item>
 
-          <Form.Item>
+          <Card title="站内通知偏好" style={{ marginTop: 16 }}>
+            <Form.Item
+              label="启用站内通知"
+              name="in_app_enabled"
+              valuePropName="checked"
+              extra="关闭后任务相关事件不再生成站内通知；已存在的历史通知仍可在通知中心查看。"
+            >
+              <Switch />
+            </Form.Item>
+
+            <Form.Item noStyle shouldUpdate={(prev, cur) => prev.in_app_enabled !== cur.in_app_enabled}>
+              {({ getFieldValue }) => (
+                <Form.Item
+                  label="关闭以下事件"
+                  name="disabled_events"
+                  extra="勾选后表示这些事件不会出现在你的站内通知中心。"
+                >
+                  <Checkbox.Group
+                    options={inAppEventOptions}
+                    disabled={getFieldValue('in_app_enabled') === false}
+                  />
+                </Form.Item>
+              )}
+            </Form.Item>
+          </Card>
+
+          <Form.Item style={{ marginTop: 16, marginBottom: 0 }}>
             <Button
               type="primary"
               htmlType="submit"
@@ -146,24 +174,6 @@ const Settings = () => {
               {tc('actions.save')}
             </Button>
           </Form.Item>
-
-          <Card title="站内通知偏好" style={{ marginTop: 16 }}>
-            <Form.Item
-              label="启用站内通知"
-              name="in_app_enabled"
-              valuePropName="checked"
-            >
-              <Switch />
-            </Form.Item>
-
-            <Form.Item
-              label="关闭以下事件"
-              name="disabled_events"
-              extra="勾选后表示这些事件不会出现在你的站内通知中心。"
-            >
-              <Checkbox.Group options={inAppEventOptions} />
-            </Form.Item>
-          </Card>
         </Form>
       </Card>
 
