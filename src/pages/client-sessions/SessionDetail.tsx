@@ -33,6 +33,8 @@ interface Props {
   onInterrupt: () => Promise<boolean>
   onStop: () => Promise<boolean>
   onResume: () => Promise<boolean>
+  onTakeover: (interrupt?: boolean) => Promise<boolean>
+  onHandback: () => Promise<boolean>
   onUpdateBudget: (payload: BudgetUpdatePayload) => Promise<boolean>
 }
 
@@ -47,6 +49,8 @@ const SessionDetail: React.FC<Props> = ({
   onInterrupt,
   onStop,
   onResume,
+  onTakeover,
+  onHandback,
   onUpdateBudget,
 }) => {
   if (!detail) {
@@ -81,6 +85,23 @@ const SessionDetail: React.FC<Props> = ({
             <Tag color={meta.color}>{meta.label}</Tag>
             {detail.client ? <Tag color="blue">{clientLabel(detail.client)}</Tag> : null}
             {detail.model ? <Tag color="cyan">{detail.model}</Tag> : null}
+            {detail.metadata?.control_mode ? (
+              <Tag
+                color={
+                  detail.metadata.control_mode === 'human'
+                    ? 'orange'
+                    : detail.metadata.control_mode === 'auto'
+                      ? 'blue'
+                      : 'default'
+                }
+              >
+                {detail.metadata.control_mode === 'human'
+                  ? '人类接管'
+                  : detail.metadata.control_mode === 'auto'
+                    ? '自动续跑'
+                    : '手动'}
+              </Tag>
+            ) : null}
             {detail.task_id ? (
               <Link to={`/todo-for-ai/pages/tasks/${detail.task_id}`} style={{ fontSize: 12 }}>
                 任务 #{detail.task_id}
@@ -178,6 +199,8 @@ const SessionDetail: React.FC<Props> = ({
         onInterrupt={onInterrupt}
         onStop={onStop}
         onResume={onResume}
+        onTakeover={onTakeover}
+        onHandback={onHandback}
       />
 
       <Timeline events={events} loading={loading} />

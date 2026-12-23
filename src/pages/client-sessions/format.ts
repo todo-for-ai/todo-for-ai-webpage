@@ -32,6 +32,8 @@ export const EVENT_KIND_META: Record<string, { label: string; color: string }> =
   result: { label: '完成', color: 'green' },
   error: { label: '错误', color: 'red' },
   command: { label: '指令', color: 'orange' },
+  takeover: { label: '人类接管', color: 'orange' },
+  handback: { label: '交还自动', color: 'green' },
   note: { label: '记录', color: 'default' },
 }
 
@@ -58,6 +60,8 @@ export const COMMAND_KIND_LABEL: Record<string, string> = {
   interrupt: '中断',
   stop: '停止',
   resume: '恢复续跑',
+  takeover: '人类接管',
+  handback: '交还自动',
   budget: '预算',
 }
 

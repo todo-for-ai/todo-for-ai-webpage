@@ -23,7 +23,7 @@ function errText(err: unknown, fallback: string): string {
 
 /**
  * 会话看板数据域：列表轮询、选中会话的详情/事件流/指令历史轮询，
- * 以及平台侧接管动作（消息、中断、停止、恢复、追加预算）。
+ * 以及平台侧接管动作（消息、中断、停止、恢复、接管、交还、追加预算）。
  */
 export function useClientSessions({ initialKey = '', onKeyChange }: Options = {}) {
   const [sessions, setSessions] = useState<ClientSession[]>([])
@@ -194,6 +194,26 @@ export function useClientSessions({ initialKey = '', onKeyChange }: Options = {}
     [runAction]
   )
 
+  const takeover = useCallback(
+    (interrupt = false) =>
+      runAction(
+        'takeover',
+        (key) => clientSessionsApi.takeover(key, '平台手动接管：切换为人工控制', interrupt),
+        interrupt ? '已下发人类接管指令并中断当前轮次' : '已下发人类接管指令，自动续跑已暂停'
+      ),
+    [runAction]
+  )
+
+  const handback = useCallback(
+    () =>
+      runAction(
+        'handback',
+        (key) => clientSessionsApi.handback(key, '平台交还自动模式'),
+        '已下发交还自动模式指令'
+      ),
+    [runAction]
+  )
+
   const updateBudget = useCallback(
     (payload: BudgetUpdatePayload) =>
       runAction('budget', (key) => clientSessionsApi.updateBudget(key, payload), '预算已更新'),
@@ -218,6 +238,8 @@ export function useClientSessions({ initialKey = '', onKeyChange }: Options = {}
     interrupt,
     stop,
     resume,
+    takeover,
+    handback,
     updateBudget,
   }
 }

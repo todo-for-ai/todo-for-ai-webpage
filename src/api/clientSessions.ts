@@ -2,7 +2,8 @@
  * 本地 Claude Code 会话控制面 API。
  *
  * 会话由本机 runner（todo4ai-claude-session）通过心跳/进度/用量接口上报；
- * 平台侧通过本模块查看会话与事件流，并下发 message/interrupt/stop/resume/budget 指令。
+ * 平台侧通过本模块查看会话与事件流，并下发
+ * message/interrupt/stop/resume/takeover/handback/budget 指令。
  */
 import { apiClient } from './client/index.js'
 
@@ -17,7 +18,14 @@ export type ClientSessionState =
   | 'stale'
   | string
 
-export type ClientSessionCommandKind = 'message' | 'interrupt' | 'stop' | 'resume' | 'budget'
+export type ClientSessionCommandKind =
+  | 'message'
+  | 'interrupt'
+  | 'stop'
+  | 'resume'
+  | 'takeover'
+  | 'handback'
+  | 'budget'
 export type ClientSessionCommandStatus = 'pending' | 'delivered' | 'done' | 'failed' | 'ignored'
 
 export interface ClientSessionBudget {
@@ -218,6 +226,14 @@ export const clientSessionsApi = {
 
   resume(sessionKey: string) {
     return clientSessionsApi.sendCommand(sessionKey, 'resume', {})
+  },
+
+  takeover(sessionKey: string, reason = '平台手动接管', interrupt = false) {
+    return clientSessionsApi.sendCommand(sessionKey, 'takeover', { reason, interrupt })
+  },
+
+  handback(sessionKey: string, reason = '平台交还自动模式') {
+    return clientSessionsApi.sendCommand(sessionKey, 'handback', { reason })
   },
 
   updateBudget(sessionKey: string, payload: BudgetUpdatePayload) {
