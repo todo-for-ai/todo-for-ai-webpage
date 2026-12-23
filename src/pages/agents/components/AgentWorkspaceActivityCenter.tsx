@@ -4,6 +4,7 @@ import type { AgentActivityItem } from '../../../api/agents'
 import { agentInsightsApi } from '../../../api/agents'
 import { agentsApi } from '../../../api/agents/agents'
 import { usePageTranslation } from '../../../i18n/hooks/useTranslation'
+import { Tips } from '../../../components/common/Tips'
 import {
   activityLevelValues,
   activitySourceValues,
@@ -202,14 +203,28 @@ export function AgentWorkspaceActivityCenter({ workspaceId }: AgentWorkspaceActi
 
   if (!workspaceId) {
     return (
-      <Card title={tp('workspaceActivity.title', { defaultValue: 'Workspace Activity Center' })}>
+      <Card
+        title={
+          <Space size={4}>
+            {tp('workspaceActivity.title', { defaultValue: 'Workspace Activity Center' })}
+            <Tips term="agentActivity" />
+          </Space>
+        }
+      >
         <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={tp('form.workspace')} />
       </Card>
     )
   }
 
   return (
-    <Card title={tp('workspaceActivity.title', { defaultValue: 'Workspace Activity Center' })}>
+    <Card
+      title={
+        <Space size={4}>
+          {tp('workspaceActivity.title', { defaultValue: 'Workspace Activity Center' })}
+          <Tips term="agentActivity" />
+        </Space>
+      }
+    >
       <Space direction='vertical' className='agent-workspace-activity-center' size={12}>
         <Space wrap>
           <Select
