@@ -40,7 +40,7 @@ const SESSION = {
   effective_state: 'running',
   progress_percent: 55,
   progress_note: '调用工具 Edit',
-  metadata: {},
+  metadata: { host: 'dev-box', process_managed: true },
   started_at: '2026-12-23T10:00:00',
   last_heartbeat_at: '2026-12-23T10:01:00',
   ended_at: null,
@@ -108,6 +108,8 @@ describe('ClientSessions 会话看板', () => {
     expect(await screen.findByText('进度事件')).toBeInTheDocument()
     expect(await screen.findByText('工具调用')).toBeInTheDocument()
     expect(screen.getByText('/repo/demo')).toBeInTheDocument()
+    expect(screen.getByText(/PID 123/)).toBeInTheDocument()
+    expect(screen.getByText(/主机 dev-box/)).toBeInTheDocument()
   })
 
   it('空列表展示引导文案', async () => {

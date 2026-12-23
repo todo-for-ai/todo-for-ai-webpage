@@ -106,6 +106,35 @@ function stateMeta(state: string) {
   return STATE_META[state] || { label: state || '未知', color: 'default' as const }
 }
 
+function formatDuration(ms: unknown): string {
+  const value = typeof ms === 'number' ? ms : Number(ms)
+  if (!Number.isFinite(value) || value < 0) return '-'
+  if (value < 1000) return `${Math.round(value)} ms`
+  const seconds = value / 1000
+  if (seconds < 60) return `${seconds.toFixed(1)} 秒`
+  return `${Math.floor(seconds / 60)} 分 ${Math.round(seconds % 60)} 秒`
+}
+
+function formatUsage(usage: unknown): string | null {
+  if (!usage || typeof usage !== 'object') return null
+  const data = usage as Record<string, unknown>
+  const parts: string[] = []
+  if (data.input_tokens !== undefined) parts.push(`输入 ${data.input_tokens}`)
+  if (data.output_tokens !== undefined) parts.push(`输出 ${data.output_tokens}`)
+  if (data.total_tokens !== undefined) parts.push(`合计 ${data.total_tokens}`)
+  if (data.cost_usd !== undefined) parts.push(`$${data.cost_usd}`)
+  return parts.length > 0 ? parts.join(' / ') : null
+}
+
+function processSummary(detail: ClientSessionDetail): string {
+  const meta = detail.metadata || {}
+  const parts: string[] = []
+  if (detail.pid !== null && detail.pid !== undefined) parts.push(`PID ${detail.pid}`)
+  if (typeof meta.host === 'string' && meta.host) parts.push(`主机 ${meta.host}`)
+  if (meta.process_managed) parts.push('托管进程')
+  return parts.length > 0 ? parts.join(' · ') : '-'
+}
+
 function StateTag({ state }: { state: string }) {
   const meta = stateMeta(state)
   return <Tag color={meta.color}>{meta.label}</Tag>
@@ -544,9 +573,28 @@ function ClientSessions() {
             <div style={{ fontSize: 12, lineHeight: 2, marginBottom: 16 }}>
               <div>会话键：{detail.session_key}</div>
               <div>工作目录：{detail.cwd || '-'}</div>
+              <div>进程：{processSummary(detail)}</div>
+              {detail.parent_session_key && (
+                <div>父会话：{detail.parent_session_key}</div>
+              )}
               <div>开始时间：{formatTime(detail.started_at)}</div>
               <div>最近心跳：{formatTime(detail.last_heartbeat_at)}</div>
               {detail.ended_at && <div>结束时间：{formatTime(detail.ended_at)}</div>}
+              {detail.metadata?.exit_code !== undefined && (
+                <div>退出码：{String(detail.metadata.exit_code)}</div>
+              )}
+              {detail.metadata?.duration_ms !== undefined && (
+                <div>耗时：{formatDuration(detail.metadata.duration_ms)}</div>
+              )}
+              {detail.metadata?.num_turns !== undefined && (
+                <div>轮次：{String(detail.metadata.num_turns)}</div>
+              )}
+              {formatUsage(detail.metadata?.usage) && (
+                <div>用量：{formatUsage(detail.metadata?.usage)}</div>
+              )}
+              {detail.metadata?.timed_out === true && (
+                <div>执行超时：是</div>
+              )}
             </div>
             <Typography.Title level={5} style={{ marginBottom: 12 }}>
               进度事件
