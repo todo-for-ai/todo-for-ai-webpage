@@ -90,26 +90,33 @@ export function useCollabGraphPanel() {
     return { nodes, edges, total_edges: edges.length }
   }, [collabDetail])
 
+  const graphRequestSeq = useRef(0)
+  const detailRequestSeq = useRef(0)
   const loadCollabGraph = useCallback(async (window: string) => {
+    const seq = ++graphRequestSeq.current
     setCollabGraphLoading(true)
     try {
       const since = window === 'all' ? undefined : dayjs().subtract(Number(window), 'day').toISOString()
       const g = await agentsApi.getCollaborationGraph(since ? { limit: 50, since } : { limit: 50 }).catch(() => null)
+      if (seq !== graphRequestSeq.current) return
       setCollabGraph(g)
     } catch {
       // silent
     } finally {
-      setCollabGraphLoading(false)
+      if (seq === graphRequestSeq.current) setCollabGraphLoading(false)
     }
   }, [])
 
   // 点击协作图节点：加载该 Agent 的 top 协作者明细
   const loadCollabDetail = useCallback(async (agentId: number, name: string) => {
+    const seq = ++detailRequestSeq.current
     setCollabDetail({ agentId, name, list: [], loading: true })
     try {
       const result = await agentsApi.getAgentCollaborators(agentId, { limit: 10 })
+      if (seq !== detailRequestSeq.current) return
       setCollabDetail({ agentId, name, list: result?.collaborators || [], loading: false })
     } catch {
+      if (seq !== detailRequestSeq.current) return
       setCollabDetail({ agentId, name, list: [], loading: false })
     }
   }, [])

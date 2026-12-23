@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import dayjs from 'dayjs'
 import { agentsApi, type OrchestratorDailyTrend, type SecurityDailyTrend } from '../../../api/agents'
 
@@ -12,8 +12,10 @@ export function useUnifiedTrendPanel() {
   const [trendEventType, setTrendEventType] = useState<string>('')
   const [unifiedSecTrend, setUnifiedSecTrend] = useState<SecurityDailyTrend | null>(null)
   const [orchDailyTrend, setOrchDailyTrend] = useState<OrchestratorDailyTrend | null>(null)
+  const requestSeq = useRef(0)
 
   const loadUnifiedTrend = useCallback(async (window: string, severity: string, eventType: string) => {
+    const seq = ++requestSeq.current
     const since = window === 'all' ? undefined : dayjs().subtract(Number(window), 'day').toISOString()
     const params: any = since ? { since } : {}
     if (severity) params.severity = severity
@@ -23,6 +25,7 @@ export function useUnifiedTrendPanel() {
         agentsApi.getOrchestratorDailyTrend(since ? { since } : {}).catch(() => null),
         agentsApi.getSecurityEventsDailyTrend(params).catch(() => null),
       ])
+      if (seq !== requestSeq.current) return
       setOrchDailyTrend(orch)
       setUnifiedSecTrend(sec)
     } catch {

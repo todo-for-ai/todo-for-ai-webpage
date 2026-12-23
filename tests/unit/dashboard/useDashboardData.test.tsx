@@ -314,15 +314,20 @@ describe('useDashboardData 组合契约', () => {
     successSpy.mockRestore()
   })
 
-  it('SSE 订阅启用且直接消息事件触发协作图刷新', async () => {
+  it('SSE 订阅启用且直接消息事件去抖合并后刷新协作图', async () => {
     renderHook(() => useDashboardData())
     expect(sseOptionsHistory.length).toBeGreaterThan(0)
     expect(sseOptionsHistory[0].enabled).toBe(true)
     const callsBefore = agentsApi.getCollaborationGraph.mock.calls.length
+    const options = sseOptionsHistory[sseOptionsHistory.length - 1]
     await act(async () => {
-      sseOptionsHistory[sseOptionsHistory.length - 1].onEvent({ event_type: 'agent.direct_message' })
+      options.onEvent({ event_type: 'agent.direct_message' })
+      options.onEvent({ event_type: 'agent.direct_message' })
+      options.onEvent({ event_type: 'agent.direct_message' })
     })
-    expect(agentsApi.getCollaborationGraph.mock.calls.length).toBeGreaterThan(callsBefore)
+    await waitFor(() => expect(agentsApi.getCollaborationGraph.mock.calls.length).toBe(callsBefore + 1))
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(agentsApi.getCollaborationGraph.mock.calls.length).toBe(callsBefore + 1)
   })
 
   it('SSE 安全类事件刷新事件列表，冲突类事件同步刷新编排趋势', async () => {
@@ -338,6 +343,24 @@ describe('useDashboardData 组合契约', () => {
     await waitFor(() => expect(agentsApi.getSecurityEvents.mock.calls.length).toBeGreaterThan(secBefore))
     await waitFor(() => expect(agentsApi.getOrchestratorDailyTrend.mock.calls.length).toBeGreaterThan(trendBefore))
     expect(agentsApi.getCollaborationGraphTimeline).not.toHaveBeenCalledWith('unrelated')
+  })
+
+  it('SSE 安全/冲突事件连发只触发一轮刷新', async () => {
+    renderHook(() => useDashboardData())
+    const options = sseOptionsHistory[sseOptionsHistory.length - 1]
+    const secBefore = agentsApi.getSecurityEvents.mock.calls.length
+    const trendBefore = agentsApi.getOrchestratorDailyTrend.mock.calls.length
+    await act(async () => {
+      options.onEvent({ event_type: 'sandbox_violation' })
+      options.onEvent({ event_type: 'sandbox_step_violation' })
+      options.onEvent({ event_type: 'conflict_resolved' })
+      options.onEvent({ event_type: 'conflicts_detected' })
+    })
+    await waitFor(() => expect(agentsApi.getSecurityEvents.mock.calls.length).toBe(secBefore + 1))
+    await waitFor(() => expect(agentsApi.getOrchestratorDailyTrend.mock.calls.length).toBe(trendBefore + 1))
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(agentsApi.getSecurityEvents.mock.calls.length).toBe(secBefore + 1)
+    expect(agentsApi.getOrchestratorDailyTrend.mock.calls.length).toBe(trendBefore + 1)
   })
 
   it('格式化助手走 i18n 与状态映射', () => {

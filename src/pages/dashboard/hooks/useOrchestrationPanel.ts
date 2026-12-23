@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { message } from 'antd'
 import { agentsApi, type OrchestrationResult, type OrchestratorHistoryResult, type OrchestratorStatus } from '../../../api/agents'
 
@@ -19,6 +19,7 @@ export function useOrchestrationPanel(deps: { loadSecurityEvents: (filter?: stri
   const [historyLoading, setHistoryLoading] = useState(false)
   const [historyFilter, setHistoryFilter] = useState<string>('')
   const [eventDetail, setEventDetail] = useState<any>(null)
+  const historyRequestSeq = useRef(0)
 
   const runOrchestration = useCallback(async () => {
     setOrchestrationLoading(true)
@@ -52,17 +53,20 @@ export function useOrchestrationPanel(deps: { loadSecurityEvents: (filter?: stri
 
   // 加载编排历史
   const loadOrchestratorHistory = useCallback(async (filter?: string) => {
+    const seq = ++historyRequestSeq.current
     setHistoryLoading(true)
     try {
       const result = await agentsApi.listOrchestratorHistory({
         limit: 30,
         ...(filter ? { triggered_by: filter } : {}),
       })
+      if (seq !== historyRequestSeq.current) return
       setHistoryData(result)
     } catch {
+      if (seq !== historyRequestSeq.current) return
       message.error('加载编排历史失败')
     } finally {
-      setHistoryLoading(false)
+      if (seq === historyRequestSeq.current) setHistoryLoading(false)
     }
   }, [])
 

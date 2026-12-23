@@ -81,6 +81,18 @@ describe('useSecurityPanel 安全事件筛选', () => {
     })
   })
 
+  it('silent 刷新不点亮 loading 且仍更新事件数据', async () => {
+    const setCollabTimeline = vi.fn()
+    const { result } = renderHook(() => useSecurityPanel({ setCollabTimeline }))
+    await waitFor(() => expect(agentsApi.getSecurityEvents).toHaveBeenCalled())
+    agentsApi.getSecurityEvents.mockResolvedValueOnce({ items: [{ id: 'from-sse' }] })
+    await act(async () => {
+      await result.current.loadSecurityEvents(undefined, { silent: true })
+    })
+    expect(result.current.securityLoading).toBe(false)
+    expect(result.current.securityEvents).toEqual([{ id: 'from-sse' }])
+  })
+
   it('过期请求晚返回时不覆盖更新筛选的结果', async () => {
     type SecurityResult = { items: Array<{ id: string }> }
     let resolveOld: (value: SecurityResult) => void = () => {}
