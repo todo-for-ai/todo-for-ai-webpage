@@ -22,11 +22,50 @@
  * 自定义组件会收到 TipsRenderContext（含 label/title/content/tone/data 等），
  * data 为调用方透传的任意业务数据。
  *
- * 模板简写（最常用的调用方式，一行字符串即可）：
- *   <Tips label="状态" template="**在线状态**：表示 Agent 是否在线。\n- 心跳：定期上报\n> 注意：离线会标红" />
- *   <Tips label="预算" template="当前已用 {{used}} / {{total}}" vars={{ used: 3, total: 10 }} />
- *   <Tips template="{{term:agentStatus}}" />              从术语表解析（等价于 term="agentStatus"）
- * 支持的模板语法见 TipsTemplate.tsx 顶部注释。
+ * ── 模板简写（最常用的调用方式，推荐默认使用）────────────────────────────
+ * 一行字符串即可完成常见提示，不必手写 JSX 或引入富文本组件：
+ *
+ *   // 1) 行内短提示
+ *   <Tips label="状态" template="**在线状态**：表示 Agent 是否在线。" />
+ *
+ *   // 2) 多行模板（标题 / 列表 / 提示块自动排版）
+ *   <Tips
+ *     label="协作中心"
+ *     tone="info"
+ *     template={[
+ *       '## 协作中心看什么？',
+ *       '把多个 Agent 的**运行状态**、**任务进度**与**人工审批**集中在一页。',
+ *       '- **Agent 状态**：查看在线、忙碌或异常',
+ *       '- **任务监控**：追踪执行进度与耗时',
+ *       '> [warning] **不会自动放行**：*高风险操作会等待人工决定。*',
+ *     ].join('\n')}
+ *   />
+ *
+ *   // 3) 变量插值（vars 支持字符串、数字或 ReactNode）
+ *   <Tips label="预算" template="当前已用 **{{used}}** / {{total}}" vars={{ used: 3, total: 10 }} />
+ *
+ *   // 4) i18n 术语（自动从 common.json → glossary.<key> 解析，与模板内容可混排）
+ *   <Tips template="{{term:agent}}" />
+ *   <Tips label="状态" template="**状态说明**：{{term:agentStatus}}" />
+ *
+ * 模板语法：
+ *   # / ## / ### 标题        → TipsTitle（1/2/3 级）
+ *   - 项 / * 项              → 无序列表（TipsList）
+ *   1. 项                    → 有序列表
+ *   > 内容                   → info 提示块；> [success|warning|danger] 可指定色调
+ *   ! 内容                   → warning 提示块
+ *   !! 内容                  → danger 提示块
+ *   ---                      → 分隔线
+ *   ``` 多行代码 ```          → 块级代码
+ *   **加粗** *斜体* `行内代码` [文本](链接)
+ *   {{变量名}}               → 从 vars 插值
+ *   {{term:术语键名}}        → 从术语表解析
+ * 说明：
+ *   - 链接仅允许 http(s)://、mailto:、站内路径（/ 或 # 开头），其余协议降级为纯文本。
+ *   - 按行解析：连续普通文本行合并为一段（保留换行），空行分隔段落。
+ *   - 渲染优先级：render > overlay > template > content/结构化 props。
+ *   - 需要交互控件、复杂布局或复用组件时，再改用 content / overlay / render 传入 JSX 或自定义组件。
+ * 更多解析实现细节见 TipsTemplate.tsx 顶部注释。
  *
  * overlay 中可组合 TipsTitle / TipsText / TipsSection / TipsList / TipsKeyValue /
  * TipsCallout / TipsBadge / TipsCode / TipsDivider / TipsColumns / TipsLink。
