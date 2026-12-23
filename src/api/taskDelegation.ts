@@ -18,7 +18,7 @@ class TaskDelegationApi {
   }
 
   async listAgents(workspaceId: number): Promise<DelegatableAgent[]> {
-    const res = await apiClient.get(`/workspaces/${workspaceId}/delegatable-agents`)
+    const res = await apiClient.get(`/tasks/workspaces/${workspaceId}/delegatable-agents`)
     if (Array.isArray(res)) return res
     return (res as any)?.data || []
   }

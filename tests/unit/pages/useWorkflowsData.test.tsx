@@ -16,7 +16,7 @@ const { agentsApi, form, message } = vi.hoisted(() => {
       getAgents: vi.fn(async () => ({ items: [{ id: 9 }] })),
       getWorkflowRuns: vi.fn(async () => ({ items: [{ id: 5 }] })),
       getWorkflowStepStats: vi.fn(async () => ({ total: 1 })),
-      getWorkflowStepDurationHistogram: vi.fn(async () => ({ buckets: [] })),
+      getWorkflowStepDurationHistogram: vi.fn(async () => ({ steps: [], days: 30 })),
       getWorkflowRunDurationPercentiles: vi.fn(async () => ({})),
       getWorkflowStepFailureRate: vi.fn(async () => ({})),
       getWorkflowStepCofailureMatrix: vi.fn(async () => ({})),

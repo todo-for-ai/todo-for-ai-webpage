@@ -14,7 +14,10 @@ export interface ReviewTask {
 
 class TaskReviewApi {
   async listPending(workspaceId: number, page = 1, perPage = 10): Promise<{ items: ReviewTask[]; total: number }> {
-    return await apiClient.get(`/workspaces/${workspaceId}/reviews/pending?page=${page}&per_page=${perPage}`)
+    const res = await apiClient.get<any>(`/tasks/workspaces/${workspaceId}/reviews/pending?page=${page}&per_page=${perPage}`)
+    const items: ReviewTask[] = res?.items || res?.data || []
+    const total = res?.total ?? res?.pagination?.total ?? items.length
+    return { items, total }
   }
 
   async submitReview(taskId: number, decision: 'approve' | 'reject', comment?: string): Promise<any> {

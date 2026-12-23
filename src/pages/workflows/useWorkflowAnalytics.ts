@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react'
 import {
-  type WorkflowStepStats, type WorkflowStepDurationHistogram,
+  type WorkflowStepStats, type StepDurationHistogramResult,
   type WorkflowRunDurationPercentiles, type WorkflowStepFailureRate,
   type WorkflowStepCofailureMatrix, type WorkflowSuccessRateByWorkflow,
   type WorkflowStepRetryTopology, type WorkflowStepHourlyDistribution,
@@ -17,7 +17,7 @@ import {
  */
 export function useWorkflowAnalytics() {
   const [stepStats, setStepStats] = useState<WorkflowStepStats | null>(null)
-  const [stepDurationHistogram, setStepDurationHistogram] = useState<WorkflowStepDurationHistogram | null>(null)
+  const [stepDurationHistogram, setStepDurationHistogram] = useState<StepDurationHistogramResult | null>(null)
   const [runDurationPercentiles, setRunDurationPercentiles] = useState<WorkflowRunDurationPercentiles | null>(null)
   const [stepFailureRate, setStepFailureRate] = useState<WorkflowStepFailureRate | null>(null)
   const [stepCofailureMatrix, setStepCofailureMatrix] = useState<WorkflowStepCofailureMatrix | null>(null)
@@ -26,7 +26,7 @@ export function useWorkflowAnalytics() {
   const [stepHourlyDistribution, setStepHourlyDistribution] = useState<WorkflowStepHourlyDistribution | null>(null)
   const [stepDependencyBottleneck, setStepDependencyBottleneck] = useState<WorkflowStepDependencyBottleneck | null>(null)
   const [similarityMatrix, setSimilarityMatrix] = useState<WorkflowSimilarityMatrix | null>(null)
-  const [stepDurationHist, setStepDurationHist] = useState<WorkflowStepDurationHistogram | null>(null)
+  const [stepDurationHist, setStepDurationHist] = useState<StepDurationHistogramResult | null>(null)
   const [stepBottleneckTl, setStepBottleneckTl] = useState<WorkflowStepBottleneckTimeline | null>(null)
   const [structuralComplexity, setStructuralComplexity] = useState<WorkflowStructuralComplexity | null>(null)
   const [runTrend, setRunTrend] = useState<WorkflowRunTrend | null>(null)

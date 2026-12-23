@@ -59,7 +59,7 @@ export class AgentsApi {
   }
 
   async revokeAgent(workspaceId: number, agentId: number) {
-    return apiClient.post(`/workspaces/${workspaceId}/agents/${agentId}/revoke`)
+    return apiClient.delete(`/workspaces/${workspaceId}/agents/${agentId}`)
   }
 }
 

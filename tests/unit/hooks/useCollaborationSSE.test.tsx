@@ -120,6 +120,15 @@ describe('useCollaborationSSE 共享订阅', () => {
     hook.unmount()
   })
 
+  it('SSE URL 通过查询参数携带登录 JWT（EventSource 无法设置 Authorization 头）', () => {
+    localStorage.setItem('auth_token', 'fake+jwt/token')
+    renderHook(() => useCollaborationSSE({ onEvent: vi.fn() }))
+    expect(MockEventSource.instances).toHaveLength(1)
+    expect(MockEventSource.instances[0].url).toBe(
+      '/todo-for-ai/api/v1/sse/collaboration?token=fake%2Bjwt%2Ftoken'
+    )
+  })
+
   it('enabled 为 false 时不建立连接', () => {
     renderHook(() => useCollaborationSSE({ onEvent: vi.fn(), enabled: false }))
     expect(MockEventSource.instances).toHaveLength(0)

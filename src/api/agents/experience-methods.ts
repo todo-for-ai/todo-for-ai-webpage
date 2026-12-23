@@ -152,7 +152,7 @@ export function createExperienceMethods(apiClient: ApiClient): ExperienceMethods
     },
 
     async listSharedExperiences(agentId: number, params?: Record<string, string>): Promise<PaginatedResponse<unknown>> {
-      return unwrapData<PaginatedResponse<unknown>>(await apiClient.get(`/agents/${agentId}/shared-experiences${buildQuery(params)}`))
+      return unwrapData<PaginatedResponse<unknown>>(await apiClient.get(`/agents/${agentId}/experiences/shared${buildQuery(params)}`))
     },
 
     async autoExtractExperiences(agentId: number): Promise<unknown[]> {
@@ -172,15 +172,15 @@ export function createExperienceMethods(apiClient: ApiClient): ExperienceMethods
     },
 
     async decayAllExperiences(params?: Record<string, unknown>): Promise<any> {
-      return unwrapData(await apiClient.post(`/agents/experiences/decay-all${buildQuery(params as Record<string, string>)}`))
+      return unwrapData(await apiClient.post(`/agents/maintenance/decay-all-experiences${buildQuery(params as Record<string, string>)}`))
     },
 
     async suggestCapabilityAdaptation(agentId: number): Promise<any> {
-      return unwrapData(await apiClient.get(`/agents/${agentId}/capability-adaptation/suggest`))
+      return unwrapData(await apiClient.get(`/agents/${agentId}/adapt-capabilities`))
     },
 
     async applyCapabilityAdaptation(agentId: number, data: Record<string, unknown>): Promise<any> {
-      return unwrapData(await apiClient.post(`/agents/${agentId}/capability-adaptation/apply`, data))
+      return unwrapData(await apiClient.post(`/agents/${agentId}/adapt-capabilities`, data))
     },
 
     async authorizeCrossProjectAgent(data: { agent_id: number; project_id: number; role_in_project?: string; capabilities_override?: string[]; max_concurrent_tasks?: number }): Promise<any> {
@@ -188,23 +188,23 @@ export function createExperienceMethods(apiClient: ApiClient): ExperienceMethods
     },
 
     async revokeCrossProjectAgent(agentId: number, projectId: number): Promise<any> {
-      return unwrapData(await apiClient.delete(`/agents/cross-project/authorize/${agentId}/${projectId}`))
+      return unwrapData(await apiClient.post('/agents/cross-project/revoke', { agent_id: agentId, project_id: projectId }))
     },
 
     async listAgentCrossProjects(agentId: number): Promise<unknown[]> {
-      return unwrapData<unknown[]>(await apiClient.get(`/agents/${agentId}/cross-projects`))
+      return unwrapData<unknown[]>(await apiClient.get(`/agents/${agentId}/cross-project`))
     },
 
     async listProjectExternalAgents(projectId: number): Promise<PaginatedResponse<unknown>> {
-      return unwrapData<PaginatedResponse<unknown>>(await apiClient.get(`/agents/cross-project/project/${projectId}/external-agents`))
+      return unwrapData<PaginatedResponse<unknown>>(await apiClient.get(`/agents/projects/${projectId}/external-agents`))
     },
 
     async discoverCrossProjectAgents(params?: Record<string, string>): Promise<unknown[]> {
-      return unwrapData<unknown[]>(await apiClient.get(`/agents/cross-project/discover${buildQuery(params)}`))
+      return unwrapData<unknown[]>(await apiClient.get(`/agents/cross-project/discover-agents${buildQuery(params)}`))
     },
 
     async findCapableAgentsCrossProject(params: Record<string, string>): Promise<unknown[]> {
-      return unwrapData<unknown[]>(await apiClient.get(`/agents/cross-project/find-capable${buildQuery(params)}`))
+      return unwrapData<unknown[]>(await apiClient.get(`/agents/cross-project/capable-agents${buildQuery(params)}`))
     },
 
     async findCrossProjectTasks(agentId: number, params?: Record<string, string>): Promise<unknown[]> {
@@ -212,7 +212,7 @@ export function createExperienceMethods(apiClient: ApiClient): ExperienceMethods
     },
 
     async claimCrossProjectTask(agentId: number, taskId: number, data?: Record<string, unknown>): Promise<any> {
-      return unwrapData(await apiClient.post(`/agents/${agentId}/cross-project-tasks/${taskId}/claim`, data || {}))
+      return unwrapData(await apiClient.post(`/agents/${agentId}/claim-cross-project-task/${taskId}`, data || {}))
     },
 
     async listKnowledgeEntries(agentId: number, params?: Record<string, unknown>): Promise<any> {
