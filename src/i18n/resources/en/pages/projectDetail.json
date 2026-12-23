@@ -426,6 +426,7 @@
     "colAuthz": "Authorization",
     "explicitGrant": "Explicit grant",
     "workspaceInherit": "Workspace inherited",
+    "memberAgent": "Member agent",
     "colRuns": "Runs (90d)",
     "colLastRun": "Last run",
     "runningNow": "Running",

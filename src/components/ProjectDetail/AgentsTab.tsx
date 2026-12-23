@@ -92,12 +92,16 @@ export function AgentsTab({ overview }: AgentsTabProps) {
       title: withHint(tp('agentsTab.colAuthz'), tp('agentsTab.hintAuthz')),
       key: 'authz',
       width: 110,
-      render: (_, record) =>
-        record.explicitly_allowed ? (
+      render: (_, record) => {
+        if (record.access_source === 'owner') {
+          return <Tag color="cyan">{tp('agentsTab.memberAgent')}</Tag>
+        }
+        return record.explicitly_allowed ? (
           <Tag color="blue">{tp('agentsTab.explicitGrant')}</Tag>
         ) : (
           <Tag>{tp('agentsTab.workspaceInherit')}</Tag>
-        ),
+        )
+      },
     },
     {
       title: withHint(tp('agentsTab.colRuns'), tp('agentsTab.hintRuns')),
@@ -155,7 +159,7 @@ export function AgentsTab({ overview }: AgentsTabProps) {
       title={tp('agentsTab.title')}
       extra={<span style={{ color: '#999', fontSize: 12 }}>{summary}</span>}
     >
-      {!overview?.organization ? (
+      {!overview?.organization && agents.length === 0 ? (
         <Empty
           image={Empty.PRESENTED_IMAGE_SIMPLE}
           description={tp('agentsTab.noWorkspaceHint')}
