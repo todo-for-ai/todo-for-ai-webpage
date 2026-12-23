@@ -153,7 +153,7 @@ const ApprovalQueue: React.FC<ApprovalQueueProps> = ({ workspaceId }) => {
 
   const columns: ColumnsType<PendingApproval> = [
     {
-      title: <Tips label="Agent" content="发起该待审批交互的智能体实例。" />,
+      title: <Tips label="Agent" template="发起该待审批交互的智能体实例。" />,
       dataIndex: 'agent_name',
       key: 'agent',
       render: (name: string | null, record) => (
@@ -164,13 +164,13 @@ const ApprovalQueue: React.FC<ApprovalQueueProps> = ({ workspaceId }) => {
       ),
     },
     {
-      title: <Tips label="Task" content="产生该交互的任务标题或编号。" />,
+      title: <Tips label="Task" template="产生该交互的任务标题或编号。" />,
       dataIndex: 'task_title',
       key: 'task',
       render: (title: string | null, record) => title || `#${record.task_id}`,
     },
     {
-      title: <Tips label="Type" content="交互类型，例如工具调用、外部写入或需要人工确认的操作。" />,
+      title: <Tips label="Type" template="交互类型，例如工具调用、外部写入或需要人工确认的操作。" />,
       dataIndex: 'interaction_type',
       key: 'type',
       render: (type: string) => <Tag>{type}</Tag>,
@@ -192,13 +192,13 @@ const ApprovalQueue: React.FC<ApprovalQueueProps> = ({ workspaceId }) => {
       ),
     },
     {
-      title: <Tips label="Time" content="该待审批事项创建的时间。" />,
+      title: <Tips label="Time" template="该待审批事项创建的时间。" />,
       dataIndex: 'created_at',
       key: 'time',
       render: (val: string) => new Date(val).toLocaleString(),
     },
     {
-      title: <Tips label="Actions" content="Approve 允许 Agent 继续执行；Reject 会中止本次交互，并要求填写拒绝原因。" />,
+      title: <Tips label="Actions" template="Approve 允许 Agent 继续执行；Reject 会中止本次交互，并要求填写拒绝原因。" />,
       key: 'actions',
       render: (_: unknown, record: PendingApproval) => {
         const isLoading = actioningIds.has(record.event_id)
@@ -239,15 +239,15 @@ const ApprovalQueue: React.FC<ApprovalQueueProps> = ({ workspaceId }) => {
       title={
         <span>
           Approval Queue
-          <Tips content="这里列出需要人工确认的高风险或敏感操作。Agent 发起这些操作后会暂停等待审批，由你决定通过或拒绝。" />
+          <Tips template="这里列出需要人工确认的高风险或敏感操作。Agent 发起这些操作后会暂停等待审批，由你决定通过或拒绝。" />
         </span>
       }
     >
       <Space style={{ marginBottom: 16 }}>
         <Badge count={stats.pending} offset={[6, 0]} size="small">
-          <Tips label="Pending" content="当前仍在等待人工处理的审批数量。"><Tag color="orange">Pending</Tag></Tips>
+          <Tips label="Pending" template="当前仍在等待人工处理的审批数量。"><Tag color="orange">Pending</Tag></Tips>
         </Badge>
-        <Tips label="Approved today" content="今天已经人工通过审批的交互数量。"><Tag color="green">Approved today: {stats.approved_today}</Tag></Tips>
+        <Tips label="Approved today" template="今天已经人工通过审批的交互数量。"><Tag color="green">Approved today: {stats.approved_today}</Tag></Tips>
       </Space>
 
       {loading && items.length === 0 ? (
