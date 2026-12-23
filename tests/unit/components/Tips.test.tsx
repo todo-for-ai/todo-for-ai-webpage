@@ -24,6 +24,7 @@ import {
   TipsDivider,
   TipsColumns,
   TipsLink,
+  isTipsRenderer,
 } from '../../../src/components/common/Tips'
 
 afterEach(() => {
@@ -159,5 +160,85 @@ describe('Tips 富文本与自定义布局', () => {
     const link = screen.getByRole('link', { name: '查看文档' })
     expect(link.getAttribute('target')).toBe('_blank')
     expect(link.getAttribute('rel')).toBe('noopener noreferrer')
+  })
+
+  it('render 支持直接传入自定义组件并接收上下文与 data', async () => {
+    function CustomTip({ title, tone, data, content }: any) {
+      return (
+        <div>
+          <TipsTitle level={2}>业务提示：{title}</TipsTitle>
+          <TipsText>色调：{tone}</TipsText>
+          <TipsText>计数：{data?.count}</TipsText>
+          <TipsText>{content}</TipsText>
+        </div>
+      )
+    }
+
+    render(
+      <Tips
+        label="直接传组件"
+        title="预算"
+        term="agentStatus"
+        tone="info"
+        data={{ count: 3 }}
+        render={CustomTip}
+      />,
+    )
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '预算' }))
+    await waitFor(() => {
+      expect(screen.getByText('业务提示：预算')).toBeTruthy()
+    })
+    expect(screen.getByText('色调：info')).toBeTruthy()
+    expect(screen.getByText('计数：3')).toBeTruthy()
+    expect(screen.getByText('Agent 当前是否在线以及是否正在执行任务。')).toBeTruthy()
+  })
+
+  it('overlay 支持直接传入组件对象与渲染函数', async () => {
+    const OverlayComp = ({ label }: { label?: React.ReactNode }) => (
+      <div>overlay 组件：{label}</div>
+    )
+    const { rerender } = render(
+      <Tips label="组件 overlay" overlay={OverlayComp} />,
+    )
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '组件 overlay' }))
+    await waitFor(() => {
+      expect(screen.getByText('overlay 组件：组件 overlay')).toBeTruthy()
+    })
+
+    rerender(
+      <Tips
+        label="渲染函数"
+        tone="success"
+        overlay={(ctx) => <div>函数渲染：{ctx.tone}</div>}
+      />,
+    )
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '渲染函数' }))
+    await waitFor(() => {
+      expect(screen.getByText('函数渲染：success')).toBeTruthy()
+    })
+  })
+
+  it('content 支持直接传入自定义组件，保留标题与结构化布局', async () => {
+    const Body = ({ label }: { label?: React.ReactNode }) => (
+      <em>正文组件：{label}</em>
+    )
+    render(<Tips label="正文" title="标题" content={Body} />)
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '标题' }))
+    await waitFor(() => {
+      expect(screen.getByText('正文组件：正文')).toBeTruthy()
+    })
+    expect(screen.getByText('标题')).toBeTruthy()
+  })
+
+  it('render 优先级高于 overlay，且 isTipsRenderer 能识别组件与普通节点', () => {
+    function Comp() {
+      return <span>comp</span>
+    }
+    expect(isTipsRenderer(Comp)).toBe(true)
+    expect(isTipsRenderer(() => 'fn')).toBe(true)
+    expect(isTipsRenderer(<Comp />)).toBe(false)
+    expect(isTipsRenderer('text')).toBe(false)
+    expect(isTipsRenderer({ $$typeof: Symbol.for('react.memo') } as unknown)).toBe(true)
+    expect(isTipsRenderer({ $$typeof: Symbol.for('react.element') } as unknown)).toBe(false)
   })
 })

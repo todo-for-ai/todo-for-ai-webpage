@@ -14,10 +14,19 @@
  *   <Tips label="说明" content={<span><strong>加粗</strong><em>斜体</em></span>} />
  *   <Tips label="自定义" tone="info" overlay={<MyTipComponent />} />
  *
+ * 调用方自定义组件 / 渲染函数（推荐用于可复用、带业务上下文的提示）：
+ *   <Tips label="说明" render={MyTipComponent} data={{ count: 3 }} />
+ *   <Tips label="说明" overlay={MyTipComponent} data={{ count: 3 }} />
+ *   <Tips label="说明" content={MyTipComponent} />          // 仅替换正文区域
+ *   <Tips label="说明" render={(ctx) => <span>{ctx.content}</span>} />
+ * 自定义组件会收到 TipsRenderContext（含 label/title/content/tone/data 等），
+ * data 为调用方透传的任意业务数据。
+ *
  * overlay 中可组合 TipsTitle / TipsText / TipsSection / TipsList / TipsKeyValue /
  * TipsCallout / TipsBadge / TipsCode / TipsDivider / TipsColumns / TipsLink。
  */
-import type { ReactNode } from 'react'
+import { createElement } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import { Tooltip } from 'antd'
 import type { TooltipProps } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
@@ -66,15 +75,58 @@ export interface TipsItem {
   desc: ReactNode
 }
 
+/** Tips 传给自定义组件 / 渲染函数的上下文 */
+export interface TipsRenderContext {
+  /** 触发区文本标签 */
+  label?: ReactNode
+  /** 结构化的标题 */
+  title?: ReactNode
+  /** 正文说明（按 term 解析后的结果或原始 content；content 本身为组件时为 undefined） */
+  content?: ReactNode
+  /** 原始术语键名 */
+  term?: string
+  /** 最终生效的色调 */
+  tone: TipsTone
+  /** 结构化要点列表 */
+  items?: Array<TipsItem | ReactNode>
+  /** 示例 */
+  example?: ReactNode
+  /** 使用方式 */
+  action?: ReactNode
+  /** 注意事项 */
+  note?: ReactNode
+  /** 链接 */
+  link?: { label?: ReactNode; href: string }
+  /** 快捷键 */
+  shortcut?: ReactNode
+  /** 调用方通过 data 透传的任意业务数据 */
+  data?: unknown
+}
+
+/** 渲染函数：直接返回 ReactNode */
+export type TipsRenderFunction = (context: TipsRenderContext) => ReactNode
+
+/** 可作为 Tips 内容的自定义渲染器：函数组件 / 渲染函数 / memo / forwardRef / lazy 组件 */
+export type TipsRenderer =
+  | ComponentType<TipsRenderContext>
+  | TipsRenderFunction
+
+/** 自定义渲染器或普通 ReactNode；支持函数/组件对象直接传入 */
+export type TipsContent = ReactNode | TipsRenderer
+
 export interface TipsProps {
   /** 全站术语表键名（common.json → glossary.<term>） */
   term?: string
   /** 提示标题 */
   title?: ReactNode
-  /** 正文说明，支持任意 ReactNode（加粗、斜体、着色文本、JSX 等）；若同时提供 term，则优先使用 content */
-  content?: ReactNode
-  /** 完整自定义弹层内容（任意 ReactNode / 自定义 React 组件），提供后优先于 term 与结构化字段 */
-  overlay?: ReactNode
+  /** 正文说明，支持任意 ReactNode（加粗、斜体、着色文本、JSX 等），也可直接传自定义组件 / 渲染函数；若同时提供 term，则优先使用 content */
+  content?: TipsContent
+  /** 完整自定义弹层内容：任意 ReactNode，或直接传自定义组件 / 渲染函数（如 overlay={MyTip}） */
+  overlay?: TipsContent
+  /** 自定义内容渲染器：直接传组件或渲染函数，渲染完整弹层内容；优先级最高 高于 overlay / content / 结构化字段 */
+  render?: TipsRenderer
+  /** 透传给自定义组件 / 渲染函数的任意业务数据（ctx.data） */
+  data?: unknown
   /** 弹层色调，影响强调边框与标题强调色 */
   tone?: TipsTone
   /** 自定义内容区域附加 className */
@@ -105,6 +157,25 @@ export interface TipsProps {
   maxWidth?: number
 }
 
+const COMPONENT_TYPE_SYMBOLS = new Set<symbol>([
+  Symbol.for('react.memo'),
+  Symbol.for('react.forward_ref'),
+  Symbol.for('react.lazy'),
+  Symbol.for('react.provider'),
+  Symbol.for('react.context'),
+])
+
+function isComponentObject(value: unknown): value is ComponentType<TipsRenderContext> {
+  if (typeof value !== 'object' || value === null) return false
+  const sym = (value as { $$typeof?: unknown }).$$typeof
+  return typeof sym === 'symbol' && COMPONENT_TYPE_SYMBOLS.has(sym)
+}
+
+/** 判断传入值是否为可渲染的自定义组件 / 渲染函数 */
+export function isTipsRenderer(value: unknown): value is TipsRenderer {
+  return typeof value === 'function' || isComponentObject(value)
+}
+
 function isTipItem(item: TipsItem | ReactNode): item is TipsItem {
   return Boolean(
     item &&
@@ -120,6 +191,8 @@ export function Tips({
   title,
   content,
   overlay,
+  render,
+  data,
   tone = 'neutral',
   contentClassName,
   items,
@@ -140,17 +213,20 @@ export function Tips({
 }: TipsProps) {
   const { tc } = usePageTranslation('common')
 
-  const hasOverlay = overlay !== undefined && overlay !== null && overlay !== false
-  let resolvedContent = content
+  const hasRender = isTipsRenderer(render)
+  const hasOverlay = !hasRender && overlay !== undefined && overlay !== null && overlay !== false
+  const contentIsRenderer = isTipsRenderer(content)
+  let resolvedContent: ReactNode = contentIsRenderer ? undefined : (content as ReactNode)
   if (!hasOverlay && resolvedContent === undefined && term) {
     const key = `glossary.${term}`
     const lookup = tc(key)
     resolvedContent = lookup === key ? undefined : lookup
   }
 
-  const hasBody =
+  const hasBody = contentIsRenderer || (
     resolvedContent !== undefined && resolvedContent !== null && resolvedContent !== ''
-  const hasStructured = hasOverlay || Boolean(
+  )
+  const hasStructured = hasRender || hasOverlay || Boolean(
     title || hasBody || items?.length || example || action || note || link || shortcut,
   )
 
@@ -164,6 +240,26 @@ export function Tips({
     (typeof label === 'string' && label) ||
     '查看说明'
 
+  const renderContext: TipsRenderContext = {
+    label,
+    title,
+    content: resolvedContent,
+    term,
+    tone,
+    items,
+    example,
+    action,
+    note,
+    link,
+    shortcut,
+    data,
+  }
+
+  const renderCustom = (value: TipsContent): ReactNode =>
+    isTipsRenderer(value)
+      ? createElement(value as ComponentType<TipsRenderContext>, renderContext)
+      : (value as ReactNode)
+
   const contentNode = (
     <div
       className={[
@@ -175,8 +271,10 @@ export function Tips({
         .filter(Boolean)
         .join(' ')}
     >
-      {hasOverlay ? (
-        overlay
+      {hasRender ? (
+        renderCustom(render)
+      ) : hasOverlay ? (
+        renderCustom(overlay)
       ) : (
         <>
           {(title || shortcut) && (
@@ -185,7 +283,11 @@ export function Tips({
               {shortcut && <kbd className="ui-tips__shortcut">{shortcut}</kbd>}
             </div>
           )}
-          {hasBody && <div className="ui-tips__desc">{resolvedContent}</div>}
+          {hasBody && (
+            <div className="ui-tips__desc">
+              {contentIsRenderer ? renderCustom(content) : resolvedContent}
+            </div>
+          )}
           {items && items.length > 0 && (
             <ul className="ui-tips__list">
               {items.map((item, index) => {
