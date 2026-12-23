@@ -46,9 +46,36 @@ import {
 import { statusColorMap, type WorkspaceTabKey } from './utils'
 import './AgentsPage.css'
 import { PageIntro } from '../../components/common/PageIntro'
-import { Tips } from '../../components/common/Tips'
+import {
+  Tips,
+  TipsTitle,
+  TipsText,
+  TipsList,
+  TipsCallout,
+} from '../../components/common/Tips'
 
 const { Text } = Typography
+
+function CollaborationTipsContent() {
+  return (
+    <div>
+      <TipsTitle level={2} tone="info">协作中心看什么？</TipsTitle>
+      <TipsText>
+        把多个 Agent 的<strong>运行状态</strong>、<strong>任务进度</strong>与<strong>人工审批</strong>集中在一页。
+      </TipsText>
+      <TipsList
+        items={[
+          { label: 'Agent 状态', desc: '查看在线、忙碌或异常', tone: 'success' },
+          { label: '任务监控', desc: '追踪执行进度与耗时', tone: 'info' },
+          { label: '审批队列', desc: '处理高风险或敏感操作', tone: 'warning' },
+        ]}
+      />
+      <TipsCallout tone="warning" title="不会自动放行">
+        <TipsText italic>高风险或敏感操作会在这里等待人工决定，Agent 会暂停继续执行。</TipsText>
+      </TipsCallout>
+    </div>
+  )
+}
 
 export default function AgentsPage() {
   const { tp, tc, pageTitle, pageSubtitle } = usePageTranslation('agents')
@@ -498,7 +525,7 @@ export default function AgentsPage() {
             label: (
               <Space size={4}>
                 协作中心
-                <Tips content="把 Agent 状态、任务监控和审批队列放在一起，便于观察多个 Agent 如何协同工作并处理待审批事项。" />
+                <Tips tone="info" overlay={<CollaborationTipsContent />} />
               </Space>
             ),
             children: (

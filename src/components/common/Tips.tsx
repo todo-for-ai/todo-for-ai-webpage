@@ -9,13 +9,53 @@
  *   <Tips title="工作区" content="..." />             直接给结构化说明
  *   <Tips label="在线状态" term="agentStatus" />      文本 + 问号
  *   <Tips content="...">{children}</Tips>             包裹任意触发元素（不渲染问号）
+ *
+ * 富文本 / 自定义布局（content 与 overlay 均接受任意 ReactNode）：
+ *   <Tips label="说明" content={<span><strong>加粗</strong><em>斜体</em></span>} />
+ *   <Tips label="自定义" tone="info" overlay={<MyTipComponent />} />
+ *
+ * overlay 中可组合 TipsTitle / TipsText / TipsSection / TipsList / TipsKeyValue /
+ * TipsCallout / TipsBadge / TipsCode / TipsDivider / TipsColumns / TipsLink。
  */
 import type { ReactNode } from 'react'
 import { Tooltip } from 'antd'
 import type { TooltipProps } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { usePageTranslation } from '../../i18n/hooks/useTranslation'
+import type { TipsTone } from './TipsRich'
 import './Tips.css'
+
+export {
+  TipsTitle,
+  TipsText,
+  TipsSection,
+  TipsList,
+  TipsKeyValue,
+  TipsCallout,
+  TipsBadge,
+  TipsCode,
+  TipsDivider,
+  TipsColumns,
+  TipsLink,
+} from './TipsRich'
+export type {
+  TipsTone,
+  TipsTextSize,
+  TipsTitleLevel,
+  TipsRichItem,
+  TipsTitleProps,
+  TipsTextProps,
+  TipsSectionProps,
+  TipsListProps,
+  TipsKeyValueRow,
+  TipsKeyValueProps,
+  TipsCalloutProps,
+  TipsBadgeProps,
+  TipsCodeProps,
+  TipsDividerProps,
+  TipsColumnsProps,
+  TipsLinkProps,
+} from './TipsRich'
 
 export type TipsPlacement = NonNullable<TooltipProps['placement']>
 
@@ -31,8 +71,14 @@ export interface TipsProps {
   term?: string
   /** 提示标题 */
   title?: ReactNode
-  /** 正文说明；若同时提供 term，则优先使用 content */
+  /** 正文说明，支持任意 ReactNode（加粗、斜体、着色文本、JSX 等）；若同时提供 term，则优先使用 content */
   content?: ReactNode
+  /** 完整自定义弹层内容（任意 ReactNode / 自定义 React 组件），提供后优先于 term 与结构化字段 */
+  overlay?: ReactNode
+  /** 弹层色调，影响强调边框与标题强调色 */
+  tone?: TipsTone
+  /** 自定义内容区域附加 className */
+  contentClassName?: string
   /** 要点列表 */
   items?: Array<TipsItem | ReactNode>
   /** 示例 / 场景 */
@@ -73,6 +119,9 @@ export function Tips({
   term,
   title,
   content,
+  overlay,
+  tone = 'neutral',
+  contentClassName,
   items,
   example,
   action,
@@ -91,8 +140,9 @@ export function Tips({
 }: TipsProps) {
   const { tc } = usePageTranslation('common')
 
+  const hasOverlay = overlay !== undefined && overlay !== null && overlay !== false
   let resolvedContent = content
-  if (resolvedContent === undefined && term) {
+  if (!hasOverlay && resolvedContent === undefined && term) {
     const key = `glossary.${term}`
     const lookup = tc(key)
     resolvedContent = lookup === key ? undefined : lookup
@@ -100,7 +150,7 @@ export function Tips({
 
   const hasBody =
     resolvedContent !== undefined && resolvedContent !== null && resolvedContent !== ''
-  const hasStructured = Boolean(
+  const hasStructured = hasOverlay || Boolean(
     title || hasBody || items?.length || example || action || note || link || shortcut,
   )
 
@@ -115,58 +165,73 @@ export function Tips({
     '查看说明'
 
   const contentNode = (
-    <div className={className ? `ui-tips__content ${className}` : 'ui-tips__content'}>
-      {(title || shortcut) && (
-        <div className="ui-tips__header">
-          {title && <span className="ui-tips__title">{title}</span>}
-          {shortcut && <kbd className="ui-tips__shortcut">{shortcut}</kbd>}
-        </div>
-      )}
-      {hasBody && <div className="ui-tips__desc">{resolvedContent}</div>}
-      {items && items.length > 0 && (
-        <ul className="ui-tips__list">
-          {items.map((item, index) => {
-            if (isTipItem(item)) {
-              return (
-                <li key={index}>
-                  {item.label && (
-                    <span className="ui-tips__item-label">{item.label}</span>
-                  )}
-                  <span>{item.desc}</span>
-                </li>
-              )
-            }
-            return <li key={index}>{item as ReactNode}</li>
-          })}
-        </ul>
-      )}
-      {example && (
-        <div className="ui-tips__block ui-tips__example">
-          <span className="ui-tips__block-label">示例</span>
-          <div>{example}</div>
-        </div>
-      )}
-      {action && (
-        <div className="ui-tips__block ui-tips__action">
-          <span className="ui-tips__block-label">怎么用</span>
-          <div>{action}</div>
-        </div>
-      )}
-      {note && (
-        <div className="ui-tips__block ui-tips__note">
-          <span className="ui-tips__block-label">注意</span>
-          <div>{note}</div>
-        </div>
-      )}
-      {link && (
-        <a
-          className="ui-tips__link"
-          href={link.href}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {link.label || '查看文档'}
-        </a>
+    <div
+      className={[
+        'ui-tips__content',
+        hasOverlay && 'ui-tips__content--custom',
+        contentClassName,
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      {hasOverlay ? (
+        overlay
+      ) : (
+        <>
+          {(title || shortcut) && (
+            <div className="ui-tips__header">
+              {title && <span className="ui-tips__title">{title}</span>}
+              {shortcut && <kbd className="ui-tips__shortcut">{shortcut}</kbd>}
+            </div>
+          )}
+          {hasBody && <div className="ui-tips__desc">{resolvedContent}</div>}
+          {items && items.length > 0 && (
+            <ul className="ui-tips__list">
+              {items.map((item, index) => {
+                if (isTipItem(item)) {
+                  return (
+                    <li key={index}>
+                      {item.label && (
+                        <span className="ui-tips__item-label">{item.label}</span>
+                      )}
+                      <span>{item.desc}</span>
+                    </li>
+                  )
+                }
+                return <li key={index}>{item as ReactNode}</li>
+              })}
+            </ul>
+          )}
+          {example && (
+            <div className="ui-tips__block ui-tips__example">
+              <span className="ui-tips__block-label">示例</span>
+              <div>{example}</div>
+            </div>
+          )}
+          {action && (
+            <div className="ui-tips__block ui-tips__action">
+              <span className="ui-tips__block-label">怎么用</span>
+              <div>{action}</div>
+            </div>
+          )}
+          {note && (
+            <div className="ui-tips__block ui-tips__note">
+              <span className="ui-tips__block-label">注意</span>
+              <div>{note}</div>
+            </div>
+          )}
+          {link && (
+            <a
+              className="ui-tips__link"
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {link.label || '查看文档'}
+            </a>
+          )}
+        </>
       )}
     </div>
   )
@@ -198,7 +263,7 @@ export function Tips({
       title={contentNode}
       placement={placement}
       trigger={trigger ?? ['hover', 'focus']}
-      classNames={{ root: 'ui-tips-overlay' }}
+      classNames={{ root: `ui-tips-overlay ui-tips-overlay--${tone}` }}
       styles={{ root: { maxWidth } }}
       arrow
     >

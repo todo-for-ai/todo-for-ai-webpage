@@ -1,5 +1,40 @@
-export { default, Tips, TipsLabel } from './Tips'
-export type { TipsItem, TipsPlacement, TipsProps } from './Tips'
+export {
+  default,
+  Tips,
+  TipsLabel,
+  TipsTitle,
+  TipsText,
+  TipsSection,
+  TipsList,
+  TipsKeyValue,
+  TipsCallout,
+  TipsBadge,
+  TipsCode,
+  TipsDivider,
+  TipsColumns,
+  TipsLink,
+} from './Tips'
+export type {
+  TipsItem,
+  TipsPlacement,
+  TipsProps,
+  TipsTone,
+  TipsTextSize,
+  TipsTitleLevel,
+  TipsRichItem,
+  TipsTitleProps,
+  TipsTextProps,
+  TipsSectionProps,
+  TipsListProps,
+  TipsKeyValueRow,
+  TipsKeyValueProps,
+  TipsCalloutProps,
+  TipsBadgeProps,
+  TipsCodeProps,
+  TipsDividerProps,
+  TipsColumnsProps,
+  TipsLinkProps,
+} from './Tips'
 export { HintIcon, withHint, TermHint } from './HintIcon'
 export { PageIntro } from './PageIntro'
 export { CodeBlock } from './CodeBlock'
