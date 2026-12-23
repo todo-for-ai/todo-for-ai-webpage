@@ -59,12 +59,16 @@ export function useSecurityPanel(deps: { setCollabTimeline: (t: unknown) => void
     until: securityUntil || undefined,
   }), [securitySeverity, securitySearch, securitySince, securityUntil])
 
-  const loadSecurityEvents = useCallback(async (filter?: string) => {
+  const loadSecurityEvents = useCallback(async (
+    filter?: string,
+    options?: { silent?: boolean },
+  ) => {
     // 自动重拉（严重度/搜索/时间变化）要沿用当前事件类型筛选；
     // 显式传参（含空字符串清空）优先于 ref 中的旧值。
     const activeFilter = filter === undefined ? securityFilterRef.current : filter
+    const silent = Boolean(options?.silent)
     const requestSeq = ++securityRequestSeq.current
-    setSecurityLoading(true)
+    if (!silent) setSecurityLoading(true)
     try {
       const params = buildSecurityParams(activeFilter || undefined)
       const [result, trend, byAgent] = await Promise.all([

@@ -94,14 +94,23 @@ export default function WorkbenchShell() {
   const [failures, setFailures] = useState<string[]>([])
   const [focus, setFocus] = useState<'action' | 'watch' | 'all'>('action')
 
-  // 在途锁 + 卸载守卫：开发模式 StrictMode 会把 effect 跑两遍，若不守卫
-  // 就会重复拉取、重复渲染（用户看到的行数翻倍）。生产构建不会双跑，
-  // 但重复点刷新/SSE 连发同样会并发打接口，这里统一合并为「一轮一份」。
+  // 在途锁 + 排队刷新 + 卸载守卫：开发模式 StrictMode 会把 effect 跑两遍，首轮
+  // 不排队（否则会双发）；生产下连点刷新/SSE 连发时若已有请求在途，则合并为
+  // 一次待执行刷新，保证不并发打接口也不丢最后一次更新。
   const inFlight = useRef(false)
   const unmounted = useRef(false)
+  const pendingRefresh = useRef<{ silent: boolean } | null>(null)
+  const loadRef = useRef<(silent?: boolean, coalesce?: boolean) => void>(() => {})
 
-  const load = useCallback(async (silent = false) => {
-    if (inFlight.current) return
+  const load = useCallback(async (silent = false, coalesce = true) => {
+    if (inFlight.current) {
+      if (coalesce) {
+        pendingRefresh.current = pendingRefresh.current
+          ? { silent: pendingRefresh.current.silent && silent }
+          : { silent }
+      }
+      return
+    }
     inFlight.current = true
     if (!silent) setLoading(true)
     try {
@@ -116,20 +125,41 @@ export default function WorkbenchShell() {
     } finally {
       inFlight.current = false
       if (!silent && !unmounted.current) setLoading(false)
+      if (!unmounted.current) {
+        const pending = pendingRefresh.current
+        pendingRefresh.current = null
+        if (pending) loadRef.current(pending.silent)
+      }
     }
   }, [])
+  loadRef.current = load
+
+  // SSE 事件通常成簇到达（一次状态流转会同时推多个任务/步骤事件），
+  // 250ms 去抖合并成一轮刷新。
+  const sseRefreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     unmounted.current = false
-    load()
-    return () => { unmounted.current = true }
+    load(false, false)
+    return () => {
+      unmounted.current = true
+      pendingRefresh.current = null
+      if (sseRefreshTimer.current) {
+        clearTimeout(sseRefreshTimer.current)
+        sseRefreshTimer.current = null
+      }
+    }
   }, [load])
 
   // 任务状态变化（人工或 Agent 提交）→ 静默刷新，工作台自己保持最新
   useCollaborationSSE({
     onEvent: (ev) => {
       if (ev.event_type?.startsWith('task') || ev.event_type?.startsWith('workflow_step')) {
-        load(true)
+        if (sseRefreshTimer.current) clearTimeout(sseRefreshTimer.current)
+        sseRefreshTimer.current = setTimeout(() => {
+          sseRefreshTimer.current = null
+          load(true)
+        }, 250)
       }
     },
   })
