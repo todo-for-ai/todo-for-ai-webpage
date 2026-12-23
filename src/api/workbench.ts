@@ -9,7 +9,7 @@
  */
 import { apiClient } from './client/index.js'
 import { tasksApi, type Task } from './tasks/index.js'
-import { dashboardApi, type DashboardStats } from './dashboard.js'
+import { dashboardApi } from './dashboard.js'
 
 export interface ActionBuckets {
   review: Task[]
@@ -21,7 +21,6 @@ export interface ActionBuckets {
 }
 
 export interface WorkbenchSnapshot {
-  stats: DashboardStats | null
   buckets: ActionBuckets
   /** 今天到期数量（含逾期） */
   dueToday: number
@@ -66,8 +65,9 @@ export async function loadWorkbench(): Promise<WorkbenchSnapshot> {
       return fallback
     })
 
-  const [stats, openTasks, doneTasks, activity] = await Promise.all([
-    guard('stats', dashboardApi.getStats(), null),
+  // 首页的 /dashboard/stats 由 useDashboardData 单独拉取；工作台只取行动桶与活跃度，
+  // 避免同一首屏重复请求同一份 stats（也避免冷缓存下后端重复聚合）。
+  const [openTasks, doneTasks, activity] = await Promise.all([
     guard('tasks:open', tasksApi.getTasks({ status: 'todo, in_progress, review, blocked', per_page: 300 }),
       { items: [], pagination: null } as any),
     guard('tasks:done', tasksApi.getTasks({ status: 'done', per_page: 60 }),
@@ -111,7 +111,6 @@ export async function loadWorkbench(): Promise<WorkbenchSnapshot> {
   const dueToday = open.filter(isDueToday).length
 
   return {
-    stats: stats as DashboardStats | null,
     buckets: dedupedBuckets,
     dueToday,
     activity: activity
