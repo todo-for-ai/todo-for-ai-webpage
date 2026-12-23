@@ -259,7 +259,7 @@ export default function PersonalAgentChatPage() {
     : '未配置模型（当前只会回显；请管理员在系统设置里配置 LLM，或设置 PERSONAL_AGENT_LLM_* 环境变量）'
 
   return (
-    <div style={{ display: 'flex', gap: 16, padding: 24, minHeight: 'calc(100vh - 120px)' }}>
+    <div style={{ display: 'flex', gap: 16, padding: 24, minHeight: 'calc(100vh - 120px)', width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
       {/* 会话列表 */}
       <Card
         title={

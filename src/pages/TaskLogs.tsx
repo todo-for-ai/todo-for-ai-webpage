@@ -53,7 +53,7 @@ const TaskLogs = () => {
   }
 
   return (
-    <div style={{ padding: '24px', width: '80%', margin: '0 auto', minWidth: '800px', maxWidth: '1400px' }}>
+    <div style={{ padding: '24px', width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
       <Card className="flat-card" style={{ marginBottom: 16 }}>
         <Space style={{ width: '100%', justifyContent: 'space-between' }}>
           <Space>
