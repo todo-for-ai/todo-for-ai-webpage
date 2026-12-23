@@ -1,35 +1,23 @@
 /**
  * Tips —— 全站统一的「问号提示」组件。
  *
- * 统一替代零散的 antd Tooltip + QuestionCircleOutlined，支持结构化内容：
- * 标题、正文、要点列表、示例、使用提示、注意事项、文档链接与快捷键。
+ * 统一替代零散的 antd Tooltip + QuestionCircleOutlined，支持：
+ *   - 术语表提示（term / 模板 {{term:key}}）
+ *   - 结构化提示（title / content / items / example / action / note / link / shortcut）
+ *   - 富文本与任意 ReactNode（content / overlay / TipsTitle 等基础组件）
+ *   - 轻量模板简写（template + vars，推荐默认使用）
+ *   - 调用方自定义组件 / 渲染函数（render / overlay / content，带 TipsRenderContext 与 data）
+ *   - 包裹触发元素、色调 / 尺寸 / 位置 / 触发方式 / 禁用等外观行为控制
  *
- * 用法：
- *   <Tips term="agent" />                             按 common.json glossary 解释术语
- *   <Tips title="工作区" content="..." />             直接给结构化说明
- *   <Tips label="在线状态" term="agentStatus" />      文本 + 问号
- *   <Tips content="...">{children}</Tips>             包裹任意触发元素（不渲染问号）
+ * 快速示例：
+ *   <Tips label="在线状态" term="agentStatus" />
+ *   <Tips label="说明" template="**在线状态**：表示 Agent 是否在线。\n- 心跳：定期上报" />
+ *   <Tips label="状态" template="**状态说明**：{{term:agentStatus}}" />
+ *   <Tips label="预算" render={BudgetTip} data={{ used: 3 }} />
+ *   <Tips content="按钮说明"><Button>创建</Button></Tips>
  *
- * 富文本 / 自定义布局（content 与 overlay 均接受任意 ReactNode）：
- *   <Tips label="说明" content={<span><strong>加粗</strong><em>斜体</em></span>} />
- *   <Tips label="自定义" tone="info" overlay={<MyTipComponent />} />
- *
- * 调用方自定义组件 / 渲染函数（推荐用于可复用、带业务上下文的提示）：
- *   <Tips label="说明" render={MyTipComponent} data={{ count: 3 }} />
- *   <Tips label="说明" overlay={MyTipComponent} data={{ count: 3 }} />
- *   <Tips label="说明" content={MyTipComponent} />          // 仅替换正文区域
- *   <Tips label="说明" render={(ctx) => <span>{ctx.content}</span>} />
- * 自定义组件会收到 TipsRenderContext（含 label/title/content/tone/data 等），
- * data 为调用方透传的任意业务数据。
- *
- * 模板简写（最常用的调用方式，一行字符串即可）：
- *   <Tips label="状态" template="**在线状态**：表示 Agent 是否在线。\n- 心跳：定期上报\n> 注意：离线会标红" />
- *   <Tips label="预算" template="当前已用 {{used}} / {{total}}" vars={{ used: 3, total: 10 }} />
- *   <Tips template="{{term:agentStatus}}" />              从术语表解析（等价于 term="agentStatus"）
- * 支持的模板语法见 TipsTemplate.tsx 顶部注释。
- *
- * overlay 中可组合 TipsTitle / TipsText / TipsSection / TipsList / TipsKeyValue /
- * TipsCallout / TipsBadge / TipsCode / TipsDivider / TipsColumns / TipsLink。
+ * 渲染优先级（高 → 低）：render > overlay > template > content / 结构化 props。
+ * 完整用法、模板语法、自定义组件上下文与通用 Props 见 docs/TIPS.md。
  */
 import { createElement } from 'react'
 import type { ComponentType, ReactNode } from 'react'
