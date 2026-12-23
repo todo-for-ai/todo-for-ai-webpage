@@ -1,0 +1,163 @@
+/* Tips —— 全站统一问号提示样式（扁平化、小圆角、蓝/中性色系） */
+
+.ui-tips__anchor {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+  line-height: 1.4;
+}
+
+.ui-tips__label {
+  display: inline-block;
+}
+
+.ui-tips__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  color: #8c8c8c;
+  font-size: 13px;
+  cursor: help;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.ui-tips__icon:hover,
+.ui-tips__icon:focus-visible {
+  color: #1677ff;
+  background-color: rgba(22, 119, 255, 0.08);
+  outline: none;
+}
+
+.ui-tips__anchor--small .ui-tips__icon {
+  width: 15px;
+  height: 15px;
+  font-size: 12px;
+  color: #999;
+}
+
+.ui-tips-overlay {
+  max-width: 380px;
+}
+
+.ui-tips-overlay .ant-tooltip-inner {
+  min-width: 180px;
+  padding: 10px 12px;
+  color: var(--mario-black, #1f2937);
+  background: var(--mario-white, #ffffff);
+  border: 1px solid #d9e2ec;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+}
+
+.ui-tips-overlay .ant-tooltip-arrow::before {
+  background: var(--mario-white, #ffffff);
+}
+
+.ui-tips-overlay .ant-tooltip-arrow::after {
+  border-top-color: var(--mario-white, #ffffff);
+}
+
+.ui-tips__content {
+  max-width: 356px;
+  font-size: 12.5px;
+  line-height: 1.65;
+  text-align: left;
+}
+
+.ui-tips__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.ui-tips__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mario-black, #1f2937);
+}
+
+.ui-tips__shortcut {
+  padding: 0 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: #4b5563;
+  background: #f3f4f6;
+  border: 1px solid #d9e2ec;
+  border-radius: 3px;
+}
+
+.ui-tips__desc {
+  color: #4b5563;
+  white-space: pre-line;
+}
+
+.ui-tips__list {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  color: #4b5563;
+}
+
+.ui-tips__list li {
+  margin: 3px 0;
+}
+
+.ui-tips__item-label {
+  margin-right: 4px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.ui-tips__block {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-left: 3px solid #1677ff;
+  border-radius: 4px;
+  background: #f6faff;
+  color: #4b5563;
+}
+
+.ui-tips__block-label {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #1677ff;
+}
+
+.ui-tips__note {
+  border-left-color: #faad14;
+  background: #fffbe6;
+}
+
+.ui-tips__note .ui-tips__block-label {
+  color: #ad6800;
+}
+
+.ui-tips__action {
+  border-left-color: #00b96b;
+  background: #f2fcf7;
+}
+
+.ui-tips__action .ui-tips__block-label {
+  color: #007a4d;
+}
+
+.ui-tips__link {
+  display: inline-block;
+  margin-top: 8px;
+  color: #1677ff;
+  font-weight: 500;
+}
+
+.ui-tips__link:hover {
+  color: #0958d9;
+  text-decoration: underline;
+}

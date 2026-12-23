@@ -9,6 +9,7 @@ import {
 } from '@ant-design/icons'
 import { apiClient } from '../api'
 import { getErrorMessage } from '../utils/errorUtils'
+import { Tips } from './common/Tips'
 
 interface TaskAttempt {
   attempt_id: string
@@ -85,7 +86,7 @@ export function AgentTaskMonitor({ workspaceId }: AgentTaskMonitorProps) {
 
   const columns = [
     {
-      title: 'Agent',
+      title: <Tips label="Agent" content="负责执行该任务的智能体实例。" />,
       dataIndex: 'agent_name',
       key: 'agent_name',
       width: 140,
@@ -97,13 +98,13 @@ export function AgentTaskMonitor({ workspaceId }: AgentTaskMonitorProps) {
       ),
     },
     {
-      title: '任务',
+      title: <Tips label="任务" content="正在执行或近期执行过的任务标题。" />,
       dataIndex: 'task_title',
       key: 'task_title',
       ellipsis: true,
     },
     {
-      title: '状态',
+      title: <Tips label="状态" content="排队中：等待调度；执行中：Agent 正在处理；已完成：任务成功提交；已中止：执行失败或被取消。" />,
       dataIndex: 'state',
       key: 'state',
       width: 110,
@@ -117,7 +118,7 @@ export function AgentTaskMonitor({ workspaceId }: AgentTaskMonitorProps) {
       },
     },
     {
-      title: '进度',
+      title: <Tips label="进度" content="任务执行进度百分比，来自 Agent 上报的执行状态。" />,
       dataIndex: 'progress',
       key: 'progress',
       width: 160,
@@ -141,7 +142,7 @@ export function AgentTaskMonitor({ workspaceId }: AgentTaskMonitorProps) {
       },
     },
     {
-      title: '耗时',
+      title: <Tips label="耗时" content="该次任务尝试从开始到结束所用的时间。" />,
       dataIndex: 'duration_seconds',
       key: 'duration_seconds',
       width: 100,
@@ -168,11 +169,18 @@ export function AgentTaskMonitor({ workspaceId }: AgentTaskMonitorProps) {
   }
 
   return (
-    <Card title='Agent 任务监控'>
+    <Card
+      title={
+        <span>
+          Agent 任务监控
+          <Tips content="实时统计当前工作区的任务执行情况，包括活跃任务、今日完成/失败数和平均耗时。数据每 15 秒自动刷新。" />
+        </span>
+      }
+    >
       <Row gutter={16} style={{ marginBottom: 24 }}>
         <Col span={6}>
           <Statistic
-            title='活跃任务'
+            title={<Tips label="活跃任务" content="当前处于排队中或执行中的任务数量。" />}
             value={data.active_tasks}
             prefix={<SyncOutlined spin={data.active_tasks > 0} />}
             valueStyle={{ color: '#fa8c16' }}
@@ -180,7 +188,7 @@ export function AgentTaskMonitor({ workspaceId }: AgentTaskMonitorProps) {
         </Col>
         <Col span={6}>
           <Statistic
-            title='今日完成'
+            title={<Tips label="今日完成" content="今天成功提交（COMMITTED）的任务数量。" />}
             value={data.completed_today}
             prefix={<CheckCircleOutlined />}
             valueStyle={{ color: '#52c41a' }}
@@ -188,7 +196,7 @@ export function AgentTaskMonitor({ workspaceId }: AgentTaskMonitorProps) {
         </Col>
         <Col span={6}>
           <Statistic
-            title='今日失败'
+            title={<Tips label="今日失败" content="今天被中止（ABORTED）的任务数量，过多时需检查 Agent 配置或上游依赖。" />}
             value={data.failed_today}
             prefix={<CloseCircleOutlined />}
             valueStyle={{ color: '#ff4d4f' }}
@@ -196,7 +204,7 @@ export function AgentTaskMonitor({ workspaceId }: AgentTaskMonitorProps) {
         </Col>
         <Col span={6}>
           <Statistic
-            title='平均耗时'
+            title={<Tips label="平均耗时" content="今日已完成任务的平均执行时长。" />}
             value={data.avg_duration_seconds > 0 ? formatDuration(data.avg_duration_seconds) : '-'}
             prefix={<ClockCircleOutlined />}
           />
