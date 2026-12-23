@@ -43,6 +43,8 @@ export interface ProjectAgentOverview {
   sandbox_profile?: string
   /** true=allowed_project_ids 显式包含本项目；false=工作区继承 */
   explicitly_allowed: boolean
+  /** workspace=组织工作区授权；owner=项目成员名下 Agent 授权 */
+  access_source?: 'workspace' | 'owner' | null
   has_active_lease: boolean
   /** 岗位角色（绑定的 agent_role_templates，产品经理/开发/测试等） */
   role?: { id: number; name: string; display_name: string; category?: string } | null

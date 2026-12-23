@@ -426,6 +426,7 @@
     "colAuthz": "授权方式",
     "explicitGrant": "显式授权",
     "workspaceInherit": "工作区继承",
+    "memberAgent": "成员授权 Agent",
     "colRuns": "近 90 天运行",
     "colLastRun": "最近运行",
     "runningNow": "执行中",

@@ -10,8 +10,7 @@ import { useCreateTask } from '../hooks/useCreateTask'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
 import { taskLabelsApi } from '../api/taskLabels'
 import { projectsApi } from '../api/projects'
-import { organizationsApi } from '../api/organizations'
-import { organizationAgentsApi } from '../api/organizationAgents'
+import { projectContextApi } from '../api/projectContext'
 import { PageIntro } from '../components/common/PageIntro'
 import { HintIcon } from '../components/common/HintIcon'
 
@@ -102,27 +101,26 @@ const CreateTask: React.FC = () => {
         return
       }
       try {
-        const project = await projectsApi.getProject(Number(selectedProjectId))
-        if (!project.organization_id) {
-          setMemberOptions([])
-          return
-        }
-
-        const [humanData, agentData] = await Promise.all([
-          organizationsApi.getOrganizationMembers(project.organization_id),
-          organizationAgentsApi.getOrganizationAgentMembers(project.organization_id)
+        const projectId = Number(selectedProjectId)
+        const [, memberData, overview] = await Promise.all([
+          projectsApi.getProject(projectId),
+          projectsApi.getProjectMembers(projectId),
+          projectContextApi.getProjectOverview(projectId),
         ])
 
-        const humans = (humanData.items || []).map((item) => ({
-          label: `${item.user?.full_name || item.user?.nickname || item.user?.username || `#${item.user_id}`} (Human)`,
-          value: `human:${item.user_id}`
-        }))
-
-        const agents = (agentData.items || [])
-          .filter((item) => item.status === 'active' && item.agent)
+        // 项目成员（含 owner，仅 active）+ 项目可见 Agent（工作区 Agent 或成员名下授权 Agent）
+        const humans = (memberData.items || [])
+          .filter((item) => item.status === 'active' && item.user_id != null)
           .map((item) => ({
-            label: `${item.agent?.name || `Agent #${item.agent_id}`} (Agent)`,
-            value: `agent:${item.agent_id}`
+            label: `${item.user?.full_name || item.user?.nickname || item.user?.username || `#${item.user_id}`} (Human)`,
+            value: `human:${item.user_id}`
+          }))
+
+        const agents = (overview.agents || [])
+          .filter((agent) => agent.status === 'active')
+          .map((agent) => ({
+            label: `${agent.display_name || agent.name || `Agent #${agent.id}`} (Agent)`,
+            value: `agent:${agent.id}`
           }))
 
         setMemberOptions([...humans, ...agents])

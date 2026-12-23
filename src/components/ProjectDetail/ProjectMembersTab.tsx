@@ -4,8 +4,7 @@ import { Button, Card, Input, message, Popconfirm, Select, Space, Table, Tag, Ty
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import { projectsApi, type ProjectMember } from '../../api/projects'
-import type { WorkspaceAgent as Agent } from '../../api/agents/types'
-import { agentsApi as workspaceAgentsApi } from '../../api/agents/agents'
+import { projectContextApi } from '../../api/projectContext'
 import { usePageTranslation } from '../../i18n/hooks/useTranslation'
 
 const { Text } = Typography
@@ -25,6 +24,14 @@ const ASSIGNABLE_ROLES: AssignableRole[] = ['admin', 'maintainer', 'member', 'vi
 
 const roleRank = (role?: string | null): number =>
   role && role in ROLE_RANK ? ROLE_RANK[role as MemberRole] : -1
+
+interface ProjectAgentItem {
+  id: number
+  name: string
+  display_name?: string
+  status: string
+  avatar_url?: string
+}
 
 interface ProjectMembersTabProps {
   projectId: number
@@ -47,7 +54,7 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({
   const navigate = useNavigate()
   const tpRef = useRef(tp)
   const [items, setItems] = useState<ProjectMember[]>([])
-  const [agentItems, setAgentItems] = useState<Agent[]>([])
+  const [agentItems, setAgentItems] = useState<ProjectAgentItem[]>([])
   const [loading, setLoading] = useState(false)
   const [inviteEmail, setInviteEmail] = useState('')
   const [inviteRole, setInviteRole] = useState<AssignableRole>('member')
@@ -93,23 +100,20 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({
   }, [projectId])
 
   const loadAgents = useCallback(async () => {
-    if (!workspaceId) {
-      setAgentItems([])
-      return
-    }
-
     try {
-      const data = await workspaceAgentsApi.getAgents(workspaceId, { page: 1, per_page: 200 })
-      const filtered = (data.items || []).filter((agent) => {
-        const projects = agent.allowed_project_ids || []
-        return projects.length === 0 || projects.includes(projectId)
-      })
-      setAgentItems(filtered)
+      const overview = await projectContextApi.getProjectOverview(projectId)
+      setAgentItems((overview.agents || []).map((agent) => ({
+        id: agent.id,
+        name: agent.name,
+        display_name: agent.display_name,
+        status: agent.status || 'active',
+        avatar_url: agent.avatar_url,
+      })))
     } catch (error: any) {
       message.error(error?.message || tpRef.current('members.messages.loadAgentsFailed'))
       setAgentItems([])
     }
-  }, [workspaceId, projectId])
+  }, [projectId])
 
   useEffect(() => {
     loadMembers()
@@ -129,7 +133,7 @@ export const ProjectMembersTab: React.FC<ProjectMembersTabProps> = ({
       status: member.status,
       role: member.role,
       member,
-      agent: null as Agent | null,
+      agent: null as ProjectAgentItem | null,
     }))
 
     const agentRows = agentItems.map((agent) => ({
