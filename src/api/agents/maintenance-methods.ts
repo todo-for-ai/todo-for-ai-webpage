@@ -19,11 +19,11 @@ export interface MaintenanceMethods {
 export function createMaintenanceMethods(apiClient: ApiClient): MaintenanceMethods {
   return {
     async healthCheck(): Promise<{ stale_agents: number; stale_agent_ids: number[]; expired_leases: number; escalated_tasks: number; escalated_task_ids: number[] }> {
-      return unwrapData(await apiClient.get('/agents/health-check'))
+      return unwrapData(await apiClient.post('/agents/maintenance/health-check'))
     },
 
     async escalateOverdueTasks(data?: { overdue_after_days?: number }): Promise<{ escalated_count: number; task_ids: number[] }> {
-      return unwrapData<{ escalated_count: number; task_ids: number[] }>(await apiClient.post('/agents/escalate-overdue', data || {}))
+      return unwrapData<{ escalated_count: number; task_ids: number[] }>(await apiClient.post('/agents/maintenance/escalate-overdue', data || {}))
     },
 
     async getAuditLogs(params?: { action?: string; resource_type?: string; resource_id?: number; actor_type?: string; project_id?: number; page?: number; per_page?: number }): Promise<ListResult<unknown>> {
@@ -32,11 +32,11 @@ export function createMaintenanceMethods(apiClient: ApiClient): MaintenanceMetho
     },
 
     async markOfflineAgents(): Promise<{ marked_offline: number; agent_ids: number[] }> {
-      return unwrapData<{ marked_offline: number; agent_ids: number[] }>(await apiClient.post('/agents/mark-offline'))
+      return unwrapData<{ marked_offline: number; agent_ids: number[] }>(await apiClient.post('/agents/maintenance/mark-offline-agents'))
     },
 
     async timeoutWorkflowSteps(): Promise<{ timed_out: number; steps: unknown[] }> {
-      return unwrapData<{ timed_out: number; steps: unknown[] }>(await apiClient.post('/agents/timeout-workflow-steps'))
+      return unwrapData<{ timed_out: number; steps: unknown[] }>(await apiClient.post('/agents/maintenance/timeout-workflow-steps'))
     },
   }
 }

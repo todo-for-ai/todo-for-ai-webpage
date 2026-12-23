@@ -137,7 +137,7 @@ export class ContextRulesApi {
 
   // 获取项目的上下文规则
   async getProjectContextRules(projectId: number) {
-    return apiClient.get<ContextRule[]>(`/projects/${projectId}/context-rules`)
+    return apiClient.get<PaginatedResponse<ContextRule>>(`/context-rules?project_id=${projectId}`)
   }
 
   // 获取全局上下文规则

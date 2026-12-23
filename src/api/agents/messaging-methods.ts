@@ -45,7 +45,7 @@ export interface MessagingMethods {
 export function createMessagingMethods(apiClient: ApiClient): MessagingMethods {
   return {
     async broadcastMessage(agentId: number, content: string): Promise<{ recipient_count: number }> {
-      return unwrapData<{ recipient_count: number }>(await apiClient.post(`/agents/${agentId}/broadcast`, { content }))
+      return unwrapData<{ recipient_count: number }>(await apiClient.post(`/agents/agents/${agentId}/broadcast`, { content }))
     },
 
     async getCollaborationMetrics(params?: { project_id?: number; days?: number }): Promise<any> {
@@ -108,7 +108,7 @@ export function createMessagingMethods(apiClient: ApiClient): MessagingMethods {
     },
 
     async sendAgentMessage(fromAgentId: number, toAgentId: number, data: { content: string; task_id?: number; message_type?: string; metadata?: Record<string, unknown> }): Promise<{ delivered: boolean; to_agent_id: number; to_agent_name: string }> {
-      return unwrapData<{ delivered: boolean; to_agent_id: number; to_agent_name: string }>(await apiClient.post(`/agents/${fromAgentId}/messages/${toAgentId}`, data))
+      return unwrapData<{ delivered: boolean; to_agent_id: number; to_agent_name: string }>(await apiClient.post(`/agents/${fromAgentId}/message/${toAgentId}`, data))
     },
 
     async getAgentMessages(agentId: number, params?: { page?: number; per_page?: number }): Promise<ListResult<unknown>> {
@@ -143,7 +143,7 @@ export function createMessagingMethods(apiClient: ApiClient): MessagingMethods {
     },
 
     async addDeliberationMessage(protocolId: number, data: Record<string, unknown>): Promise<any> {
-      return unwrapData(await apiClient.post(`/agents/protocols/${protocolId}/deliberation`, data))
+      return unwrapData(await apiClient.post(`/agents/protocols/${protocolId}/deliberate`, data))
     },
 
     async listCollaborationTemplates(params?: { category?: string }): Promise<unknown[]> {
@@ -163,19 +163,19 @@ export function createMessagingMethods(apiClient: ApiClient): MessagingMethods {
     },
 
     async getProjectMembers(projectId: number): Promise<any[]> {
-      return unwrapData<unknown[]>(await apiClient.get(`/projects/${projectId}/members`))
+      return unwrapData<unknown[]>(await apiClient.get(`/agents/projects/${projectId}/members`))
     },
 
     async addProjectMember(projectId: number, data: { user_id: number; role: string }): Promise<any> {
-      return unwrapData(await apiClient.post(`/projects/${projectId}/members`, data))
+      return unwrapData(await apiClient.post(`/agents/projects/${projectId}/members`, data))
     },
 
     async updateProjectMember(projectId: number, memberId: number, data: { role: string }): Promise<any> {
-      return unwrapData(await apiClient.put(`/projects/${projectId}/members/${memberId}`, data))
+      return unwrapData(await apiClient.put(`/agents/projects/${projectId}/members/${memberId}`, data))
     },
 
     async removeProjectMember(projectId: number, memberId: number): Promise<void> {
-      await apiClient.delete(`/projects/${projectId}/members/${memberId}`)
+      await apiClient.delete(`/agents/projects/${projectId}/members/${memberId}`)
     },
   }
 }

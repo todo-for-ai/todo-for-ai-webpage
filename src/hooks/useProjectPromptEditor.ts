@@ -66,11 +66,11 @@ export const useProjectPromptEditor = (tp: (key: string) => string) => {
     try {
       const [projectResponse, tasksResponse] = await Promise.all([
         apiClient.get(`/projects/${projectId}`),
-        apiClient.get(`/projects/${projectId}/tasks`)
+        apiClient.get(`/tasks?project_id=${projectId}&per_page=100`)
       ])
       
-      setSelectedProject(projectResponse.data)
-      setProjectTasks(tasksResponse.data || [])
+      setSelectedProject((projectResponse as any)?.data || projectResponse)
+      setProjectTasks((tasksResponse as any)?.data || (tasksResponse as any)?.items || [])
     } catch (error) {
       console.error('Failed to load project data:', error)
       message.error(getErrorMessage(error, tp('messages.previewLoadFailed')))

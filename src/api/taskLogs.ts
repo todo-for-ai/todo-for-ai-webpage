@@ -28,13 +28,13 @@ export interface TaskLogListResponse {
 class TaskLogsApi {
   async getLogs(taskId: number, page = 1, pageSize = 50): Promise<TaskLogListResponse> {
     return await apiClient.get<TaskLogListResponse>(
-      `/task-logs/?task_id=${taskId}&page=${page}&per_page=${pageSize}`
+      `/tasks/${taskId}/logs?page=${page}&per_page=${pageSize}`
     )
   }
 
   async addComment(taskId: number, content: string): Promise<TaskLogEntry> {
     return await apiClient.post<TaskLogEntry>(
-      '/task-logs/', { task_id: taskId, content, content_type: 'text/markdown' }
+      `/tasks/${taskId}/logs`, { content, content_type: 'text/markdown' }
     )
   }
 }
