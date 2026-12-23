@@ -413,12 +413,12 @@ agentCollaboration,
         securitySeverity={securitySeverity}
         securitySearch={securitySearch}
         exporting={exporting}
-        onFilterChange={(filter) => { setSecurityFilter(filter || ''); loadSecurityEvents(filter) }}
+        onFilterChange={(filter) => { const next = filter || ''; setSecurityFilter(next); loadSecurityEvents(next) }}
         onSeverityChange={(severity) => setSecuritySeverity(severity)}
         onSearch={(search) => setSecuritySearch(search)}
         onDateRangeChange={(since, until) => { setSecuritySince(since); setSecurityUntil(until) }}
         onExport={exportSecurityEvents}
-        onRefresh={() => loadSecurityEvents(securityFilter || undefined)}
+        onRefresh={() => loadSecurityEvents(securityFilter)}
         onShowDetail={(ev) => setEventDetail(ev)}
       />
 
