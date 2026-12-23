@@ -1,6 +1,6 @@
 import { apiClient } from '../client/index.js'
 import type { AgentSoulVersion, AgentSoulVersionListResponse, RollbackAgentSoulRequest } from './soulTypes'
-import type { Agent } from './types'
+import type { WorkspaceAgent as Agent } from './types'
 
 export class AgentSoulApi {
   async getSoulVersions(workspaceId: number, agentId: number, params?: { page?: number; per_page?: number }) {

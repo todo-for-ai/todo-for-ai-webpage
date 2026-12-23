@@ -1,0 +1,118 @@
+/*
+ * 工作台（首页第一屏）样式。
+ *
+ * 约束（仓库 AGENTS.md）：圆角 ≤8px、不使用紫色系、状态色用蓝/青/绿/橙/红。
+ * 所有颜色取皮肤变量（--mario-white / --mario-black / --mario-blue），
+ * 深色皮肤自动跟随，不写死白底。
+ */
+
+.workbench-shell {
+  margin-bottom: 8px;
+}
+
+.wb-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 4px 2px 16px;
+}
+
+.wb-hero .ant-typography {
+  color: var(--mario-black) !important;
+}
+
+.wb-card {
+  border-radius: 8px;
+  background: var(--mario-white);
+  border: 1px solid color-mix(in srgb, var(--mario-black) 12%, transparent);
+  box-shadow: 0 1px 3px rgba(31, 36, 48, 0.06);
+  height: 100%;
+}
+
+.wb-card .ant-card-head {
+  border-bottom: 1px solid color-mix(in srgb, var(--mario-black) 10%, transparent);
+  min-height: 44px;
+}
+
+.wb-card .ant-card-head-title,
+.wb-card .ant-typography {
+  color: var(--mario-black);
+}
+
+/* 单行任务：整行可点，hover 时用主色左侧细条提示可操作 */
+.wb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 6px 8px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: background 0.15s ease, border-left-color 0.15s ease;
+}
+
+.wb-row:hover {
+  background: color-mix(in srgb, var(--mario-blue) 7%, transparent);
+  border-left-color: var(--mario-blue);
+}
+
+.wb-row-main {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wb-row-title {
+  font-size: 13.5px;
+  font-weight: 500;
+  max-width: 100%;
+}
+
+.wb-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.wb-row-actions .ant-btn {
+  border-radius: 4px;
+}
+
+.wb-row-arrow {
+  color: var(--mario-black);
+  opacity: 0.3;
+  font-size: 12px;
+  margin-left: 2px;
+}
+
+.wb-activity .ant-typography {
+  color: var(--mario-black);
+}
+
+.wb-activity {
+  border-radius: 8px;
+  background: var(--mario-white);
+  border: 1px solid color-mix(in srgb, var(--mario-black) 12%, transparent);
+}
+
+@media (max-width: 768px) {
+  .wb-hero {
+    flex-direction: column;
+  }
+  .wb-row-actions .ant-tag {
+    display: none;
+  }
+}
+
+/* 窄屏：分数行（近 30 天活跃 | 次数 | 活跃天数 | 进度条）自换行，
+   此前单行 Space 在 390px 下逐字竖排，整屏被撑到横向溢出 */
+.wb-activity .ant-space {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}

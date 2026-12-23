@@ -1,5 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useEffect, useMemo, forwardRef, useImperativeHandle, useCallback } from 'react'
+import { useState, useEffect, useMemo, forwardRef, useImperativeHandle } from 'react'
 import {
   DndContext,
   DragOverlay,
@@ -10,6 +9,7 @@ import {
 } from '@dnd-kit/core'
 import type {
   DragEndEvent,
+  DragOverEvent,
   DragStartEvent,
 } from '@dnd-kit/core'
 import {
@@ -23,8 +23,6 @@ import type { Task } from '../../api/tasks'
 import KanbanColumn from './KanbanColumn'
 import KanbanCard from './KanbanCard'
 import { useTranslation } from '../../i18n/hooks/useTranslation'
-import { getErrorMessage } from '../../utils/errorUtils'
-import { wsService } from '../../services/websocketService.js'
 
 // const { Title } = Typography
 
@@ -52,7 +50,7 @@ const KanbanBoard = forwardRef<KanbanBoardRef, KanbanBoardProps>(({ projectId, o
   )
 
   // 独立的任务数据获取逻辑，不受任务列表筛选条件影响
-  const fetchKanbanTasks = useCallback(async () => {
+  const fetchKanbanTasks = async () => {
     if (!projectId) return
 
     setLoading(true)
@@ -74,28 +72,15 @@ const KanbanBoard = forwardRef<KanbanBoardRef, KanbanBoardProps>(({ projectId, o
       }
     } catch (error) {
       console.error('Failed to fetch kanban tasks:', error)
-      message.error(getErrorMessage(error, tc('kanban.messages.fetchFailed')))
+      message.error(tc('kanban.messages.fetchFailed'))
     } finally {
       setLoading(false)
     }
-  }, [projectId, tc])
+  }
 
   useEffect(() => {
     fetchKanbanTasks()
-  }, [fetchKanbanTasks])
-
-  // WebSocket real-time updates: refresh board when tasks are updated by other users
-  useEffect(() => {
-    if (!projectId) return
-
-    const unsubUpdate = wsService.on('task_updated', () => {
-      fetchKanbanTasks()
-    })
-
-    return () => {
-      unsubUpdate()
-    }
-  }, [projectId, fetchKanbanTasks])
+  }, [projectId])
 
   // 计算按状态分组的任务
   const tasksByStatus = useMemo(() => {
@@ -103,6 +88,7 @@ const KanbanBoard = forwardRef<KanbanBoardRef, KanbanBoardProps>(({ projectId, o
       return {
         todo: [],
         in_progress: [],
+        blocked: [],
         review: [],
         done: []
       }
@@ -111,6 +97,7 @@ const KanbanBoard = forwardRef<KanbanBoardRef, KanbanBoardProps>(({ projectId, o
     return {
       todo: tasks.filter(task => task.status === 'todo'),
       in_progress: tasks.filter(task => task.status === 'in_progress'),
+      blocked: tasks.filter(task => task.status === 'blocked'),
       review: tasks.filter(task => task.status === 'review'),
       done: tasks.filter(task => task.status === 'done')
     }
@@ -126,7 +113,8 @@ const KanbanBoard = forwardRef<KanbanBoardRef, KanbanBoardProps>(({ projectId, o
   // 定义看板列
   const columns = [
     { id: 'todo', title: t('common:kanban.todo'), color: '#f0f0f0' },
-    { id: 'in_progress', title: t('common:kanban.in_progress'), color: '#f0faf5' },
+    { id: 'in_progress', title: t('common:kanban.in_progress'), color: '#e6f7ff' },
+    { id: 'blocked', title: t('common:kanban.blocked'), color: '#fff1f0' },
     { id: 'review', title: t('common:kanban.review'), color: '#fff7e6' },
     { id: 'done', title: t('common:kanban.done'), color: '#f6ffed' },
   ]
@@ -139,7 +127,7 @@ const KanbanBoard = forwardRef<KanbanBoardRef, KanbanBoardProps>(({ projectId, o
     setActiveTask(task || null)
   }
 
-  const handleDragOver = () => {
+  const handleDragOver = (_event: DragOverEvent) => {
     // 可以在这里添加拖拽过程中的视觉反馈
   }
 
@@ -181,7 +169,7 @@ const KanbanBoard = forwardRef<KanbanBoardRef, KanbanBoardProps>(({ projectId, o
         message.success(tc('kanban.messages.movedTo', { status: columns.find(c => c.id === newStatus)?.title }))
       }
     } catch (error) {
-      message.error(getErrorMessage(error, tc('kanban.messages.updateFailed')))
+      message.error(tc('kanban.messages.updateFailed'))
     }
   }
 

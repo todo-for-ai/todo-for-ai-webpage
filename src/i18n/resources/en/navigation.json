@@ -2,7 +2,8 @@
   "menu": {
     "dashboard": "Dashboard",
     "projects": "Project Management",
-    "agents": "Agents",
+    "agents": "Agent Management",
+    "workflows": "Workflow Orchestration",
     "organizations": "Organizations",
     "rules": "Rule Marketplace",
     "profile": "Profile",
@@ -17,6 +18,8 @@
     "home": "Home",
     "dashboard": "Dashboard",
     "projects": "Projects",
+    "agents": "Agents",
+    "workflows": "Workflows",
     "projectDetail": "Project Details",
     "createProject": "Create Project",
     "editProject": "Edit Project",
@@ -58,7 +61,8 @@
     "pinManager": "Manage Pinned Projects",
     "userManagement": "User Management",
     "admin": "Administrator",
-    "user": "User"
+    "user": "User",
+    "systemMonitor": "System Monitor"
   },
   "footer": {
     "copyright": "Copyright",

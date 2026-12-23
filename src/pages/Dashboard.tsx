@@ -1,103 +1,264 @@
-import { useEffect, useState } from 'react'
-import { Typography, Card, Row, Col, Statistic, message, List, Tag } from 'antd'
+import { useEffect, useState, useCallback, useRef, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Typography, Card, Row, Col, Statistic, Spin, message, List, Tag, Select, Table, Tooltip, Empty, Space, Button, Popconfirm, Modal, DatePicker, Segmented, Input, InputNumber, Dropdown, Checkbox, Slider, Badge, Alert, Collapse } from 'antd'
 import {
   ProjectOutlined,
   CheckSquareOutlined,
   ClockCircleOutlined,
   RobotOutlined,
   CalendarOutlined,
+  ExclamationCircleOutlined,
+  FieldTimeOutlined,
+  SafetyCertificateOutlined,
   TeamOutlined,
+  ApartmentOutlined,
+  SwapOutlined,
+  DashboardOutlined,
+  ReloadOutlined,
+  ThunderboltOutlined,
+  CheckCircleOutlined,
+  SafetyOutlined,
+  WarningOutlined,
+  HistoryOutlined,
+  DownloadOutlined,
+  DownOutlined,
+  LineChartOutlined,
+  ShareAltOutlined,
+  SearchOutlined,
+  ExpandOutlined,
 } from '@ant-design/icons'
+import dayjs from 'dayjs'
 import { dashboardApi, type DashboardStats } from '../api/dashboard'
+import { tasksApi, type TaskDependencyChainAnalysis, type TaskCommentSentimentTrend, type TaskReworkAnalysis } from '../api/tasks'
+import { agentsApi, type OrchestrationResult, type OrchestratorStatus, type OrchestratorHistoryResult, type OrchestratorDailyTrend, type SecurityDailyTrend, type SecurityByAgent, type CollaborationGraph, type CollaborationGraphTimeline, type TaskAllocationFairness, type AgentRunResourceTrend, type SandboxViolationTrend, type SandboxViolationsByAgent, type SandboxTemplateUsage, type AgentSkillMatching, type AgentTaskHandoffStats, type AgentWorkloadForecast, type KnowledgePropagationNetwork, type ProtocolDecisionLatency, type AgentSpecializationEvolution, type AgentExperiencesDecayAlerts, type AgentCrossProjectEfficiency, type AgentCapabilitySupplyDemand, type AgentIdleRanking } from '../api/agents'
 import ActivityHeatmap from '../components/ActivityHeatmap'
+import MiniTrendChart from '../components/MiniTrendChart'
+import SecurityTrendSection from '../components/SecurityTrendSection'
+import SecurityEventListItem from '../components/SecurityEventListItem'
+import SecurityEventDetailModal from '../components/SecurityEventDetailModal'
+import CollabGraphCard from './dashboard/CollabGraphCard'
+import WorkbenchShell from './dashboard/WorkbenchShell'
+import TimelineReplayCard from './dashboard/TimelineReplayCard'
+import { useDashboardData } from './dashboard/useDashboardData'
+import RecentProjectsTasksCard from './dashboard/RecentProjectsTasksCard'
+import UnifiedTrendCard from './dashboard/UnifiedTrendCard'
+import DashboardModals from './dashboard/DashboardModals'
+import TopOrganizationsRow from './dashboard/TopOrganizationsRow'
+import OrgAgentStatsRow from './dashboard/OrgAgentStatsRow'
+import CollabOverviewRow from './dashboard/CollabOverviewRow'
+import AgentStatsRow from './dashboard/AgentStatsRow'
+import CollaborationGraphView from '../components/CollaborationGraphView'
+import ReputationTrendPopover from '../components/ReputationTrendPopover'
+import PlatformActivityTrendSection from '../components/PlatformActivityTrendSection'
+import ExperiencesSection from './dashboard/ExperiencesSection'
+import TaskAnalyticsSection from './dashboard/TaskAnalyticsSection'
+import LlmUsageSection from './dashboard/LlmUsageSection'
+import AgentAnalyticsSection from './dashboard/AgentAnalyticsSection'
+import ConflictSection from './dashboard/ConflictSection'
+import CollaborationMetricsCard from './dashboard/CollaborationMetricsCard'
+import AgentMonitorCard from './dashboard/AgentMonitorCard'
+import SandboxMonitorCard from './dashboard/SandboxMonitorCard'
+import OrchestrationCard from './dashboard/OrchestrationCard'
+import SecurityEventsCard from './dashboard/SecurityEventsCard'
+import CollaborationGraphCard from './dashboard/CollaborationGraphCard'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
-import { getErrorMessage } from '../utils/errorUtils'
+import { useCollaborationSSE } from '../hooks/useCollaborationSSE'
 
-const { Title, Paragraph } = Typography
+const { Title, Paragraph, Text } = Typography
+
+const _formatDuration = (seconds: number): string => {
+  if (seconds < 60) return `${Math.round(seconds)}秒`
+  if (seconds < 3600) return `${Math.round(seconds / 60)}分钟`
+  return `${(seconds / 3600).toFixed(1)}小时`
+}
+
+const _KIND_LABELS: Record<string, string> = {
+  assistant: '助手',
+  autonomous: '自主',
+  coordinator: '协调者',
+  external: '外部',
+}
+
+const IDLE_STAGE_COLOR: Record<string, string> = { active: '#52c41a', idle: '#1890ff', stale: '#faad14', dormant: '#ff4d4f', never: '#8c8c8c' }
+const IDLE_STAGE_ZH: Record<string, string> = { active: '活跃', idle: '空闲', stale: '陈旧', dormant: '休眠', never: '从未' }
+const stageColor = (s: string) => IDLE_STAGE_COLOR[s] || '#8c8c8c'
+const stageZh = (s: string) => IDLE_STAGE_ZH[s] || s
 
 const Dashboard = () => {
-  const [stats, setStats] = useState<DashboardStats | null>(null)
-  const [loading, setLoading] = useState(true)
-  const { tp, tc, pageTitle } = usePageTranslation('dashboard')
+  const {
+agentCollaboration,
+    agentRunResourceTrend,
+    buildSecurityParams,
+    capSupplyDemand,
+    collabDays,
+    collabDetail,
+    collabDetailGraph,
+    collabGraph,
+    collabGraphLoading,
+    collabLoading,
+    collabMetrics,
+    collabSummary,
+    collabSvgRef,
+    collabTimeline,
+    collabTimelineIdx,
+    commentSentiment,
+    crossProjEff,
+    decayAlerts,
+    depChain,
+    eventDetail,
+    exportCollabGraph,
+    exportCollabGraphPng,
+    exportCollabGraphSvg,
+    exportSecurityEvents,
+    exporting,
+    forceLinkDistance,
+    forceRepulsion,
+    formatDate,
+    formatDateTime,
+    getStatusColor,
+    getStatusText,
+    graphFullscreen,
+    graphFullscreenSize,
+    graphKinds,
+    graphLayout,
+    graphMinCount,
+    graphResetKey,
+    graphSearch,
+    graphShowLabels,
+    graphWindow,
+    handoffStats,
+    hasExpiredLeases,
+    historyData,
+    historyFilter,
+    historyLoading,
+    historyOpen,
+    idleRanking,
+    loadCollabDetail,
+    loadCollabGraph,
+    loadCollabMetrics,
+    loadDashboardStats,
+    loadForceParams,
+    loadMonitorData,
+    loadOrchestratorHistory,
+    loadOrchestratorStatus,
+    loadSandboxData,
+    loadSecurityEvents,
+    loadUnifiedTrend,
+    loading,
+    monitorData,
+    monitorHours,
+    monitorLoading,
+    navigate,
+    openHistory,
+    orchDailyTrend,
+    orchestration,
+    orchestrationLoading,
+    orchestratorStatus,
+    orgSummary,
+    owned,
+    pageTitle,
+    participated,
+    propagationNet,
+    protocolLatency,
+    reworkAnalysis,
+    runOrchestration,
+    sandboxData,
+    sandboxLoading,
+    sandboxTemplateUsage,
+    sandboxViolationTrend,
+    sandboxViolationsByAgent,
+    securityByAgent,
+    securityEvents,
+    securityFilter,
+    securityLoading,
+    securitySearch,
+    securitySeverity,
+    securitySince,
+    securityTrend,
+    securityUntil,
+    setAgentRunResourceTrend,
+    setCapSupplyDemand,
+    setCollabDays,
+    setCollabDetail,
+    setCollabGraph,
+    setCollabGraphLoading,
+    setCollabLoading,
+    setCollabMetrics,
+    setCollabTimeline,
+    setCollabTimelineIdx,
+    setCommentSentiment,
+    setCrossProjEff,
+    setDecayAlerts,
+    setDepChain,
+    setEventDetail,
+    setExporting,
+    setForceLinkDistance,
+    setForceRepulsion,
+    setGraphFullscreen,
+    setGraphFullscreenSize,
+    setGraphKinds,
+    setGraphLayout,
+    setGraphMinCount,
+    setGraphResetKey,
+    setGraphSearch,
+    setGraphShowLabels,
+    setGraphWindow,
+    setHandoffStats,
+    setHistoryData,
+    setHistoryFilter,
+    setHistoryLoading,
+    setHistoryOpen,
+    setIdleRanking,
+    setLoading,
+    setMonitorData,
+    setMonitorHours,
+    setMonitorLoading,
+    setOrchDailyTrend,
+    setOrchestration,
+    setOrchestrationLoading,
+    setOrchestratorStatus,
+    setPropagationNet,
+    setProtocolLatency,
+    setReworkAnalysis,
+    setSandboxData,
+    setSandboxLoading,
+    setSandboxTemplateUsage,
+    setSandboxViolationTrend,
+    setSandboxViolationsByAgent,
+    setSecurityByAgent,
+    setSecurityEvents,
+    setSecurityFilter,
+    setSecurityLoading,
+    setSecuritySearch,
+    setSecuritySeverity,
+    setSecuritySince,
+    setSecurityTrend,
+    setSecurityUntil,
+    setSkillMatching,
+    setSpecializationEvo,
+    setStats,
+    setTaskAllocationFairness,
+    setTrendEventType,
+    setTrendSeverity,
+    setTrendWindow,
+    setUnifiedSecTrend,
+    setWorkloadForecast,
+    skillMatching,
+    specializationEvo,
+    stats,
+    taskAllocationFairness,
+    tc,
+    topOrganizations,
+    tp,
+    trendEventType,
+    trendSeverity,
+    trendWindow,
+    unifiedSecTrend,
+    workloadForecast,
+    reviewOrExpiredAssignments,
+  } = useDashboardData()
 
-  // 设置网页标题
-  useEffect(() => {
-    document.title = `${pageTitle} - Todo for AI`
 
-    // 组件卸载时恢复默认标题
-    return () => {
-      document.title = 'Todo for AI'
-    }
-  }, [pageTitle])
-
-  // 加载仪表盘数据
-  useEffect(() => {
-    loadDashboardStats()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const loadDashboardStats = async () => {
-    try {
-      setLoading(true)
-      const data = await dashboardApi.getStats()
-      setStats(data)
-    } catch (error) {
-      console.error('加载仪表盘数据失败:', error)
-      message.error(getErrorMessage(error, tc('messages.error.general')))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  // 格式化日期
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('zh-CN', {
-      month: 'short',
-      day: 'numeric'
-    })
-  }
-
-  // 获取任务状态标签颜色
-  const getStatusColor = (status: string) => {
-    const colors: Record<string, string> = {
-      'todo': 'default',
-      'in_progress': 'processing',
-      'review': 'warning',
-      'done': 'success',
-      'cancelled': 'error'
-    }
-    return colors[status] || 'default'
-  }
-
-  // 获取任务状态文本
-  const getStatusText = (status: string) => {
-    const statusKey = `taskStatus.${status}`
-    try {
-      return tp(statusKey)
-    } catch {
-      return status
-    }
-  }
-
-  const formatDateTime = (dateStr: string | null) => {
-    if (!dateStr) {
-      return tp('labels.noRecentAgentActivity')
-    }
-    return new Date(dateStr).toLocaleString('zh-CN', {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
-  }
-
-  const owned = stats?.scopes?.owned || {
-    projects: stats?.projects || { total: 0, active: 0 },
-    tasks: stats?.tasks || { total: 0, todo: 0, in_progress: 0, review: 0, done: 0, ai_executing: 0 },
-  }
-  const participated = stats?.scopes?.participated || owned
-  const orgSummary = stats?.organizations?.summary || { total: 0, total_agents: 0, active_agents_7d: 0 }
-  const topOrganizations = stats?.organizations?.top_organizations || []
 
   return (
     <div className="page-container">
@@ -110,173 +271,46 @@ const Dashboard = () => {
         </Paragraph>
       </div>
 
-      <Title level={4} style={{ marginTop: 0 }}>
-        {tp('sections.ownedScope')}
-      </Title>
-      <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
-        <Col xs={24} sm={12} md={6}>
-          <Card loading={loading} className="flat-card">
-            <Statistic
-              title={tp('stats.ownedProjects')}
-              value={owned.projects.total || 0}
-              prefix={<ProjectOutlined />}
-              valueStyle={{ color: '#00b96b' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card loading={loading} className="flat-card">
-            <Statistic
-              title={tp('stats.ownedTasks')}
-              value={owned.tasks.total || 0}
-              prefix={<CheckSquareOutlined />}
-              valueStyle={{ color: '#52c41a' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card loading={loading} className="flat-card">
-            <Statistic
-              title={tp('stats.ownedInProgress')}
-              value={(owned.tasks.in_progress || 0) + (owned.tasks.review || 0)}
-              prefix={<ClockCircleOutlined />}
-              valueStyle={{ color: '#faad14' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card loading={loading} className="flat-card">
-            <Statistic
-              title={tp('stats.ownedAiExecuting')}
-              value={owned.tasks.ai_executing || 0}
-              prefix={<RobotOutlined />}
-              valueStyle={{ color: '#722ed1' }}
-            />
-          </Card>
-        </Col>
-      </Row>
+      {/* 第一屏：今天要做的事。指标墙下移到折叠区，行动优先于观测。 */}
+      <WorkbenchShell />
 
-      <Title level={4}>{tp('sections.participatedScope')}</Title>
-      <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
-        <Col xs={24} sm={12} md={6}>
-          <Card loading={loading} className="flat-card">
-            <Statistic
-              title={tp('stats.participatedProjects')}
-              value={participated.projects.total || 0}
-              prefix={<ProjectOutlined />}
-              valueStyle={{ color: '#00b96b' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card loading={loading} className="flat-card">
-            <Statistic
-              title={tp('stats.participatedTasks')}
-              value={participated.tasks.total || 0}
-              prefix={<CheckSquareOutlined />}
-              valueStyle={{ color: '#13c2c2' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card loading={loading} className="flat-card">
-            <Statistic
-              title={tp('stats.participatedInProgress')}
-              value={(participated.tasks.in_progress || 0) + (participated.tasks.review || 0)}
-              prefix={<ClockCircleOutlined />}
-              valueStyle={{ color: '#fa8c16' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card loading={loading} className="flat-card">
-            <Statistic
-              title={tp('stats.participatedAiExecuting')}
-              value={participated.tasks.ai_executing || 0}
-              prefix={<RobotOutlined />}
-              valueStyle={{ color: '#722ed1' }}
-            />
-          </Card>
-        </Col>
-      </Row>
+      <Collapse
+        bordered={false}
+        style={{ marginTop: 16, background: 'transparent' }}
+        items={[{
+          key: 'ops',
+          label: <Text strong>平台运营指标（点开查看全量统计）</Text>,
+          children: (
+            <>
+              <Title level={4} style={{ marginTop: 0 }}>
+                {tp('sections.ownedScope')}
+              </Title>
+              <AgentStatsRow
+                loading={ loading }
+                owned={ owned }
+                stats={ stats }
+              />
+
+              {/* Agent 协作概览 */}
+              <CollabOverviewRow
+                agentCollaboration={ agentCollaboration }
+        hasExpiredLeases={ hasExpiredLeases }
+        reviewOrExpiredAssignments={ reviewOrExpiredAssignments }
+      />
 
       <Title level={4}>{tp('sections.organizationAgentStats')}</Title>
-      <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
-        <Col xs={24} sm={8}>
-          <Card loading={loading} className="flat-card">
-            <Statistic
-              title={tp('stats.totalOrganizations')}
-              value={orgSummary.total || 0}
-              prefix={<TeamOutlined />}
-              valueStyle={{ color: '#00b96b' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={8}>
-          <Card loading={loading} className="flat-card">
-            <Statistic
-              title={tp('stats.totalAgents')}
-              value={orgSummary.total_agents || 0}
-              prefix={<RobotOutlined />}
-              valueStyle={{ color: '#531dab' }}
-            />
-          </Card>
-        </Col>
-        <Col xs={24} sm={8}>
-          <Card loading={loading} className="flat-card">
-            <Statistic
-              title={tp('stats.activeAgents7d')}
-              value={orgSummary.active_agents_7d || 0}
-              prefix={<ClockCircleOutlined />}
-              valueStyle={{ color: '#389e0d' }}
-            />
-          </Card>
-        </Col>
-      </Row>
+      <OrgAgentStatsRow
+        loading={ loading }
+        orgSummary={ orgSummary }
+        stats={ stats }
+      />
 
-      <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
-        <Col xs={24}>
-          <Card title={tp('sections.topOrganizations')} variant="borderless" loading={loading} className="flat-card">
-            {topOrganizations.length > 0 ? (
-              <List
-                dataSource={topOrganizations}
-                renderItem={(item) => (
-                  <List.Item>
-                    <List.Item.Meta
-                      avatar={<TeamOutlined style={{ color: '#00b96b' }} />}
-                      title={
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span>{item.organization_name}</span>
-                          <Tag color="blue" className="flat-tag flat-tag--owner">
-                            {tp('labels.myRole')}: {item.my_role}
-                          </Tag>
-                        </div>
-                      }
-                      description={
-                        <div>
-                          <div>
-                            {tp('stats.activeAgents7d')}: <strong>{item.active_agents_7d}</strong> / {tp('stats.totalAgents')}:{' '}
-                            <strong>{item.total_agents}</strong>
-                          </div>
-                          <div style={{ fontSize: '12px', color: '#999', marginTop: '4px' }}>
-                            <CalendarOutlined style={{ marginRight: '4px' }} />
-                            {tp('labels.lastAgentActivity')}: {formatDateTime(item.last_agent_activity_at)}
-                          </div>
-                        </div>
-                      }
-                    />
-                  </List.Item>
-                )}
-              />
-            ) : (
-              <div style={{ textAlign: 'center', padding: '40px 0', color: '#999' }}>
-                <TeamOutlined style={{ fontSize: '48px', marginBottom: '16px' }} />
-                <div>{tp('empty.noOrganizations')}</div>
-              </div>
-            )}
-          </Card>
-        </Col>
-      </Row>
+      <TopOrganizationsRow
+        formatDateTime={ formatDateTime }
+        loading={ loading }
+        stats={ stats }
+        topOrganizations={ topOrganizations }
+      />
 
       {/* 活跃度热力图 */}
       <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
@@ -285,80 +319,152 @@ const Dashboard = () => {
         </Col>
       </Row>
 
-      {/* 最近项目和任务 */}
-      <Row gutter={[16, 16]}>
-        <Col xs={24} lg={12}>
-          <Card title={tp('sections.recentProjects')} variant="borderless" loading={loading} className="flat-card">
-            {stats?.recent_projects && stats.recent_projects.length > 0 ? (
-              <List
-                dataSource={stats.recent_projects}
-                renderItem={(project) => (
-                  <List.Item>
-                    <List.Item.Meta
-                      avatar={<ProjectOutlined style={{ color: '#00b96b' }} />}
-                      title={project.name}
-                      description={
-                        <div>
-                          <div>{project.description || tp('misc.noDescription')}</div>
-                          <div style={{ fontSize: '12px', color: '#999', marginTop: '4px' }}>
-                            <CalendarOutlined style={{ marginRight: '4px' }} />
-                            {formatDate(project.updated_at)}
-                          </div>
-                        </div>
-                      }
-                    />
-                  </List.Item>
-                )}
-              />
-            ) : (
-              <div style={{ textAlign: 'center', padding: '40px 0', color: '#999' }}>
-                <ProjectOutlined style={{ fontSize: '48px', marginBottom: '16px' }} />
-                <div>{tc('empty.noProjects')}</div>
-              </div>
-            )}
-          </Card>
-        </Col>
-        <Col xs={24} lg={12}>
-          <Card title={tp('sections.recentTasks')} variant="borderless" loading={loading} className="flat-card">
-            {stats?.recent_tasks && stats.recent_tasks.length > 0 ? (
-              <List
-                dataSource={stats.recent_tasks}
-                renderItem={(task) => (
-                  <List.Item>
-                    <List.Item.Meta
-                      avatar={<CheckSquareOutlined style={{ color: '#52c41a' }} />}
-                      title={
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                          <span>{task.title}</span>
-                          <Tag color={getStatusColor(task.status)} className="flat-tag flat-tag--status">
-                            {getStatusText(task.status)}
-                          </Tag>
-                        </div>
-                      }
-                      description={
-                        <div>
-                          <div style={{ color: '#666' }}>
-                            {task.project?.name || tp('misc.unknownProject')}
-                          </div>
-                          <div style={{ fontSize: '12px', color: '#999', marginTop: '4px' }}>
-                            <CalendarOutlined style={{ marginRight: '4px' }} />
-                            {formatDate(task.updated_at)}
-                          </div>
-                        </div>
-                      }
-                    />
-                  </List.Item>
-                )}
-              />
-            ) : (
-              <div style={{ textAlign: 'center', padding: '40px 0', color: '#999' }}>
-                <CheckSquareOutlined style={{ fontSize: '48px', marginBottom: '16px' }} />
-                <div>{tc('empty.noTasks')}</div>
-              </div>
-            )}
-          </Card>
-        </Col>
-      </Row>
+      {/* 协作指标 */}
+      <CollaborationMetricsCard
+        collabMetrics={collabMetrics}
+        collabLoading={collabLoading}
+        collabDays={collabDays}
+        onDaysChange={setCollabDays}
+        onRefresh={loadCollabMetrics}
+      />
+      <CollabGraphCard
+        collabGraph={ collabGraph }
+        collabGraphLoading={ collabGraphLoading }
+        collabSvgRef={ collabSvgRef }
+        collabSummary={ collabSummary }
+        exportCollabGraph={ exportCollabGraph }
+        exportCollabGraphPng={ exportCollabGraphPng }
+        exportCollabGraphSvg={ exportCollabGraphSvg }
+        forceLinkDistance={ forceLinkDistance }
+        forceRepulsion={ forceRepulsion }
+        graphKinds={ graphKinds }
+        graphLayout={ graphLayout }
+        graphMinCount={ graphMinCount }
+        graphResetKey={ graphResetKey }
+        graphSearch={ graphSearch }
+        graphShowLabels={ graphShowLabels }
+        graphWindow={ graphWindow }
+        loadCollabDetail={ loadCollabDetail }
+        setForceLinkDistance={ setForceLinkDistance }
+        setForceRepulsion={ setForceRepulsion }
+        setGraphFullscreen={ setGraphFullscreen }
+        setGraphKinds={ setGraphKinds }
+        setGraphLayout={ setGraphLayout }
+        setGraphMinCount={ setGraphMinCount }
+        setGraphResetKey={ setGraphResetKey }
+        setGraphSearch={ setGraphSearch }
+        setGraphShowLabels={ setGraphShowLabels }
+        setGraphWindow={ setGraphWindow }
+      />
+
+      {/* Agent 协作关系图 */}
+
+
+      {/* 平台活动统一趋势：编排活动 + 安全事件同时间轴 */}
+      <UnifiedTrendCard
+        orchDailyTrend={ orchDailyTrend }
+        securityTrend={ securityTrend }
+        trendEventType={ trendEventType }
+        trendSeverity={ trendSeverity }
+        trendWindow={ trendWindow }
+        unifiedSecTrend={ unifiedSecTrend }
+        setTrendEventType={ setTrendEventType }
+        setTrendSeverity={ setTrendSeverity }
+        setTrendWindow={ setTrendWindow }
+      />
+
+      {/* Agent Real-time Monitor */}
+      <AgentMonitorCard
+        monitorData={monitorData}
+        monitorLoading={monitorLoading}
+        monitorHours={monitorHours}
+        onHoursChange={setMonitorHours}
+        onRefresh={loadMonitorData}
+      />
+
+      {/* Sandbox Security Monitor */}
+      <SandboxMonitorCard
+        sandboxData={sandboxData}
+        sandboxLoading={sandboxLoading}
+        sandboxViolationTrend={sandboxViolationTrend}
+        sandboxViolationsByAgent={sandboxViolationsByAgent}
+        sandboxTemplateUsage={sandboxTemplateUsage}
+        onRefresh={loadSandboxData}
+      />
+
+      {/* Experience Library Stats */}
+      <ExperiencesSection />
+      {/* Task Lifecycle Stats */}
+      <TaskAnalyticsSection />
+      {/* LLM API Usage (per-user) */}
+      <LlmUsageSection />
+      {/* Agent Composite Health */}
+      <AgentAnalyticsSection />
+      {/* Conflict Monitor */}
+      <ConflictSection />
+
+      {/* Security Event Aggregation */}
+      <SecurityEventsCard
+        securityEvents={securityEvents}
+        securityLoading={securityLoading}
+        securityTrend={securityTrend}
+        securityByAgent={securityByAgent}
+        securityFilter={securityFilter}
+        securitySeverity={securitySeverity}
+        securitySearch={securitySearch}
+        exporting={exporting}
+        onFilterChange={(filter) => { setSecurityFilter(filter || ''); loadSecurityEvents(filter) }}
+        onSeverityChange={(severity) => setSecuritySeverity(severity)}
+        onSearch={(search) => setSecuritySearch(search)}
+        onDateRangeChange={(since, until) => { setSecuritySince(since); setSecurityUntil(until) }}
+        onExport={exportSecurityEvents}
+        onRefresh={() => loadSecurityEvents(securityFilter || undefined)}
+        onShowDetail={(ev) => setEventDetail(ev)}
+      />
+
+      {/* Global Collaboration Orchestrator */}
+      <OrchestrationCard
+        orchestration={orchestration}
+        orchestratorStatus={orchestratorStatus}
+        orchestrationLoading={orchestrationLoading}
+        onRun={runOrchestration}
+        onOpenHistory={openHistory}
+      />
+
+            </>
+          ),
+        }]}
+      />
+
+      {/* 编排运行历史 */}
+      <DashboardModals
+        collabDetail={ collabDetail }
+        setCollabDetail={ setCollabDetail }
+        setEventDetail={ setEventDetail }
+        setGraphFullscreen={ setGraphFullscreen }
+        setHistoryFilter={ setHistoryFilter }
+        setHistoryOpen={ setHistoryOpen }
+        collabDetailGraph={ collabDetailGraph }
+        collabGraph={ collabGraph }
+        eventDetail={ eventDetail }
+        forceLinkDistance={ forceLinkDistance }
+        forceRepulsion={ forceRepulsion }
+        graphFullscreen={ graphFullscreen }
+        graphFullscreenSize={ graphFullscreenSize }
+        graphKinds={ graphKinds }
+        graphLayout={ graphLayout }
+        graphMinCount={ graphMinCount }
+        graphSearch={ graphSearch }
+        graphShowLabels={ graphShowLabels }
+        historyData={ historyData }
+        historyFilter={ historyFilter }
+        historyLoading={ historyLoading }
+        historyOpen={ historyOpen }
+        loadCollabDetail={ loadCollabDetail }
+        loadOrchestratorHistory={ loadOrchestratorHistory }
+        loading={ loading }
+        navigate={ navigate }
+      />
     </div>
   )
 }

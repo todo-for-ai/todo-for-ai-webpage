@@ -9,6 +9,8 @@ import TelegramGroup from '../components/TelegramGroup/TelegramGroup'
 import { Footer } from '../components/Footer'
 import GitHubBadge from '../components/GitHubBadge/GitHubBadge'
 import { analytics } from '../utils/analytics'
+import '../styles/mario-theme.css'
+import { applySavedPalette } from '../components/common/PaletteSwitcher'
 import './Login.css'
 
 const { Title, Paragraph } = Typography
@@ -18,6 +20,7 @@ const Login: React.FC = () => {
   const { t } = useTranslation('login')
 
   useEffect(() => {
+    applySavedPalette()
     // 如果已经登录，重定向到主页
     if (isAuthenticated) {
       window.location.href = '/todo-for-ai/pages'

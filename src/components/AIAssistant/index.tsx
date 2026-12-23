@@ -10,6 +10,7 @@ import {
   Modal,
   Form,
   Input,
+  InputNumber,
   Button,
   Spin,
   Alert,
@@ -22,7 +23,7 @@ import {
 import {
   RobotOutlined,
   SplitCellsOutlined,
-  SparklesOutlined
+  ThunderboltOutlined
 } from '@ant-design/icons';
 
 const { TextArea } = Input;
@@ -41,7 +42,7 @@ export const AITaskAssistantModal: React.FC<{
   const handleGenerate = async (values: any) => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('auth_token') || localStorage.getItem('access_token');
       const response = await fetch('/todo-for-ai/api/v1/ai/task-assistant', {
         method: 'POST',
         headers: {
@@ -112,7 +113,7 @@ export const AITaskAssistantModal: React.FC<{
           <Button
             type="primary"
             htmlType="submit"
-            icon={<SparklesOutlined />}
+            icon={<ThunderboltOutlined />}
             loading={loading}
           >
             AI 生成任务
@@ -176,14 +177,42 @@ export const AITaskSplitButton: React.FC<{
   onSuccess?: () => void;
 }> = ({ taskId, onSuccess }) => {
   const [loading, setLoading] = useState(false);
+  const [assessing, setAssessing] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
   const [result, setResult] = useState<any>(null);
+  const [assessment, setAssessment] = useState<any>(null);
   const [numSubtasks, setNumSubtasks] = useState(3);
+
+  // 打开弹窗先评估：拿到「该不该拆、拆几块」再让用户决定，避免一把拆完不可控
+  const openWithAssessment = async () => {
+    setModalVisible(true);
+    setResult(null);
+    setAssessment(null);
+    setAssessing(true);
+    try {
+      const token = localStorage.getItem('auth_token') || localStorage.getItem('access_token');
+      const resp = await fetch(`/todo-for-ai/api/v1/tasks/${taskId}/complexity-assessment`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const data = await resp.json();
+      if (data.code === 200 && data.data) {
+        setAssessment(data.data);
+        if (data.data.recommended_subtasks >= 2) {
+          setNumSubtasks(data.data.recommended_subtasks);
+        }
+      }
+    } catch {
+      // 评估失败不阻断拆分：用户仍可手动选块数
+    } finally {
+      setAssessing(false);
+    }
+  };
 
   const handleSplit = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = localStorage.getItem('auth_token') || localStorage.getItem('access_token');
       const response = await fetch(
         `/todo-for-ai/api/v1/tasks/${taskId}/ai-split`,
         {
@@ -215,7 +244,7 @@ export const AITaskSplitButton: React.FC<{
     <>
       <Button
         icon={<SplitCellsOutlined />}
-        onClick={() => setModalVisible(true)}
+        onClick={openWithAssessment}
       >
         AI 拆分任务
       </Button>
@@ -241,9 +270,44 @@ export const AITaskSplitButton: React.FC<{
           </Button>
         ]}
       >
+        {assessing && (
+          <div style={{ textAlign: 'center', padding: '12px' }}>
+            <Spin tip="正在评估任务复杂度..." />
+          </div>
+        )}
+
+        {assessment && (
+          <Card size="small" style={{ marginBottom: 16 }} title="复杂度评估">
+            <Space wrap>
+              <Tag color={assessment.complexity_score >= 7 ? 'red' :
+                assessment.complexity_score >= 4 ? 'orange' : 'green'}>
+                复杂度 {assessment.complexity_score}/10
+              </Tag>
+              <Tag color={assessment.should_split ? 'blue' : 'default'}>
+                {assessment.should_split
+                  ? `建议拆 ${assessment.recommended_subtasks} 个`
+                  : '建议不拆'}
+              </Tag>
+              {assessment.estimated_hours ? <Tag>预估 {assessment.estimated_hours}h</Tag> : null}
+            </Space>
+            {assessment.reasoning && (
+              <div style={{ marginTop: 8 }}>
+                <Text type="secondary">{assessment.reasoning}</Text>
+              </div>
+            )}
+            {(assessment.risk_factors || []).length > 0 && (
+              <div style={{ marginTop: 6 }}>
+                {assessment.risk_factors.map((r: string) => (
+                  <Tag key={r} color="volcano" style={{ marginBottom: 4 }}>风险: {r}</Tag>
+                ))}
+              </div>
+            )}
+          </Card>
+        )}
+
         <div style={{ marginBottom: 16 }}>
           <Text>将当前任务拆分为 </Text>
-          <Input.Number
+          <InputNumber
             min={2}
             max={10}
             value={numSubtasks}

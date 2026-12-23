@@ -2,7 +2,8 @@
   "menu": {
     "dashboard": "仪表板",
     "projects": "项目管理",
-    "agents": "Agent管理",
+    "agents": "Agent 管理",
+    "workflows": "工作流编排",
     "organizations": "组织",
     "rules": "规则广场",
     "profile": "个人中心",
@@ -17,6 +18,8 @@
     "home": "首页",
     "dashboard": "仪表板",
     "projects": "项目",
+    "agents": "Agent",
+    "workflows": "工作流",
     "projectDetail": "项目详情",
     "createProject": "创建项目",
     "editProject": "编辑项目",
@@ -58,7 +61,8 @@
     "pinManager": "管理Pin项目",
     "userManagement": "用户管理",
     "admin": "管理员",
-    "user": "用户"
+    "user": "用户",
+    "systemMonitor": "系统监控"
   },
   "footer": {
     "copyright": "版权所有",

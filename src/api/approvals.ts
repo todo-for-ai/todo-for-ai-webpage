@@ -53,6 +53,24 @@ class ApprovalsApi {
       { decision: 'rejected', reason }
     )
   }
+
+  /** 预算超支审批：批准可追加额度并让任务恢复派发；拒绝保持暂停。 */
+  async decideBudgetApproval(
+    workspaceId: number,
+    interactionId: string,
+    payload: {
+      decision: 'approved' | 'rejected'
+      extra_tokens?: number
+      extra_seconds?: number
+      clear_limit?: boolean
+      note?: string
+    }
+  ): Promise<any> {
+    return await apiClient.post(
+      `/workspaces/${workspaceId}/budget-approvals/${interactionId}/decide`,
+      payload
+    )
+  }
 }
 
 export const approvalsApi = new ApprovalsApi()

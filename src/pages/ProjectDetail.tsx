@@ -1,10 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
-import { Card, Tabs, Spin, Button, Space, Tag } from 'antd'
+import { Card, Tabs, Spin, Button, Space } from 'antd'
 import {
-  ArrowLeftOutlined,
-  HomeOutlined,
   EditOutlined,
   PlusOutlined,
   PushpinFilled,
@@ -17,8 +15,17 @@ import { StatisticsSection } from '../components/ProjectDetail/StatisticsSection
 import { ProjectInfoSection } from '../components/ProjectDetail/ProjectInfoSection'
 import { ContextRulesTab } from '../components/ProjectDetail/ContextRulesTab'
 import { ProjectMembersTab } from '../components/ProjectDetail/ProjectMembersTab'
+import { ProjectContextHeader } from '../components/ProjectDetail/ProjectContextHeader'
+import { CodeTab } from '../components/ProjectDetail/CodeTab'
+import { AgentsTab } from '../components/ProjectDetail/AgentsTab'
+import { GovernanceTab } from '../components/ProjectDetail/GovernanceTab'
+import { TaskGraphTab } from '../components/ProjectDetail/TaskGraphTab'
+import { ProjectActivitySection } from '../components/ProjectDetail/ProjectActivitySection'
+import { projectContextApi, type ProjectOverview } from '../api/projectContext'
+import { LinkButton } from '../components/SmartLink'
 import { useProjectPin } from '../hooks/useProjectPin'
 import NotificationChannelManager from '../components/NotificationChannelManager'
+import { PageIntro } from '../components/common/PageIntro'
 
 const ProjectDetail = () => {
   const { id } = useParams<{ id: string }>()
@@ -33,6 +40,30 @@ const ProjectDetail = () => {
   } = useProjectStore()
 
   const { isPinned, pinLoading, checkPinStatus, handleTogglePin } = useProjectPin(id || '0')
+
+  // 项目跨域聚合概览（组织 / repo / Agent 运行画像 / 审计事件），
+  // 头部与各 Tab 共享一次请求
+  const [projectOverview, setProjectOverview] = useState<ProjectOverview | undefined>(undefined)
+
+  useEffect(() => {
+    const pid = parseInt(id || '0', 10)
+    if (!pid) {
+      return
+    }
+    setProjectOverview(undefined)
+    let cancelled = false
+    projectContextApi
+      .getProjectOverview(pid)
+      .then((data) => {
+        if (!cancelled) setProjectOverview(data)
+      })
+      .catch(() => {
+        if (!cancelled) setProjectOverview(null)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [id])
 
   useEffect(() => {
     if (id) {
@@ -93,20 +124,28 @@ const ProjectDetail = () => {
 
   return (
     <div style={{ padding: '24px' }}>
-      {/* 页面头部 - 面包屑导航 */}
-      <Card style={{ marginBottom: '16px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/todo-for-ai/pages/projects')}>
-              {tc('actions.back')}
-            </Button>
-            <span style={{ color: '#999' }}>|</span>
-            <HomeOutlined style={{ color: '#00b96b' }} />
-            <span style={{ color: '#666' }}>{currentProject.name}</span>
-            <Tag color={currentProject.status === 'active' ? 'green' : 'orange'}>
-              {tp(`status.${currentProject.status}`)}
-            </Tag>
+      <PageIntro
+        storageKey="page-intro:projectDetail:v1"
+        title={tp('intro.title')}
+        description={
+          <div>
+            <div>{tp('intro.desc')}</div>
+            <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
+              <li>{tp('intro.pointTasks')}</li>
+              <li>{tp('intro.pointCode')}</li>
+              <li>{tp('intro.pointAgents')}</li>
+              <li>{tp('intro.pointGovernance')}</li>
+              <li>{tp('intro.pointRules')}</li>
+            </ul>
           </div>
+        }
+      />
+      {/* 页面头部 - 项目上下文（组织归属 / 代码仓库 / Agent 信号） */}
+      <ProjectContextHeader
+        project={currentProject}
+        overview={projectOverview}
+        onOpenTab={handleTabChange}
+        actions={
           <Space size="small">
             <Button
               icon={isPinned ? <PushpinFilled /> : <PushpinOutlined />}
@@ -123,8 +162,8 @@ const ProjectDetail = () => {
               {tp('buttons.newTask')}
             </Button>
           </Space>
-        </div>
-      </Card>
+        }
+      />
 
       {/* 项目统计信息 */}
       <StatisticsSection stats={projectStats} />
@@ -150,7 +189,49 @@ const ProjectDetail = () => {
               key: 'overview',
               label: tp('overview.tabs.overview'),
               children: (
-                <ProjectInfoSection project={currentProject} />
+                <div>
+                  <ProjectInfoSection project={currentProject} />
+                  <ProjectActivitySection
+                    overview={projectOverview}
+                    onOpenTab={handleTabChange}
+                  />
+                </div>
+              )
+            },
+            {
+              key: 'task-graph',
+              label: tp('overview.tabs.taskGraph'),
+              children: (
+                <TaskGraphTab projectId={parseInt(id || '0', 10)} />
+              )
+            },
+            {
+              key: 'code',
+              label: tp('overview.tabs.code'),
+              children: (
+                <CodeTab
+                  projectId={parseInt(id || '0', 10)}
+                  canManage={['owner', 'maintainer'].includes(currentProject.current_user_role || '')}
+                  onOpenTab={handleTabChange}
+                />
+              )
+            },
+            {
+              key: 'agents',
+              label: tp('overview.tabs.agents'),
+              children: (
+                <AgentsTab overview={projectOverview} />
+              )
+            },
+            {
+              key: 'governance',
+              label: tp('overview.tabs.governance'),
+              children: (
+                <GovernanceTab
+                  projectId={parseInt(id || '0', 10)}
+                  overview={projectOverview}
+                  canManage={['owner', 'maintainer'].includes(currentProject.current_user_role || '')}
+                />
               )
             },
             {
@@ -173,7 +254,7 @@ const ProjectDetail = () => {
             },
             {
               key: 'notifications',
-              label: '通知设置',
+              label: tp('overview.tabs.notifications'),
               children: (
                 <NotificationChannelManager
                   scopeType="project"

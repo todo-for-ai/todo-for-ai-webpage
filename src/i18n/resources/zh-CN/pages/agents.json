@@ -12,7 +12,50 @@
     "tabs": {
       "basic": "基础",
       "runtime": "运行时",
+      "schedule": "工作时间",
       "soul": "SOUL.md"
+    },
+    "workingSchedule": {
+      "sectionTitle": "工作时间区间（允许/排除时段，支持日/周/月循环与时区）",
+      "enabled": "启用时间区间限制",
+      "enabledHint": "开启后，Agent 仅在允许时段接收新任务；正在执行的任务不受影响",
+      "timezone": "时区",
+      "includes": "允许时段（并集）",
+      "includesHint": "为空表示全天候允许，再由排除时段削减",
+      "excludes": "排除时段（优先级更高）",
+      "excludesHint": "从允许时段中扣除，如会议时间、维护窗口、高价时段",
+      "addWindow": "添加时段",
+      "labelPlaceholder": "名称，如：夜间免费时段",
+      "windowEnabled": "启用",
+      "typeDaily": "每天",
+      "typeWeekly": "每周",
+      "typeMonthly": "每月",
+      "typeDates": "指定日期",
+      "startTime": "开始时间",
+      "endTime": "结束时间",
+      "allDay": "整天",
+      "optionalTime": "时段（可选，不填 = 整天）",
+      "daysOfWeek": "星期",
+      "daysOfMonth": "日期",
+      "daysOfMonthHint": "可选择日期或月末倒数（-1 = 最后一天）",
+      "months": "限定月份",
+      "monthsAny": "月份不限",
+      "validFrom": "生效日（可选）",
+      "validUntil": "失效日（可选）",
+      "presetFullDay": "全天",
+      "presetNight": "夜间",
+      "crossMidnightHint": "结束时间早于开始时间表示跨午夜（如 22:00–06:00）",
+      "previewInWindow": "当前在允许时段内",
+      "previewOutOfWindow": "当前不在允许时段内",
+      "nextWindowAt": "下次开始 {{time}}",
+      "previewFailed": "预览暂不可用",
+      "validation": {
+        "weeklyDaysRequired": "每周时段至少选择一个星期",
+        "monthlyDaysRequired": "每月时段至少选择一个日期",
+        "timeRequired": "请填写开始与结束时间",
+        "timeRangeInvalid": "开始时间与结束时间不能相同",
+        "datesRangeRequired": "指定日期时段需要选择日期范围"
+      }
     },
     "fields": {
       "avatar": "头像",
@@ -100,7 +143,9 @@
       "runtime": "运行时",
       "keys": "密钥",
       "soul": "SOUL版本",
-      "secrets": "机密"
+      "secrets": "机密",
+      "triggers": "触发器",
+      "llm": "LLM 用量"
     },
     "common": {
       "yes": "是",
@@ -231,30 +276,16 @@
       "errorCode": "错误码"
     },
     "projects": {
-      "project": "项目",
-      "allowed": "白名单",
-      "touchedTasks": "触达任务数",
-      "committedTasks": "完成提交数",
-      "interactionLogs": "交互日志数",
-      "lastActivity": "最后活动时间",
-      "search": "搜索项目名称",
-      "status": "项目状态",
-      "color": "主题色",
-      "noColor": "未设置",
-      "commitRate": "提交率",
-      "activitySignals": "活跃度",
-      "statusValues": {
-        "active": "活跃",
-        "archived": "已归档",
-        "deleted": "已删除"
-      }
+      "activityScore": "活跃度评分",
+      "interactionDays": "交互天数"
     },
     "interactions": {
-      "user": "用户",
-      "interactionCount": "交互次数",
-      "taskCount": "关联任务数",
-      "lastInteraction": "最后交互时间",
-      "search": "搜索用户名称或邮箱"
+      "activityScore": "活跃度评分",
+      "avgPerDay": "日均交互",
+      "contentLength": "内容长度",
+      "daysSinceLast": "距上次交互",
+      "firstInteraction": "首次交互",
+      "projectCount": "覆盖项目数"
     },
     "tasks": {
       "task": "任务",
@@ -384,6 +415,80 @@
       },
       "empty": "暂无机密。",
       "sharedNotice": "此 Agent 当前可访问 {{count}} 个来自其他 Agent 的共享机密。"
+    },
+    "triggers": {
+      "title": "触发器",
+      "subtitle": "任务事件或定时计划自动驱动该 Agent 工作",
+      "refresh": "刷新",
+      "create": "新建触发器",
+      "empty": "暂无触发器",
+      "table": {
+        "name": "名称",
+        "type": "类型",
+        "action": "动作",
+        "match": "触发条件",
+        "nextFire": "下次触发",
+        "enabled": "启用",
+        "actions": "操作"
+      },
+      "types": {
+        "task_event": "任务事件",
+        "cron": "定时计划"
+      },
+      "actions": {
+        "run_agent": "运行 Agent",
+        "create_task": "定时创建任务"
+      },
+      "events": {
+        "created": "任务创建",
+        "updated": "任务更新",
+        "status_changed": "状态变更",
+        "completed": "任务完成",
+        "assigned": "任务被指派",
+        "mentioned": "被提及"
+      },
+      "priorities": {
+        "low": "低",
+        "medium": "中",
+        "high": "高",
+        "urgent": "紧急"
+      },
+      "createModal": {
+        "title": "新建触发器",
+        "ok": "创建",
+        "cancel": "取消",
+        "name": "名称",
+        "nameRequired": "请输入触发器名称",
+        "namePlaceholder": "例如：新任务自动响应",
+        "type": "触发类型",
+        "eventTypes": "任务事件",
+        "eventTypesRequired": "请选择至少一个事件",
+        "cronExpr": "Cron 表达式（UTC）",
+        "cronExprHelp": "5 段式：分 时 日 月 周，如 0 9 * * 1-5 表示工作日每天 09:00",
+        "cronExprRequired": "请输入 Cron 表达式",
+        "action": "触发动作",
+        "taskProject": "目标项目",
+        "taskProjectRequired": "请选择目标项目",
+        "taskProjectPlaceholder": "选择定时创建任务的目标项目",
+        "taskTitle": "任务标题",
+        "taskTitleRequired": "请输入任务标题",
+        "taskTitlePlaceholder": "例如：每日巡检待办任务",
+        "taskDescription": "任务描述",
+        "taskPriority": "优先级",
+        "taskTags": "标签（逗号分隔）",
+        "priority": "优先级权重",
+        "priorityHelp": "数值越小越先匹配",
+        "utcNotice": "时区目前仅支持 UTC，错过触发的计划默认补偿执行一次"
+      },
+      "messages": {
+        "loadFailed": "加载触发器失败",
+        "createSuccess": "触发器创建成功",
+        "createFailed": "触发器创建失败",
+        "updateFailed": "触发器更新失败",
+        "deleteSuccess": "触发器已停用",
+        "deleteFailed": "触发器停用失败",
+        "deleteConfirm": "停用该触发器？"
+      }
     }
   },
   "messages": {
@@ -396,7 +501,10 @@
     "revokeFailed": "撤销Agent失败",
     "agentNotFound": "未找到Agent",
     "agentNotFoundDesc": "该 Agent 不存在于你可访问的工作区中。",
-    "backToAgents": "返回Agent列表"
+    "backToAgents": "返回Agent列表",
+    "loadFailed": "Agent 列表加载失败",
+    "saveFailed": "保存失败",
+    "saveSuccess": "保存成功"
   },
   "workspaceTabs": {
     "agents": "Agent列表",
@@ -409,5 +517,16 @@
   },
   "detailPage": {
     "workspace": "工作区"
+  },
+  "actions": {
+    "cancel": "取消",
+    "edit": "编辑",
+    "save": "保存"
+  },
+  "ownership": {
+    "all": "全部",
+    "mine": "我创建的",
+    "collaborating": "我协作的",
+    "owner": "我负责的"
   }
 }

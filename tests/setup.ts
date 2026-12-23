@@ -38,3 +38,17 @@ global.ResizeObserver = vi.fn().mockImplementation(() => ({
 
 // Mock scrollTo
 window.scrollTo = vi.fn();
+
+// jsdom 没有实现带伪元素参数的 getComputedStyle（antd Table 测量滚动条时会调用），
+// 抛出 "Not implemented" 后偶发中断用例。用一个安全桩兜住。
+const _origGetComputedStyle = window.getComputedStyle.bind(window);
+window.getComputedStyle = ((el: Element, pseudo?: string | null) => {
+  if (pseudo) {
+    try {
+      return _origGetComputedStyle(el);
+    } catch {
+      return { getPropertyValue: () => '' } as any;
+    }
+  }
+  return _origGetComputedStyle(el);
+}) as typeof window.getComputedStyle;

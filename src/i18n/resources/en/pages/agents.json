@@ -12,7 +12,50 @@
     "tabs": {
       "basic": "Basic",
       "runtime": "Runtime",
+      "schedule": "Working Hours",
       "soul": "SOUL.md"
+    },
+    "workingSchedule": {
+      "sectionTitle": "Working windows (allow/exclude intervals with daily/weekly/monthly recurrence and timezone)",
+      "enabled": "Restrict to working windows",
+      "enabledHint": "When enabled, the agent only receives new tasks inside allowed intervals; running tasks are not interrupted",
+      "timezone": "Timezone",
+      "includes": "Allowed intervals (union)",
+      "includesHint": "Empty means always allowed, then narrowed by exclusions",
+      "excludes": "Excluded intervals (higher priority)",
+      "excludesHint": "Carved out of allowed intervals, e.g. meetings, maintenance, peak pricing",
+      "addWindow": "Add interval",
+      "labelPlaceholder": "Label, e.g. nightly free tier",
+      "windowEnabled": "Enabled",
+      "typeDaily": "Daily",
+      "typeWeekly": "Weekly",
+      "typeMonthly": "Monthly",
+      "typeDates": "Specific dates",
+      "startTime": "Start",
+      "endTime": "End",
+      "allDay": "All day",
+      "optionalTime": "Interval (optional, empty = all day)",
+      "daysOfWeek": "Weekdays",
+      "daysOfMonth": "Days of month",
+      "daysOfMonthHint": "Pick days or count from month end (-1 = last day)",
+      "months": "Months",
+      "monthsAny": "Any month",
+      "validFrom": "Valid from (optional)",
+      "validUntil": "Valid until (optional)",
+      "presetFullDay": "Full day",
+      "presetNight": "Night",
+      "crossMidnightHint": "End earlier than start crosses midnight (e.g. 22:00–06:00)",
+      "previewInWindow": "Currently inside the working window",
+      "previewOutOfWindow": "Currently outside the working window",
+      "nextWindowAt": "Next window {{time}}",
+      "previewFailed": "Preview unavailable",
+      "validation": {
+        "weeklyDaysRequired": "Select at least one weekday for weekly intervals",
+        "monthlyDaysRequired": "Select at least one day for monthly intervals",
+        "timeRequired": "Start and end time are required",
+        "timeRangeInvalid": "Start and end time cannot be identical",
+        "datesRangeRequired": "Pick a date range for date intervals"
+      }
     },
     "fields": {
       "avatar": "Avatar",
@@ -100,7 +143,9 @@
       "runtime": "Runtime",
       "keys": "Keys",
       "soul": "SOUL Versions",
-      "secrets": "Secrets"
+      "secrets": "Secrets",
+      "triggers": "Triggers",
+      "llm": "LLM Usage"
     },
     "common": {
       "yes": "Yes",
@@ -231,30 +276,16 @@
       "errorCode": "Error Code"
     },
     "projects": {
-      "project": "Project",
-      "allowed": "Allowed",
-      "touchedTasks": "Touched Tasks",
-      "committedTasks": "Committed Tasks",
-      "interactionLogs": "Interaction Logs",
-      "lastActivity": "Last Activity",
-      "search": "Search project name",
-      "status": "Status",
-      "color": "Color",
-      "noColor": "N/A",
-      "commitRate": "Commit Rate",
-      "activitySignals": "Activity Signals",
-      "statusValues": {
-        "active": "Active",
-        "archived": "Archived",
-        "deleted": "Deleted"
-      }
+      "activityScore": "Activity score",
+      "interactionDays": "Interaction days"
     },
     "interactions": {
-      "user": "User",
-      "interactionCount": "Interactions",
-      "taskCount": "Task Count",
-      "lastInteraction": "Last Interaction",
-      "search": "Search name or email"
+      "activityScore": "Activity score",
+      "avgPerDay": "Avg interactions/day",
+      "contentLength": "Content length",
+      "daysSinceLast": "Days since last",
+      "firstInteraction": "First interaction",
+      "projectCount": "Projects covered"
     },
     "tasks": {
       "task": "Task",
@@ -384,6 +415,80 @@
       },
       "empty": "No secrets yet.",
       "sharedNotice": "This agent currently has access to {{count}} shared secret(s) from other agents."
+    },
+    "triggers": {
+      "title": "Triggers",
+      "subtitle": "Task events or schedules automatically drive this agent",
+      "refresh": "Refresh",
+      "create": "New Trigger",
+      "empty": "No triggers yet",
+      "table": {
+        "name": "Name",
+        "type": "Type",
+        "action": "Action",
+        "match": "Match",
+        "nextFire": "Next Fire",
+        "enabled": "Enabled",
+        "actions": "Actions"
+      },
+      "types": {
+        "task_event": "Task Event",
+        "cron": "Schedule"
+      },
+      "actions": {
+        "run_agent": "Run Agent",
+        "create_task": "Create Task"
+      },
+      "events": {
+        "created": "Task Created",
+        "updated": "Task Updated",
+        "status_changed": "Status Changed",
+        "completed": "Task Completed",
+        "assigned": "Task Assigned",
+        "mentioned": "Mentioned"
+      },
+      "priorities": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "urgent": "Urgent"
+      },
+      "createModal": {
+        "title": "New Trigger",
+        "ok": "Create",
+        "cancel": "Cancel",
+        "name": "Name",
+        "nameRequired": "Please enter trigger name",
+        "namePlaceholder": "e.g. Auto respond to new tasks",
+        "type": "Trigger Type",
+        "eventTypes": "Task Events",
+        "eventTypesRequired": "Select at least one event",
+        "cronExpr": "Cron Expression (UTC)",
+        "cronExprHelp": "5 fields: min hour day month weekday. 0 9 * * 1-5 means 09:00 on weekdays",
+        "cronExprRequired": "Please enter a cron expression",
+        "action": "Action",
+        "taskProject": "Target Project",
+        "taskProjectRequired": "Please select target project",
+        "taskProjectPlaceholder": "Select the project for scheduled tasks",
+        "taskTitle": "Task Title",
+        "taskTitleRequired": "Please enter task title",
+        "taskTitlePlaceholder": "e.g. Daily task pool inspection",
+        "taskDescription": "Task Description",
+        "taskPriority": "Priority",
+        "taskTags": "Tags (comma separated)",
+        "priority": "Priority Weight",
+        "priorityHelp": "Lower value matches first",
+        "utcNotice": "Only UTC timezone is supported for now. Missed schedules fire once by default (catch-up)."
+      },
+      "messages": {
+        "loadFailed": "Failed to load triggers",
+        "createSuccess": "Trigger created",
+        "createFailed": "Failed to create trigger",
+        "updateFailed": "Failed to update trigger",
+        "deleteSuccess": "Trigger disabled",
+        "deleteFailed": "Failed to disable trigger",
+        "deleteConfirm": "Disable this trigger?"
+      }
     }
   },
   "messages": {
@@ -396,7 +501,10 @@
     "revokeFailed": "Failed to revoke agent",
     "agentNotFound": "Agent not found",
     "agentNotFoundDesc": "The agent does not exist in your accessible workspaces.",
-    "backToAgents": "Back to Agents"
+    "backToAgents": "Back to Agents",
+    "loadFailed": "Failed to load agents",
+    "saveFailed": "Save failed",
+    "saveSuccess": "Saved"
   },
   "workspaceTabs": {
     "agents": "Agent List",
@@ -409,5 +517,16 @@
   },
   "detailPage": {
     "workspace": "Workspace"
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "save": "Save"
+  },
+  "ownership": {
+    "all": "All",
+    "mine": "Created by me",
+    "collaborating": "Collaborating",
+    "owner": "Owned by me"
   }
 }

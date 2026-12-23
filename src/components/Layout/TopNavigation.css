@@ -1,4 +1,13 @@
-/* 顶部导航栏样式 */
+/*
+ * 顶部导航栏样式
+ *
+ * 布局契约：三块内容（Logo / 中间菜单+更多 / 右侧通知·AI接入·用户）
+ * 都是**普通 flex 子项**，按「Logo 固定宽 → 用户区固定宽 → 菜单弹性」
+ * 分配剩余空间；不再用 absolute 定位把左右两块钉死再让菜单居中。
+ * 之前 Logo/用户区 absolute、菜单 flex:1 居中，窗口一窄三块就互相压字
+ * （1024 下「更多」压到通知铃，820 下 Logo 压「首页」）。
+ * 现在的规则是：菜单区允许被压缩并横向滚动，任何宽度下都不重叠。
+ */
 .top-navigation {
   position: fixed !important;
   top: 0;
@@ -6,38 +15,29 @@
   right: 0;
   z-index: 1000;
   padding: 0 24px;
-  background: #fff;
+  background: var(--mario-white, #fff);
+  color: var(--mario-black, #1f2430);
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  justify-content: center; /* 居中对齐 */
-  border-bottom: 1px solid #f0f0f0;
+  justify-content: flex-start;
+  gap: 8px;
+  border-bottom: 1px solid rgba(120, 130, 145, 0.22);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   height: 64px;
+  overflow: hidden;
 }
 
-/* 用户区域样式 */
-.header-user-section {
-  display: flex;
-  align-items: center;
-  gap: 8px; /* 减少间距到8px */
-}
-
-.welcome-text {
-  color: #666;
-  font-size: 14px;
-  margin-right: 8px;
-}
-
-/* Logo区域样式 */
+/* Logo 区：固定宽度、不可压缩、不换行 */
 .logo-section {
-  position: absolute;
-  left: 24px;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 12px;
   cursor: pointer;
   height: 64px;
   padding: 8px 0;
+  white-space: nowrap;
 }
 
 .logo-section img {
@@ -51,20 +51,65 @@
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
-/* 用户区域样式 */
-.header-user-section {
-  position: absolute;
-  right: 24px;
+/*
+ * 中间菜单区：占满 Logo 与用户区之间的剩余宽度。
+ * 不用 overflow 容器，宽度不够时交给 antd 菜单自己的溢出逻辑
+ * （把右侧放不下的项收进「⋯」），任何宽度下都不会只露出半截文字。
+ */
+.nav-center {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
 }
 
-/* 响应式设计 */
-@media (max-width: 768px) {
+.nav-center > .ant-menu-horizontal {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* GitHub 徽标（包裹容器）：导航最后一个子项，压着头像右侧贴视口右边缘。
+   负右外边距抵消 Header 的右 padding（24px），让三角形角标真正顶到屏幕边；
+   flex 不收缩，窄屏由媒体查询隐藏。 */
+.nav-github-badge {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  margin-left: 6px;
+  margin-right: -24px;
+}
+
+/* 用户区：固定最大宽度、不可压缩；空间不足时由媒体查询逐级隐藏元素 */
+.header-user-section {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.welcome-text {
+  color: #666;
+  font-size: 14px;
+  margin-right: 8px;
+}
+
+/* 响应式：窗口越窄，逐级收起低优先级元素，保证菜单与头像始终可点 */
+@media (max-width: 1023px) {
+  /* 徽标让位给菜单 */
+  .nav-github-badge {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
   .top-navigation {
     padding: 0 16px;
+    gap: 6px;
   }
 
   .logo-section {
-    left: 16px;
+    gap: 8px;
   }
 
   .logo-section img {
@@ -72,50 +117,45 @@
     height: 40px;
   }
 
-  .header-user-section {
-    right: 16px;
-    gap: 8px;
-  }
-
-  .welcome-text {
+  /* 隐藏 Logo 文字，只留图标（48px 宽），给菜单让出空间 */
+  .logo-section .ant-typography {
     display: none;
   }
 
-  /* 在小屏幕上隐藏文档链接的文字，只显示图标 */
+  /* 收起「AI接入」文字，只留图标 */
   .top-navigation .ant-btn span:not(.anticon) {
     display: none;
   }
 }
 
-@media (max-width: 576px) {
+@media (max-width: 640px) {
   .top-navigation {
     padding: 0 12px;
-  }
-
-  .logo-section {
-    left: 12px;
+    gap: 4px;
   }
 
   .logo-section img {
     width: 36px;
     height: 36px;
   }
-
-  .header-user-section {
-    right: 12px;
-    gap: 6px;
-  }
-
-  /* 在更小的屏幕上隐藏部分文档链接 */
-  .top-navigation .ant-btn:last-child {
-    display: none;
-  }
 }
 
-/* 菜单项激活状态 */
+/* 菜单项激活状态：选中底用主色的低透明度叠加，深色皮肤下不会出现亮白块 */
 .top-navigation .ant-menu-item-selected {
-  background-color: #f0faf5 !important;
-  /* 移除重复的下划线，Ant Design已经提供了默认的下划线效果 */
+  background-color: color-mix(in srgb, var(--mario-green, #00b96b) 14%, transparent) !important;
+  color: var(--mario-black, inherit) !important;
+}
+.top-navigation .ant-menu-item,
+.top-navigation .ant-menu-submenu-title {
+  color: var(--mario-black, rgba(0, 0, 0, 0.88));
+}
+.top-navigation .ant-menu-item-selected::after {
+  border-bottom-color: var(--mario-green, #00b96b) !important;
+}
+
+/* Logo 标题 / 说明文字随皮肤墨色 */
+.top-navigation .logo-section .ant-typography {
+  color: var(--mario-green-dark, #00b96b);
 }
 
 /* Logo区域悬停效果 */
@@ -126,6 +166,6 @@
 
 /* 文档链接悬停效果 */
 .top-navigation .ant-btn:hover {
-  color: #00b96b !important;
-  background-color: #f0f8ff !important;
+  color: var(--mario-green-dark, #00b96b) !important;
+  background-color: color-mix(in srgb, var(--mario-blue, #00b96b) 10%, transparent) !important;
 }

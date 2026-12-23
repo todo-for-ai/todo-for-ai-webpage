@@ -12,7 +12,9 @@ import { AgentOverviewTab } from './detailTabs/AgentOverviewTab'
 import { AgentProjectsTab } from './detailTabs/AgentProjectsTab'
 import { AgentRunsTab } from './detailTabs/AgentRunsTab'
 import { AgentRuntimeTab } from './detailTabs/AgentRuntimeTab'
+import { AgentLlmMetricsTab } from './detailTabs/AgentLlmMetricsTab'
 import { AgentTasksTab } from './detailTabs/AgentTasksTab'
+import { AgentTriggersTab } from './detailTabs/AgentTriggersTab'
 import './AgentDetailTabs.css'
 
 interface AgentDetailTabsProps {
@@ -24,8 +26,8 @@ interface AgentDetailTabsProps {
 }
 
 export const AGENT_DETAIL_TAB_KEYS = [
-  'overview', 'activity', 'projects', 'interactions', 'tasks', 'runs', 'runtime',
-  'keys', 'soul', 'secrets',
+  'overview', 'activity', 'projects', 'interactions', 'tasks', 'runs', 'llm', 'runtime',
+  'triggers', 'keys', 'soul', 'secrets',
 ] as const
 
 export type AgentDetailTabKey = (typeof AGENT_DETAIL_TAB_KEYS)[number]
@@ -113,10 +115,24 @@ export function AgentDetailTabs({
             ) : null,
           },
           {
+            key: 'llm',
+            label: tp('detail.tabs.llm', { defaultValue: 'LLM Usage' }),
+            children: isTabLoaded('llm') ? (
+              <AgentLlmMetricsTab workspaceId={workspaceId} agent={agent} active={activeTab === 'llm'} />
+            ) : null,
+          },
+          {
             key: 'runtime',
             label: tp('detail.tabs.runtime', { defaultValue: 'Runtime' }),
             children: isTabLoaded('runtime') ? (
               <AgentRuntimeTab workspaceId={workspaceId} agent={agent} active={activeTab === 'runtime'} />
+            ) : null,
+          },
+          {
+            key: 'triggers',
+            label: tp('detail.tabs.triggers', { defaultValue: 'Triggers' }),
+            children: isTabLoaded('triggers') ? (
+              <AgentTriggersTab workspaceId={workspaceId} agentId={agent.id} active={activeTab === 'triggers'} />
             ) : null,
           },
           {

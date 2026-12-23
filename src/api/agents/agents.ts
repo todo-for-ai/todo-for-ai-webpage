@@ -1,9 +1,9 @@
 import { apiClient } from '../client/index.js'
 import type {
-  Agent,
-  AgentListResponse,
-  CreateAgentRequest,
-  UpdateAgentRequest,
+  WorkspaceAgent as Agent,
+  WorkspaceAgentListResponse as AgentListResponse,
+  CreateWorkspaceAgentRequest,
+  UpdateWorkspaceAgentRequest,
 } from './types'
 
 export class AgentsApi {
@@ -36,7 +36,7 @@ export class AgentsApi {
     return apiClient.get<AgentListResponse>(url)
   }
 
-  async createAgent(workspaceId: number, data: CreateAgentRequest) {
+  async createAgent(workspaceId: number, data: CreateWorkspaceAgentRequest) {
     return apiClient.post<Agent>(`/workspaces/${workspaceId}/agents`, data)
   }
 
@@ -44,7 +44,7 @@ export class AgentsApi {
     return apiClient.get<Agent>(`/workspaces/${workspaceId}/agents/${agentId}`)
   }
 
-  async updateAgent(workspaceId: number, agentId: number, data: UpdateAgentRequest) {
+  async updateAgent(workspaceId: number, agentId: number, data: UpdateWorkspaceAgentRequest) {
     return apiClient.request<Agent>(`/workspaces/${workspaceId}/agents/${agentId}`, {
       method: 'PATCH',
       body: JSON.stringify(data),

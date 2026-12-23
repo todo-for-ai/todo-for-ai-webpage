@@ -1,141 +1,31 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import { apiClient } from './client/index.js'
-import { getApiBaseUrl } from '../utils/apiConfig'
+import { apiClient } from '../client/index.js'
+import { getApiBaseUrl } from '../../utils/apiConfig'
+import type {
+  PaginatedResponse,
+  Task,
+  CreateTaskData,
+  UpdateTaskData,
+  TaskQueryParams,
+  TaskLog,
+  TaskEvidenceResult,
+  PendingPrApproval,
+  PrApprovalDecision,
+  TaskAttachment,
+} from './types'
+import { TasksAnalyticsApi } from './analytics'
 
-// 分页响应类型
-export interface PaginatedResponse<T> {
-  data: T[]
-  pagination: {
-    page: number
-    pages: number
-    per_page: number
-    total: number
-    has_next: boolean
-    has_prev: boolean
-    next_num?: number
-    prev_num?: number
-  }
-  message: string
-  success: boolean
-  timestamp: string
-}
+export * from './types'
+export * from './analytics-types'
+export { TasksAnalyticsApi } from './analytics'
 
-// 任务相关类型定义
-export interface Task {
-  id: number
-  project_id: number
-  title: string
-  content: string
-  description?: string  // 添加缺失的description属性
-  status: 'todo' | 'in_progress' | 'review' | 'done' | 'cancelled'
-  priority: 'low' | 'medium' | 'high' | 'urgent'
-  due_date?: string
-  estimated_hours?: number
-  completion_rate: number
-  completed_at?: string
-  tags: string[]
-  assignees?: Array<{ type: 'human' | 'agent'; id: number }>
-  mentions?: Array<{ type: 'human' | 'agent'; id: number }>
-  revision?: number
-  created_at: string
-  updated_at: string
-  created_by: string
-  feedback_content?: string
-  feedback_at?: string
-  is_ai_task?: boolean  // 添加缺失的is_ai_task属性
-  related_files?: string[]  // 添加缺失的related_files属性
-  creator_type?: string  // 添加缺失的creator_type属性
-  creator_identifier?: string  // 添加缺失的creator_identifier属性
-  interaction_session_id?: string  // 交互式任务会话ID
-  is_interactive?: boolean  // 是否为交互式任务
-  ai_waiting_feedback?: boolean  // AI是否等待人类反馈
-  project?: {
-    id: number
-    name: string
-    color: string
-  }
-  stats?: {
-    attachments_count: number
-    history_count: number
-    is_overdue: boolean
-    days_until_due?: number
-  }
-}
-
-export interface CreateTaskData {
-  project_id: number
-  title?: string
-  content?: string
-  description?: string  // 添加description属性
-  status?: 'todo' | 'in_progress' | 'review' | 'done' | 'cancelled'
-  priority?: 'low' | 'medium' | 'high' | 'urgent'
-  due_date?: string
-  tags?: string[]
-  assignees?: Array<{ type: 'human' | 'agent'; id: number }>
-  mentions?: Array<{ type: 'human' | 'agent'; id: number }>
-  is_ai_task?: boolean
-  related_files?: string[]  // 添加related_files属性
-  creator_type?: string  // 添加creator_type属性
-  creator_identifier?: string  // 添加creator_identifier属性
-}
-
-export interface UpdateTaskData {
-  title?: string
-  content?: string
-  description?: string  // 添加description属性
-  status?: 'todo' | 'in_progress' | 'review' | 'done' | 'cancelled'
-  priority?: 'low' | 'medium' | 'high' | 'urgent'
-  due_date?: string
-  completion_rate?: number
-  tags?: string[]
-  assignees?: Array<{ type: 'human' | 'agent'; id: number }>
-  mentions?: Array<{ type: 'human' | 'agent'; id: number }>
-  expected_revision?: number
-  is_ai_task?: boolean  // 添加is_ai_task属性
-  related_files?: string[]  // 添加related_files属性
-  created_by?: string  // 添加created_by属性
-}
-
-export interface TaskQueryParams {
-  page?: number
-  per_page?: number
-  search?: string
-  project_id?: number
-  status?: string
-  priority?: string
-  sort_by?: string
-  sort_order?: 'asc' | 'desc'
-}
-
-export interface TaskLog {
-  id: number
-  task_id: number
-  actor_type: 'human' | 'agent' | 'system'
-  actor_user_id?: number | null
-  actor_agent_id?: number | null
-  content: string
-  content_type: string
-  created_at: string
-  updated_at: string
-  created_by?: string
-}
-
-export interface TaskAttachment {
-  id: number
-  task_id: number
-  filename: string
-  original_filename: string
-  file_size: number
-  mime_type?: string
-  is_image?: boolean
-  uploaded_at?: string
-  uploaded_by?: string
-  file_size_human?: string
-}
-
-// 任务API服务
-export class TasksApi {
+/**
+ * 任务 API 聚合门面：CRUD/历史/证据/PR 审批/附件/日志/批量/子任务（本类）
+ * + 分析统计（继承 TasksAnalyticsApi）。由单文件 tasks.ts 拆分，方法签名与
+ * URL 不变；24 个消费方经目录 index 解析无感迁移。
+ */
+export class TasksApi extends TasksAnalyticsApi {
   // 获取任务列表
   async getTasks(params?: TaskQueryParams) {
     const queryParams = new URLSearchParams()
@@ -187,7 +77,22 @@ export class TasksApi {
     return apiClient.get(`/tasks/${id}/history`)
   }
 
+  // 获取任务的 DoD 与验证证据（P1.2 验证门）
   // 获取任务附件
+  async getTaskEvidence(id: number): Promise<TaskEvidenceResult> {
+    return apiClient.get<TaskEvidenceResult>(`/tasks/${id}/evidence`)
+  }
+
+  // 待审批的 PR 交互请求（L0 审批队列）
+  async getPendingPrApprovals(): Promise<PendingPrApproval[]> {
+    return apiClient.get<PendingPrApproval[]>(`/tasks/pull-request/approvals/pending`)
+  }
+
+  // 审批决定：批准执行（pr_create/pr_merge）或拒绝
+  async approvePrInteraction(taskId: number, decision: PrApprovalDecision) {
+    return apiClient.post(`/tasks/${taskId}/pull-request/approve`, decision)
+  }
+
   async getTaskAttachments(id: number) {
     return apiClient.get<TaskAttachment[]>(`/tasks/${id}/attachments`)
   }
@@ -247,6 +152,11 @@ export class TasksApi {
       task_ids: taskIds,
       assignees
     })
+  }
+
+  // 获取子任务列表
+  async getSubtasks(parentTaskId: number) {
+    return apiClient.get<Task[]>(`/tasks/${parentTaskId}/subtasks`)
   }
 }
 
