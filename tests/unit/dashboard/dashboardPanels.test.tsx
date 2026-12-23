@@ -188,6 +188,40 @@ describe('useUnifiedTrendPanel', () => {
     await waitFor(() => expect(agentsApi.getSecurityEventsDailyTrend).toHaveBeenLastCalledWith({ severity: 'high', event_type: 'sandbox_violation' }))
     expect(agentsApi.getOrchestratorDailyTrend).toHaveBeenLastCalledWith({})
   })
+
+  it('快速切换窗口时旧请求晚返回不覆盖新结果', async () => {
+    vi.clearAllMocks()
+    let resolveOldOrch: (value: unknown) => void = () => {}
+    let resolveOldSec: (value: unknown) => void = () => {}
+    let resolveNewOrch: (value: unknown) => void = () => {}
+    let resolveNewSec: (value: unknown) => void = () => {}
+    agentsApi.getOrchestratorDailyTrend
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveOldOrch = resolve }))
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveNewOrch = resolve }))
+    agentsApi.getSecurityEventsDailyTrend
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveOldSec = resolve }))
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveNewSec = resolve }))
+
+    const { result } = renderHook(() => useUnifiedTrendPanel())
+    act(() => {
+      result.current.setTrendWindow('7')
+    })
+    await waitFor(() => expect(agentsApi.getSecurityEventsDailyTrend).toHaveBeenCalledTimes(2))
+
+    await act(async () => {
+      resolveNewOrch({ label: 'new' })
+      resolveNewSec({ label: 'new-sec' })
+    })
+    await waitFor(() => expect(result.current.orchDailyTrend).toEqual({ label: 'new' }))
+    expect(result.current.unifiedSecTrend).toEqual({ label: 'new-sec' })
+
+    await act(async () => {
+      resolveOldOrch({ label: 'old' })
+      resolveOldSec({ label: 'old-sec' })
+    })
+    expect(result.current.orchDailyTrend).toEqual({ label: 'new' })
+    expect(result.current.unifiedSecTrend).toEqual({ label: 'new-sec' })
+  })
 })
 
 describe('useCollabGraphPanel', () => {
@@ -424,6 +458,31 @@ describe('useCollabGraphPanel', () => {
     result.current.exportCollabGraphPng()
     await waitFor(() => expect(errorSpy).toHaveBeenCalledWith('PNG 导出失败'))
     errorSpy.mockRestore()
+  })
+
+  it('快速切换时间窗时旧协作图响应不覆盖新结果', async () => {
+    vi.clearAllMocks()
+    let resolveOld: (value: unknown) => void = () => {}
+    let resolveNew: (value: unknown) => void = () => {}
+    agentsApi.getCollaborationGraph
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveOld = resolve }))
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveNew = resolve }))
+
+    const { result } = renderHook(() => useCollabGraphPanel())
+    act(() => {
+      result.current.setGraphWindow('7')
+    })
+    await waitFor(() => expect(agentsApi.getCollaborationGraph).toHaveBeenCalledTimes(2))
+
+    await act(async () => {
+      resolveNew({ nodes: [{ id: 99, name: 'new' }], edges: [], total_edges: 0 })
+    })
+    await waitFor(() => expect(result.current.collabGraph?.nodes?.[0]?.id).toBe(99))
+
+    await act(async () => {
+      resolveOld({ nodes: [{ id: 1, name: 'old' }], edges: [], total_edges: 0 })
+    })
+    expect(result.current.collabGraph?.nodes?.[0]?.id).toBe(99)
   })
 
   it('loadCollabDetail 失败时明细置空加载态', async () => {

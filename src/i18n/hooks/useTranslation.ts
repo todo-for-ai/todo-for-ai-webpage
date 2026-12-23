@@ -57,9 +57,12 @@ export const useTranslation = (namespace?: string) => {
 // 页面级别的翻译hook
 export const usePageTranslation = (page: string) => {
   const translation = useTranslation(page)
+  // translation 每次渲染都是新对象（内部返回字面量），不能作为 useCallback 依赖，
+  // 否则 tp 每次渲染都会换引用，所有把 tp 放进 effect/useCallback 依赖的组件都会重复请求。
+  const { t } = translation
   const tp = useCallback(
-    (key: string, options?: any) => translation.t(key, options) as string,
-    [translation]
+    (key: string, options?: any) => t(key, options) as string,
+    [t]
   )
 
   return {

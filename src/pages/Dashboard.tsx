@@ -84,7 +84,11 @@ const IDLE_STAGE_ZH: Record<string, string> = { active: '活跃', idle: '空闲'
 const stageColor = (s: string) => IDLE_STAGE_COLOR[s] || '#8c8c8c'
 const stageZh = (s: string) => IDLE_STAGE_ZH[s] || s
 
-const Dashboard = () => {
+/**
+ * 运营指标区：随折叠面板首次展开再挂载，首屏只加载 WorkbenchShell。
+ * 折叠面板默认不销毁内容，展开一次后收起仍保留各面板状态。
+ */
+const OperationsDashboard = () => {
   const {
 agentCollaboration,
     agentRunResourceTrend,
@@ -156,7 +160,6 @@ agentCollaboration,
     orchestratorStatus,
     orgSummary,
     owned,
-    pageTitle,
     participated,
     propagationNet,
     protocolLatency,
@@ -258,30 +261,8 @@ agentCollaboration,
     reviewOrExpiredAssignments,
   } = useDashboardData()
 
-
-
   return (
-    <div className="page-container">
-      <div className="page-header">
-        <Title level={2} className="page-title">
-          {pageTitle}
-        </Title>
-        <Paragraph className="page-description">
-          {tp('subtitle')}
-        </Paragraph>
-      </div>
-
-      {/* 第一屏：今天要做的事。指标墙下移到折叠区，行动优先于观测。 */}
-      <WorkbenchShell />
-
-      <Collapse
-        bordered={false}
-        style={{ marginTop: 16, background: 'transparent' }}
-        items={[{
-          key: 'ops',
-          label: <Text strong>平台运营指标（点开查看全量统计）</Text>,
-          children: (
-            <>
+    <>
               <Title level={4} style={{ marginTop: 0 }}>
                 {tp('sections.ownedScope')}
               </Title>
@@ -431,11 +412,6 @@ agentCollaboration,
         onOpenHistory={openHistory}
       />
 
-            </>
-          ),
-        }]}
-      />
-
       {/* 编排运行历史 */}
       <DashboardModals
         collabDetail={ collabDetail }
@@ -464,6 +440,43 @@ agentCollaboration,
         loadOrchestratorHistory={ loadOrchestratorHistory }
         loading={ loading }
         navigate={ navigate }
+      />
+    </>
+  )
+}
+
+const Dashboard = () => {
+  const { pageTitle, tp } = usePageTranslation('dashboard')
+
+  useEffect(() => {
+    document.title = `${pageTitle} - Todo for AI`
+    return () => {
+      document.title = 'Todo for AI'
+    }
+  }, [pageTitle])
+
+  return (
+    <div className="page-container">
+      <div className="page-header">
+        <Title level={2} className="page-title">
+          {pageTitle}
+        </Title>
+        <Paragraph className="page-description">
+          {tp('subtitle')}
+        </Paragraph>
+      </div>
+
+      {/* 第一屏：今天要做的事。指标墙下移到折叠区，行动优先于观测。 */}
+      <WorkbenchShell />
+
+      <Collapse
+        bordered={false}
+        style={{ marginTop: 16, background: 'transparent' }}
+        items={[{
+          key: 'ops',
+          label: <Text strong>平台运营指标（点开查看全量统计）</Text>,
+          children: <OperationsDashboard />,
+        }]}
       />
     </div>
   )
