@@ -310,4 +310,32 @@ describe('Tips 富文本与自定义布局', () => {
     })
     expect(document.body.textContent).not.toContain('模板内容不显示')
   })
+
+  it('template 支持 {{term:key}} 从术语表解析，并可与模板混排', async () => {
+    render(
+      <Tips
+        label="术语模板"
+        template="**状态说明**：{{term:agentStatus}}"
+      />,
+    )
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '术语模板' }))
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('Agent 当前是否在线以及是否正在执行任务。')
+    })
+    expect(screen.getByText('状态说明').tagName).toBe('STRONG')
+  })
+
+  it('template 中未知术语保留原始占位符，且 vars 可覆盖同名项', async () => {
+    render(
+      <Tips
+        label="覆盖"
+        template="{{term:agentStatus}} / {{term:unknownKey}}"
+        vars={{ 'term:agentStatus': '自定义覆盖' }}
+      />,
+    )
+    fireEvent.mouseEnter(screen.getByRole('img', { name: '覆盖' }))
+    await waitFor(() => {
+      expect(document.body.textContent).toContain('自定义覆盖 / {{term:unknownKey}}')
+    })
+  })
 })

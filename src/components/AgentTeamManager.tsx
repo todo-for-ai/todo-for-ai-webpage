@@ -112,7 +112,7 @@ const AgentTeamManager: React.FC<AgentTeamManagerProps> = ({ workspaceId }) => {
           <span>
             <TeamOutlined style={{ marginRight: 8 }} />
             Agent Teams
-            <Tips term="agentTeam" />
+            <Tips template="{{term:agentTeam}}" />
           </span>
         }
         extra={

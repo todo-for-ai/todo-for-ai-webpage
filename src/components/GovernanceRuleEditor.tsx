@@ -180,7 +180,7 @@ const GovernanceRuleEditor: React.FC<GovernanceRuleEditorProps> = ({ workspaceId
         <Space>
           <SafetyOutlined />
           <span>治理规则</span>
-          <Tips term="governanceRule" />
+          <Tips template="{{term:governanceRule}}" />
         </Space>
       }
       extra={
@@ -256,7 +256,7 @@ const GovernanceRuleEditor: React.FC<GovernanceRuleEditorProps> = ({ workspaceId
                       />
                     </Space>
                     <Space size={4}>
-                      <Tips label="风险阈值" term="riskScore" />
+                      <Tips label="风险阈值" template="{{term:riskScore}}" />
                       <InputNumber
                         size="small"
                         min={0}
@@ -310,7 +310,7 @@ const GovernanceRuleEditor: React.FC<GovernanceRuleEditorProps> = ({ workspaceId
           >
             <Switch />
           </Form.Item>
-          <Form.Item name="risk_threshold" label={<Space size={4}>风险阈值<Tips term="riskScore" /></Space>}>
+          <Form.Item name="risk_threshold" label={<Space size={4}>风险阈值<Tips template="{{term:riskScore}}" /></Space>}>
             <InputNumber min={0} max={100} style={{ width: '100%' }} />
           </Form.Item>
         </Form>

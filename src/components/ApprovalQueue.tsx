@@ -176,7 +176,7 @@ const ApprovalQueue: React.FC<ApprovalQueueProps> = ({ workspaceId }) => {
       render: (type: string) => <Tag>{type}</Tag>,
     },
     {
-      title: <Tips label="Risk" term="riskTier" />,
+      title: <Tips label="Risk" template="{{term:riskTier}}" />,
       dataIndex: 'risk_tier',
       key: 'risk',
       render: (tier: string) => (
@@ -184,7 +184,7 @@ const ApprovalQueue: React.FC<ApprovalQueueProps> = ({ workspaceId }) => {
       ),
     },
     {
-      title: <Tips label="Sensitivity" term="sensitivityLevel" />,
+      title: <Tips label="Sensitivity" template="{{term:sensitivityLevel}}" />,
       dataIndex: 'sensitivity_level',
       key: 'sensitivity',
       render: (level: string) => (
