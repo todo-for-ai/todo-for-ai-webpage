@@ -15,6 +15,8 @@ class ApiHttpError extends Error {
 
 interface RequestContext {
   retryUnauthorized?: boolean
+  /** 响应解析方式：默认 json；text 用于 CSV/JSON 附件等非标准包装的文本响应 */
+  responseType?: 'json' | 'text'
 }
 
 /**
@@ -140,7 +142,7 @@ export class ApiClient {
             : false
 
           if (refreshed) {
-            return this.request<T>(endpoint, options, { retryUnauthorized: false })
+            return this.request<T>(endpoint, options, { ...context, retryUnauthorized: false })
           }
 
           if (this.isAuthStateEndpoint(endpoint)) {
@@ -149,6 +151,10 @@ export class ApiClient {
         }
 
         throw new ApiHttpError(status, errMsg)
+      }
+
+      if (context.responseType === 'text') {
+        return (await response.text()) as T
       }
 
       const data = await response.json()
@@ -170,6 +176,10 @@ export class ApiClient {
 
   async get<T = any>(endpoint: string): Promise<T> {
     return this.request<T>(endpoint, { method: 'GET' })
+  }
+
+  async getText<T = string>(endpoint: string): Promise<T> {
+    return this.request<T>(endpoint, { method: 'GET' }, { responseType: 'text' })
   }
 
   async post<T = any>(endpoint: string, data?: any): Promise<T> {

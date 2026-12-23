@@ -49,7 +49,7 @@ export function createMessagingMethods(apiClient: ApiClient): MessagingMethods {
     },
 
     async getCollaborationMetrics(params?: { project_id?: number; days?: number }): Promise<any> {
-      return unwrapData(await apiClient.get(`/agents/collaboration-metrics${buildQuery(params as Record<string, string>)}`))
+      return unwrapData(await apiClient.get(`/agents/dashboard/metrics${buildQuery(params as Record<string, string>)}`))
     },
 
     async getRecommendedTasks(agentId: number, params?: { limit?: number; project_id?: number }): Promise<unknown[]> {

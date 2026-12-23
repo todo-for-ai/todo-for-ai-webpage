@@ -96,7 +96,7 @@ export function createSandboxConflictMethods(apiClient: ApiClient): SandboxConfl
     },
 
     async bindAgentSandbox(agentId: number, sandboxId: number): Promise<any> {
-      return unwrapData(await apiClient.post(`/agents/${agentId}/sandbox/${sandboxId}/bind`))
+      return unwrapData(await apiClient.post(`/agents/${agentId}/sandbox/bind`, { sandbox_id: sandboxId }))
     },
 
     async getAgentSandbox(agentId: number): Promise<any> {
@@ -112,19 +112,19 @@ export function createSandboxConflictMethods(apiClient: ApiClient): SandboxConfl
     },
 
     async completeSandboxExecution(executionId: number, data: Record<string, unknown>): Promise<any> {
-      return unwrapData(await apiClient.post(`/agents/sandbox-executions/${executionId}/complete`, data))
+      return unwrapData(await apiClient.post(`/agents/executions/${executionId}/complete`, data))
     },
 
     async revokeSandboxExecution(executionId: number): Promise<any> {
-      return unwrapData(await apiClient.post(`/agents/sandbox-executions/${executionId}/revoke`))
+      return unwrapData(await apiClient.post(`/agents/executions/${executionId}/revoke`))
     },
 
     async reportSandboxViolation(executionId: number, data: Record<string, unknown>): Promise<any> {
-      return unwrapData(await apiClient.post(`/agents/sandbox-executions/${executionId}/violation`, data))
+      return unwrapData(await apiClient.post(`/agents/executions/${executionId}/violation`, data))
     },
 
     async getSandboxExecution(executionId: number): Promise<any> {
-      return unwrapData(await apiClient.get(`/agents/sandbox-executions/${executionId}`))
+      return unwrapData(await apiClient.get(`/agents/executions/${executionId}`))
     },
 
     async listSandboxExecutions(sandboxId: number, params?: Record<string, string>): Promise<any> {
@@ -132,19 +132,19 @@ export function createSandboxConflictMethods(apiClient: ApiClient): SandboxConfl
     },
 
     async getSandboxDashboard(): Promise<any> {
-      return unwrapData(await apiClient.get('/agents/sandbox-dashboard'))
+      return unwrapData(await apiClient.get('/agents/sandboxes/dashboard'))
     },
 
     async getSandboxViolationTrend(days = 30): Promise<SandboxViolationTrend> {
-      return unwrapData<SandboxViolationTrend>(await apiClient.get(`/agents/sandbox-analytics/violation-trend${buildQuery({ days })}`))
+      return unwrapData<SandboxViolationTrend>(await apiClient.get(`/agents/sandboxes/violation-trend${buildQuery({ days })}`))
     },
 
     async getSandboxViolationsByAgent(days = 30, limit = 10): Promise<SandboxViolationsByAgent> {
-      return unwrapData<SandboxViolationsByAgent>(await apiClient.get(`/agents/sandbox-analytics/violations-by-agent${buildQuery({ days, limit })}`))
+      return unwrapData<SandboxViolationsByAgent>(await apiClient.get(`/agents/sandboxes/violations-by-agent${buildQuery({ days, limit })}`))
     },
 
     async getSandboxTemplateUsage(): Promise<SandboxTemplateUsage> {
-      return unwrapData<SandboxTemplateUsage>(await apiClient.get('/agents/sandbox-analytics/template-usage'))
+      return unwrapData<SandboxTemplateUsage>(await apiClient.get('/agents/sandboxes/template-usage'))
     },
 
     async getStepSandboxExecution(runId: number, stepKey: string): Promise<any> {
@@ -156,11 +156,12 @@ export function createSandboxConflictMethods(apiClient: ApiClient): SandboxConfl
     },
 
     async setStepRuntimeOverride(runId: number, stepKey: string, data: Record<string, unknown>): Promise<any> {
-      return unwrapData(await apiClient.post(`/agents/workflow-runs/${runId}/steps/${stepKey}/runtime-override`, data))
+      const payload = 'overrides' in data ? data : { overrides: data, merge: true }
+      return unwrapData(await apiClient.put(`/agents/workflow-runs/${runId}/steps/${stepKey}/override`, payload))
     },
 
     async clearStepRuntimeOverride(runId: number, stepKey: string): Promise<any> {
-      return unwrapData(await apiClient.delete(`/agents/workflow-runs/${runId}/steps/${stepKey}/runtime-override`))
+      return unwrapData(await apiClient.delete(`/agents/workflow-runs/${runId}/steps/${stepKey}/override`))
     },
 
     async getStepEffectiveParams(runId: number, stepKey: string): Promise<any> {
@@ -204,19 +205,19 @@ export function createSandboxConflictMethods(apiClient: ApiClient): SandboxConfl
     },
 
     async getConflictsTrend(days = 30): Promise<ConflictsTrend> {
-      return unwrapData<ConflictsTrend>(await apiClient.get(`/agents/conflicts-analytics/trend${buildQuery({ days })}`))
+      return unwrapData<ConflictsTrend>(await apiClient.get(`/agents/conflicts/trend${buildQuery({ days })}`))
     },
 
     async getConflictsByAgent(limit = 10): Promise<ConflictsByAgent> {
-      return unwrapData<ConflictsByAgent>(await apiClient.get(`/agents/conflicts-analytics/by-agent${buildQuery({ limit })}`))
+      return unwrapData<ConflictsByAgent>(await apiClient.get(`/agents/conflicts/by-agent${buildQuery({ limit })}`))
     },
 
     async getConflictsStrategyStats(): Promise<ConflictsStrategyStats> {
-      return unwrapData<ConflictsStrategyStats>(await apiClient.get('/agents/conflicts-analytics/strategy-stats'))
+      return unwrapData<ConflictsStrategyStats>(await apiClient.get('/agents/conflicts/strategy-stats'))
     },
 
     async autoResolveConflicts(): Promise<any> {
-      return unwrapData(await apiClient.post('/agents/conflicts/auto-resolve'))
+      return unwrapData(await apiClient.post('/agents/maintenance/auto-resolve-conflicts'))
     },
 
     async getSecurityEvents(params?: Record<string, unknown>): Promise<ListResult<SecurityEventItem>> {
@@ -226,7 +227,7 @@ export function createSandboxConflictMethods(apiClient: ApiClient): SandboxConfl
           if (v !== undefined) stringParams[k] = String(v)
         })
       }
-      const response = await apiClient.get(`/agents/security-events${buildQuery(stringParams)}`)
+      const response = await apiClient.get(`/agents/security/events${buildQuery(stringParams)}`)
       return unwrapList<SecurityEventItem>(response)
     },
 
@@ -237,7 +238,7 @@ export function createSandboxConflictMethods(apiClient: ApiClient): SandboxConfl
           if (v !== undefined) stringParams[k] = String(v)
         })
       }
-      return unwrapData<string>(await apiClient.get(`/agents/security-events/export${buildQuery(stringParams)}`))
+      return apiClient.getText<string>(`/agents/security/events/export${buildQuery(stringParams)}`)
     },
 
     async getSecurityEventsDailyTrend(params?: Record<string, unknown>): Promise<SecurityDailyTrend> {
@@ -247,7 +248,7 @@ export function createSandboxConflictMethods(apiClient: ApiClient): SandboxConfl
           if (v !== undefined) stringParams[k] = String(v)
         })
       }
-      return unwrapData<SecurityDailyTrend>(await apiClient.get(`/agents/security-events/daily-trend${buildQuery(stringParams)}`))
+      return unwrapData<SecurityDailyTrend>(await apiClient.get(`/agents/security/events/daily-trend${buildQuery(stringParams)}`))
     },
 
     async getSecurityEventsByAgent(params?: Record<string, unknown>): Promise<SecurityByAgent> {
@@ -257,23 +258,23 @@ export function createSandboxConflictMethods(apiClient: ApiClient): SandboxConfl
           if (v !== undefined) stringParams[k] = String(v)
         })
       }
-      return unwrapData<SecurityByAgent>(await apiClient.get(`/agents/security-events/by-agent${buildQuery(stringParams)}`))
+      return unwrapData<SecurityByAgent>(await apiClient.get(`/agents/security/events/by-agent${buildQuery(stringParams)}`))
     },
 
     async orchestrate(): Promise<OrchestrationResult> {
-      return unwrapData<OrchestrationResult>(await apiClient.post('/agents/orchestrate'))
+      return unwrapData<OrchestrationResult>(await apiClient.post('/agents/maintenance/orchestrate'))
     },
 
     async getOrchestratorStatus(): Promise<OrchestratorStatus> {
-      return unwrapData<OrchestratorStatus>(await apiClient.get('/agents/orchestrator/status'))
+      return unwrapData<OrchestratorStatus>(await apiClient.get('/agents/maintenance/orchestrator/status'))
     },
 
     async listOrchestratorHistory(params?: { limit?: number; triggered_by?: string }): Promise<OrchestratorHistoryResult> {
-      return unwrapData<OrchestratorHistoryResult>(await apiClient.get(`/agents/orchestrator/history${buildQuery(params as Record<string, string>)}`))
+      return unwrapData<OrchestratorHistoryResult>(await apiClient.get(`/agents/maintenance/orchestrator/history${buildQuery(params as Record<string, string>)}`))
     },
 
     async getOrchestratorDailyTrend(params?: { triggered_by?: string; since?: string; until?: string }): Promise<OrchestratorDailyTrend> {
-      return unwrapData<OrchestratorDailyTrend>(await apiClient.get(`/agents/orchestrator/daily-trend${buildQuery(params as Record<string, string>)}`))
+      return unwrapData<OrchestratorDailyTrend>(await apiClient.get(`/agents/maintenance/orchestrator/daily-trend${buildQuery(params as Record<string, string>)}`))
     },
 
     async getAgentReputation(agentId: number): Promise<any> {
