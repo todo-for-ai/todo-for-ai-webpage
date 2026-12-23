@@ -13,6 +13,8 @@ export {
   TipsDivider,
   TipsColumns,
   TipsLink,
+  TipsTemplate,
+  renderTipsTemplate,
 } from './Tips'
 export type {
   TipsItem,
@@ -38,6 +40,8 @@ export type {
   TipsDividerProps,
   TipsColumnsProps,
   TipsLinkProps,
+  TipsTemplateProps,
+  TipsTemplateVars,
 } from './Tips'
 export { HintIcon, withHint, TermHint } from './HintIcon'
 export { PageIntro } from './PageIntro'

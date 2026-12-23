@@ -22,6 +22,11 @@
  * 自定义组件会收到 TipsRenderContext（含 label/title/content/tone/data 等），
  * data 为调用方透传的任意业务数据。
  *
+ * 模板简写（最常用的调用方式，一行字符串即可）：
+ *   <Tips label="状态" template="**在线状态**：表示 Agent 是否在线。\n- 心跳：定期上报\n> 注意：离线会标红" />
+ *   <Tips label="预算" template="当前已用 {{used}} / {{total}}" vars={{ used: 3, total: 10 }} />
+ * 支持的模板语法见 TipsTemplate.tsx 顶部注释。
+ *
  * overlay 中可组合 TipsTitle / TipsText / TipsSection / TipsList / TipsKeyValue /
  * TipsCallout / TipsBadge / TipsCode / TipsDivider / TipsColumns / TipsLink。
  */
@@ -32,6 +37,8 @@ import type { TooltipProps } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import { usePageTranslation } from '../../i18n/hooks/useTranslation'
 import type { TipsTone } from './TipsRich'
+import { TipsTemplate } from './TipsTemplate'
+import type { TipsTemplateVars } from './TipsTemplate'
 import './Tips.css'
 
 export {
@@ -47,6 +54,8 @@ export {
   TipsColumns,
   TipsLink,
 } from './TipsRich'
+export { TipsTemplate, renderTipsTemplate } from './TipsTemplate'
+export type { TipsTemplateProps, TipsTemplateVars } from './TipsTemplate'
 export type {
   TipsTone,
   TipsTextSize,
@@ -127,6 +136,10 @@ export interface TipsProps {
   render?: TipsRenderer
   /** 透传给自定义组件 / 渲染函数的任意业务数据（ctx.data） */
   data?: unknown
+  /** 模板字符串简写：一行/多行轻量 Markdown 模板，支持标题、列表、提示块、加粗、斜体、代码、链接与 {{变量}} 插值 */
+  template?: string
+  /** template 中 {{变量名}} 的插值表 */
+  vars?: TipsTemplateVars
   /** 弹层色调，影响强调边框与标题强调色 */
   tone?: TipsTone
   /** 自定义内容区域附加 className */
@@ -193,6 +206,8 @@ export function Tips({
   overlay,
   render,
   data,
+  template,
+  vars,
   tone = 'neutral',
   contentClassName,
   items,
@@ -215,9 +230,11 @@ export function Tips({
 
   const hasRender = isTipsRenderer(render)
   const hasOverlay = !hasRender && overlay !== undefined && overlay !== null && overlay !== false
-  const contentIsRenderer = isTipsRenderer(content)
+  const hasTemplate = !hasRender && !hasOverlay && typeof template === 'string' && template.trim().length > 0
+  const isTemplateMode = hasTemplate
+  const contentIsRenderer = !isTemplateMode && isTipsRenderer(content)
   let resolvedContent: ReactNode = contentIsRenderer ? undefined : (content as ReactNode)
-  if (!hasOverlay && resolvedContent === undefined && term) {
+  if (!hasTemplate && !hasOverlay && resolvedContent === undefined && term) {
     const key = `glossary.${term}`
     const lookup = tc(key)
     resolvedContent = lookup === key ? undefined : lookup
@@ -226,7 +243,7 @@ export function Tips({
   const hasBody = contentIsRenderer || (
     resolvedContent !== undefined && resolvedContent !== null && resolvedContent !== ''
   )
-  const hasStructured = hasRender || hasOverlay || Boolean(
+  const hasStructured = hasTemplate || hasRender || hasOverlay || Boolean(
     title || hasBody || items?.length || example || action || note || link || shortcut,
   )
 
@@ -264,14 +281,16 @@ export function Tips({
     <div
       className={[
         'ui-tips__content',
-        hasOverlay && 'ui-tips__content--custom',
+        (hasOverlay || hasRender || hasTemplate) && 'ui-tips__content--custom',
         contentClassName,
         className,
       ]
         .filter(Boolean)
         .join(' ')}
     >
-      {hasRender ? (
+      {hasTemplate ? (
+        <TipsTemplate template={template as string} vars={vars} />
+      ) : hasRender ? (
         renderCustom(render)
       ) : hasOverlay ? (
         renderCustom(overlay)

@@ -456,3 +456,18 @@ p.ui-tips-rich__text {
 .ui-tips-rich__link:hover {
   text-decoration: underline;
 }
+
+/* Tips 轻量模板渲染 */
+.ui-tips-tpl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ui-tips-tpl__bold {
+  font-weight: 600;
+}
+
+.ui-tips-tpl__italic {
+  font-style: italic;
+}
