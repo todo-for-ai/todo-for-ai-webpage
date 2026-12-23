@@ -48,6 +48,11 @@ class WebSocketService {
       this.emit('notification', data)
     })
 
+    // 站内信实时事件（用户之间的统一消息通道）
+    this.socket.on('inbox.message', (data: any) => {
+      this.emit('inbox.message', data)
+    })
+
     this.socket.on('task_updated', (data: any) => {
       this.emit('task_updated', data)
     })
