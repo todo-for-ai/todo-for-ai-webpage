@@ -24,6 +24,7 @@ export const notificationCategoryLabelMap: Record<string, string> = {
   task: '任务',
   agent: '个人助理',
   system: '系统',
+  message: '站内信',
   other: '其他',
 }
 
@@ -31,6 +32,7 @@ export const notificationCategoryOptions = [
   { label: '全部类别', value: 'all' },
   { label: '任务', value: 'task' },
   { label: '个人助理', value: 'agent' },
+  { label: '站内信', value: 'message' },
 ]
 
 export const notificationChannelTypeOptions = [

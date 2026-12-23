@@ -26,8 +26,12 @@ export function useCollaborationSSE(options: UseCollaborationSSEOptions = {}) {
 
   const connect = useCallback(() => {
     if (!enabled) return
+    // 运行环境不支持 EventSource 时静默跳过（其余实时通道仍可用）
+    if (typeof EventSource === 'undefined') return
 
-    const baseUrl = (import.meta as any).env?.VITE_API_BASE_URL || ''
+    const baseUrl = (
+      import.meta as ImportMeta & { env?: { VITE_API_BASE_URL?: string } }
+    ).env?.VITE_API_BASE_URL || ''
     const token = localStorage.getItem('auth_token') || localStorage.getItem('access_token') || ''
     const url = `${baseUrl}/todo-for-ai/api/v1/sse/collaboration?token=${encodeURIComponent(token)}`
 

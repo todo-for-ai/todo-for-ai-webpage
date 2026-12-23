@@ -30,6 +30,7 @@ import {
   CreateTask,
   Kanban,
   Notifications,
+  Inbox,
   Settings,
   ContextRules,
   CreateContextRule,
@@ -164,6 +165,7 @@ function App() {
               </Route>
               <Route path="variable-docs" element={<VariableDocs />} />
               <Route path="notifications" element={<Notifications />} />
+              <Route path="inbox" element={<Inbox />} />
               <Route path="settings" element={<Settings />} />
               <Route path="deployment-guide" element={
                 <AuthGuard requireAdmin>
