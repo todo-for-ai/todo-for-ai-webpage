@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { message } from 'antd'
 import { agentsApi, type SandboxTemplateUsage, type SandboxViolationTrend, type SandboxViolationsByAgent, type SecurityByAgent, type SecurityDailyTrend } from '../../../api/agents'
 
@@ -26,6 +26,9 @@ export function useSecurityPanel(deps: { setCollabTimeline: (t: unknown) => void
   const [securitySince, setSecuritySince] = useState<string>('')
   const [securityUntil, setSecurityUntil] = useState<string>('')
   const [exporting, setExporting] = useState(false)
+  const securityFilterRef = useRef(securityFilter)
+  securityFilterRef.current = securityFilter
+  const securityRequestSeq = useRef(0)
 
   const loadSandboxData = useCallback(async () => {
     setSandboxLoading(true)
@@ -57,21 +60,28 @@ export function useSecurityPanel(deps: { setCollabTimeline: (t: unknown) => void
   }), [securitySeverity, securitySearch, securitySince, securityUntil])
 
   const loadSecurityEvents = useCallback(async (filter?: string) => {
+    // 自动重拉（严重度/搜索/时间变化）要沿用当前事件类型筛选；
+    // 显式传参（含空字符串清空）优先于 ref 中的旧值。
+    const activeFilter = filter === undefined ? securityFilterRef.current : filter
+    const requestSeq = ++securityRequestSeq.current
     setSecurityLoading(true)
     try {
-      const params = buildSecurityParams(filter)
+      const params = buildSecurityParams(activeFilter || undefined)
       const [result, trend, byAgent] = await Promise.all([
         agentsApi.getSecurityEvents(params),
         agentsApi.getSecurityEventsDailyTrend(params).catch(() => null),
         agentsApi.getSecurityEventsByAgent(params).catch(() => null),
       ])
+      if (requestSeq !== securityRequestSeq.current) return
       setSecurityEvents(result.items)
       setSecurityTrend(trend)
       setSecurityByAgent(byAgent)
     } catch {
       // silent
     } finally {
-      setSecurityLoading(false)
+      if (requestSeq === securityRequestSeq.current) {
+        setSecurityLoading(false)
+      }
     }
   }, [buildSecurityParams])
 

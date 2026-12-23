@@ -27,7 +27,7 @@ export function useOrchestrationPanel(deps: { loadSecurityEvents: (filter?: stri
       setOrchestration(result)
       message.success(`编排完成（${result.duration_seconds}s）`)
       // Refresh security events + conflict data since orchestration may have changed them
-      loadSecurityEvents(securityFilter || undefined)
+      loadSecurityEvents(securityFilter)
       // Also refresh scheduler status (last_run updated)
       agentsApi.getOrchestratorStatus().then(setOrchestratorStatus).catch(() => {})
     } catch {
