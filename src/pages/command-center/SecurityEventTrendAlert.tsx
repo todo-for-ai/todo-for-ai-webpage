@@ -6,18 +6,21 @@
 import { Alert, Typography } from 'antd'
 import { ArrowUpOutlined, ArrowDownOutlined, MinusOutlined } from '@ant-design/icons'
 import type { FC } from 'react'
+import type { SecurityDailyTrend } from '../../api/agents'
 
 const { Text } = Typography
 
 interface SecurityEventTrendAlertProps {
-  trend: { trend: Array<{ date: string; total: number }> } | null
+  /** 安全事件按天趋势（与 /agents/security/events/daily-trend 返回一致） */
+  trend: Pick<SecurityDailyTrend, 'days'> | null
   days?: number
 }
 
 const SecurityEventTrendAlert: FC<SecurityEventTrendAlertProps> = ({ trend, days = 7 }) => {
-  if (!trend || trend.trend.length === 0) return null
+  const trendDays = trend?.days || []
+  if (trendDays.length === 0) return null
 
-  const recent = trend.trend.slice(-days)
+  const recent = trendDays.slice(-days)
   const total = recent.reduce((s, t) => s + t.total, 0)
   const lastDay = recent[recent.length - 1]?.total ?? 0
   const prevDay = recent.length >= 2 ? recent[recent.length - 2]?.total ?? 0 : 0

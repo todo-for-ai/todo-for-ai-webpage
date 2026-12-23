@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
-import { renderHook, act, waitFor } from '@testing-library/react'
+import { render, renderHook, act, waitFor, screen } from '@testing-library/react'
 import { message } from 'antd'
 
 const { agentsApi, dashboardApi } = vi.hoisted(() => ({
@@ -45,6 +45,7 @@ vi.mock('../../../src/api/dashboard', () => ({ dashboardApi }))
 
 import { useCollabGraphPanel } from '../../../src/pages/dashboard/hooks/useCollabGraphPanel'
 import { useCommandCenterData } from '../../../src/pages/command-center/useCommandCenterData'
+import SecurityEventTrendAlert from '../../../src/pages/command-center/SecurityEventTrendAlert'
 import { useCollabGraphPanel } from '../../../src/pages/dashboard/hooks/useCollabGraphPanel'
 
 describe('useCollabGraphPanel（指挥中心共用）', () => {
@@ -332,5 +333,25 @@ describe('useCommandCenterData', () => {
     })
     expect(errorSpy).toHaveBeenCalled()
     errorSpy.mockRestore()
+  })
+})
+
+describe('SecurityEventTrendAlert', () => {
+  it('按 daily-trend 的 days 数据渲染环比，不因缺少 trend 字段崩溃', () => {
+    render(
+      <SecurityEventTrendAlert
+        trend={{ days: [
+          { date: '2026-12-20', sandbox_violation: 1, conflict: 0, audit: 0, total: 4 },
+          { date: '2026-12-21', sandbox_violation: 2, conflict: 0, audit: 0, total: 6 },
+        ] }}
+      />,
+    )
+    expect(screen.getByText('10')).toBeInTheDocument()
+    expect(screen.getByText('↑ 2 (+50%)')).toBeInTheDocument()
+  })
+
+  it('无趋势数据时不渲染', () => {
+    const { container } = render(<SecurityEventTrendAlert trend={{ days: [] }} />)
+    expect(container).toBeEmptyDOMElement()
   })
 })
