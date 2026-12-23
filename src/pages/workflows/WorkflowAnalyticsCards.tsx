@@ -6,7 +6,7 @@
 import React from 'react'
 import {
   type WorkflowStepStats,
-  type WorkflowStepDurationHistogram,
+  type StepDurationHistogramResult,
   type WorkflowRunDurationPercentiles,
   type WorkflowStepFailureRate,
   type WorkflowStepCofailureMatrix,
@@ -40,7 +40,7 @@ import {
 
 interface WorkflowAnalyticsCardsProps {
   stepStats: WorkflowStepStats | null
-  stepDurationHistogram: WorkflowStepDurationHistogram | null
+  stepDurationHistogram: StepDurationHistogramResult | null
   runDurationPercentiles: WorkflowRunDurationPercentiles | null
   stepFailureRate: WorkflowStepFailureRate | null
   stepCofailureMatrix: WorkflowStepCofailureMatrix | null
@@ -49,7 +49,7 @@ interface WorkflowAnalyticsCardsProps {
   stepHourlyDistribution: WorkflowStepHourlyDistribution | null
   stepDependencyBottleneck: WorkflowStepDependencyBottleneck | null
   similarityMatrix: WorkflowSimilarityMatrix | null
-  stepDurationHist: WorkflowStepDurationHistogram | null
+  stepDurationHist: StepDurationHistogramResult | null
   stepBottleneckTl: WorkflowStepBottleneckTimeline | null
   structuralComplexity: WorkflowStructuralComplexity | null
   runTrend: WorkflowRunTrend | null

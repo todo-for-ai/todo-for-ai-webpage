@@ -11,7 +11,6 @@ import type {
   CreateWorkflowData,
   WorkflowRunItem,
   WorkflowStepStats,
-  WorkflowStepDurationHistogram,
   WorkflowRunDurationPercentiles,
   WorkflowStepFailureRate,
   WorkflowStepCofailureMatrix,
@@ -45,7 +44,7 @@ export interface WorkflowMethods {
   launchWorkflow(workflowId: number, data: { project_id: number; root_task_id?: number; context?: Record<string, unknown> }): Promise<WorkflowRunItem>
   getWorkflowRuns(params?: { workflow_id?: number; status?: string; page?: number; per_page?: number }): Promise<ListResult<WorkflowRunItem>>
   getWorkflowStepStats(limit?: number): Promise<WorkflowStepStats>
-  getWorkflowStepDurationHistogram(limit?: number): Promise<WorkflowStepDurationHistogram>
+  getWorkflowStepDurationHistogram(limit?: number): Promise<StepDurationHistogramResult>
   getWorkflowRunDurationPercentiles(days?: number): Promise<WorkflowRunDurationPercentiles>
   getWorkflowStepFailureRate(days?: number, limit?: number): Promise<WorkflowStepFailureRate>
   getWorkflowStepCofailureMatrix(days?: number, limit?: number): Promise<WorkflowStepCofailureMatrix>
@@ -118,7 +117,7 @@ export function createWorkflowMethods(apiClient: ApiClient): WorkflowMethods {
     },
 
     async launchWorkflow(workflowId: number, data: { project_id: number; root_task_id?: number; context?: Record<string, unknown> }): Promise<WorkflowRunItem> {
-      return unwrapData<WorkflowRunItem>(await apiClient.post(`/agents/workflows/${workflowId}/launch`, data))
+      return unwrapData<WorkflowRunItem>(await apiClient.post(`/agents/workflows/${workflowId}/runs`, data))
     },
 
     async getWorkflowRuns(params?: { workflow_id?: number; status?: string; page?: number; per_page?: number }): Promise<ListResult<WorkflowRunItem>> {
@@ -127,51 +126,51 @@ export function createWorkflowMethods(apiClient: ApiClient): WorkflowMethods {
     },
 
     async getWorkflowStepStats(limit = 30): Promise<WorkflowStepStats> {
-      return unwrapData<WorkflowStepStats>(await apiClient.get(`/agents/workflow-analytics/step-stats${buildQuery({ limit })}`))
+      return unwrapData<WorkflowStepStats>(await apiClient.get(`/agents/workflows/step-stats${buildQuery({ limit })}`))
     },
 
-    async getWorkflowStepDurationHistogram(limit = 10): Promise<WorkflowStepDurationHistogram> {
-      return unwrapData<WorkflowStepDurationHistogram>(await apiClient.get(`/agents/workflow-analytics/step-duration-histogram${buildQuery({ limit })}`))
+    async getWorkflowStepDurationHistogram(limit = 10): Promise<StepDurationHistogramResult> {
+      return unwrapData<StepDurationHistogramResult>(await apiClient.get(`/agents/workflows/step-duration-histogram${buildQuery({ limit })}`))
     },
 
     async getWorkflowRunDurationPercentiles(days = 30): Promise<WorkflowRunDurationPercentiles> {
-      return unwrapData<WorkflowRunDurationPercentiles>(await apiClient.get(`/agents/workflow-analytics/run-duration-percentiles${buildQuery({ days })}`))
+      return unwrapData<WorkflowRunDurationPercentiles>(await apiClient.get(`/agents/workflows/run-duration-percentiles${buildQuery({ days })}`))
     },
 
     async getWorkflowStepFailureRate(days = 30, limit = 15): Promise<WorkflowStepFailureRate> {
-      return unwrapData<WorkflowStepFailureRate>(await apiClient.get(`/agents/workflow-analytics/step-failure-rate${buildQuery({ days, limit })}`))
+      return unwrapData<WorkflowStepFailureRate>(await apiClient.get(`/agents/workflows/step-failure-rate${buildQuery({ days, limit })}`))
     },
 
     async getWorkflowStepCofailureMatrix(days = 30, limit = 8): Promise<WorkflowStepCofailureMatrix> {
-      return unwrapData<WorkflowStepCofailureMatrix>(await apiClient.get(`/agents/workflow-analytics/step-cofailure-matrix${buildQuery({ days, limit })}`))
+      return unwrapData<WorkflowStepCofailureMatrix>(await apiClient.get(`/agents/workflows/step-cofailure-matrix${buildQuery({ days, limit })}`))
     },
 
     async getWorkflowStepRetryTopology(days = 30, limit = 15): Promise<WorkflowStepRetryTopology> {
-      return unwrapData<WorkflowStepRetryTopology>(await apiClient.get(`/agents/workflow-analytics/step-retry-topology${buildQuery({ days, limit })}`))
+      return unwrapData<WorkflowStepRetryTopology>(await apiClient.get(`/agents/workflows/step-retry-topology${buildQuery({ days, limit })}`))
     },
 
     async getWorkflowStepHourlyDistribution(days = 30, limit = 10): Promise<WorkflowStepHourlyDistribution> {
-      return unwrapData<WorkflowStepHourlyDistribution>(await apiClient.get(`/agents/workflow-analytics/step-hourly-distribution${buildQuery({ days, limit })}`))
+      return unwrapData<WorkflowStepHourlyDistribution>(await apiClient.get(`/agents/workflows/step-hourly-distribution${buildQuery({ days, limit })}`))
     },
 
     async getWorkflowFailedStepsByDuration(days = 30, limit = 20): Promise<WorkflowFailedStepsByDuration> {
-      return unwrapData<WorkflowFailedStepsByDuration>(await apiClient.get(`/agents/workflow-analytics/failed-steps-by-duration${buildQuery({ days, limit })}`))
+      return unwrapData<WorkflowFailedStepsByDuration>(await apiClient.get(`/agents/workflows/failed-steps/by-duration${buildQuery({ days, limit })}`))
     },
 
     async getWorkflowRunTrend(days = 30): Promise<WorkflowRunTrend> {
-      return unwrapData<WorkflowRunTrend>(await apiClient.get(`/agents/workflow-analytics/run-trend${buildQuery({ days })}`))
+      return unwrapData<WorkflowRunTrend>(await apiClient.get(`/agents/workflows/run-trend${buildQuery({ days })}`))
     },
 
     async getWorkflowSuccessRateByWorkflow(days = 30, limit = 10): Promise<WorkflowSuccessRateByWorkflow> {
-      return unwrapData<WorkflowSuccessRateByWorkflow>(await apiClient.get(`/agents/workflow-analytics/success-rate-by-workflow${buildQuery({ days, limit })}`))
+      return unwrapData<WorkflowSuccessRateByWorkflow>(await apiClient.get(`/agents/workflows/success-rate-by-workflow${buildQuery({ days, limit })}`))
     },
 
     async getWorkflowFailureCorrelation(days = 30, windowHours = 2): Promise<WorkflowFailureCorrelation> {
-      return unwrapData<WorkflowFailureCorrelation>(await apiClient.get(`/agents/workflow-analytics/failure-correlation${buildQuery({ days, window_hours: windowHours })}`))
+      return unwrapData<WorkflowFailureCorrelation>(await apiClient.get(`/agents/workflows/failure-correlation${buildQuery({ days, window_hours: windowHours })}`))
     },
 
     async getWorkflowFailureCorrelationByStep(days = 30, windowHours = 2): Promise<WorkflowFailureCorrelationByStep> {
-      return unwrapData<WorkflowFailureCorrelationByStep>(await apiClient.get(`/agents/workflow-analytics/failure-correlation-by-step${buildQuery({ days, window_hours: windowHours })}`))
+      return unwrapData<WorkflowFailureCorrelationByStep>(await apiClient.get(`/agents/workflows/failure-correlation-by-step${buildQuery({ days, window_hours: windowHours })}`))
     },
 
     async getWorkflowRun(runId: number): Promise<WorkflowRunItem> {
@@ -220,7 +219,7 @@ export function createWorkflowMethods(apiClient: ApiClient): WorkflowMethods {
     },
 
     async fireDueTriggers(): Promise<{ fired_count: number; fired: unknown[] }> {
-      return unwrapData(await apiClient.post('/agents/workflow-triggers/fire-due'))
+      return unwrapData(await apiClient.post('/agents/maintenance/fire-triggers'))
     },
 
     async getWorkflowTemplates(params?: { category?: string }): Promise<unknown[]> {
@@ -244,31 +243,31 @@ export function createWorkflowMethods(apiClient: ApiClient): WorkflowMethods {
     },
 
     async rollbackWorkflow(workflowId: number, version: number): Promise<any> {
-      return unwrapData(await apiClient.post(`/agents/workflows/${workflowId}/versions/${version}/rollback`))
+      return unwrapData(await apiClient.post(`/agents/workflows/${workflowId}/rollback`, { version }))
     },
 
     async diffWorkflowVersions(workflowId: number, v1: number, v2: number): Promise<any> {
-      return unwrapData(await apiClient.get(`/agents/workflows/${workflowId}/versions/diff${buildQuery({ v1, v2 })}`))
+      return unwrapData(await apiClient.get(`/agents/workflows/${workflowId}/diff/${v1}/${v2}`))
     },
 
     async getWorkflowStepDependencyBottleneck(days = 30, limit = 10): Promise<WorkflowStepDependencyBottleneck> {
-      return unwrapData<WorkflowStepDependencyBottleneck>(await apiClient.get(`/agents/workflow-analytics/step-dependency-bottleneck${buildQuery({ days, limit })}`))
+      return unwrapData<WorkflowStepDependencyBottleneck>(await apiClient.get(`/agents/workflows/step-dependency-bottleneck${buildQuery({ days, limit })}`))
     },
 
     async getWorkflowSimilarityMatrix(days = 30, limit = 5, maxRuns = 20): Promise<WorkflowSimilarityMatrix> {
-      return unwrapData<WorkflowSimilarityMatrix>(await apiClient.get(`/agents/workflow-analytics/similarity-matrix${buildQuery({ days, limit, max_runs: maxRuns })}`))
+      return unwrapData<WorkflowSimilarityMatrix>(await apiClient.get(`/agents/workflows/similarity-matrix${buildQuery({ days, limit, max_runs: maxRuns })}`))
     },
 
     async getStepDurationHistogram(days = 30): Promise<StepDurationHistogramResult> {
-      return unwrapData<StepDurationHistogramResult>(await apiClient.get(`/agents/workflow-analytics/step-duration-histogram-v2${buildQuery({ days })}`))
+      return unwrapData<StepDurationHistogramResult>(await apiClient.get(`/agents/workflows/step-duration-histogram${buildQuery({ days })}`))
     },
 
     async getWorkflowStepBottleneckTimeline(days = 30, limit = 8): Promise<WorkflowStepBottleneckTimeline> {
-      return unwrapData<WorkflowStepBottleneckTimeline>(await apiClient.get(`/agents/workflow-analytics/step-bottleneck-timeline${buildQuery({ days, limit })}`))
+      return unwrapData<WorkflowStepBottleneckTimeline>(await apiClient.get(`/agents/workflows/step-bottleneck-timeline${buildQuery({ days, limit })}`))
     },
 
     async getWorkflowStructuralComplexity(limit = 20): Promise<WorkflowStructuralComplexity> {
-      return unwrapData<WorkflowStructuralComplexity>(await apiClient.get(`/agents/workflow-analytics/structural-complexity${buildQuery({ limit })}`))
+      return unwrapData<WorkflowStructuralComplexity>(await apiClient.get(`/agents/workflows/structural-complexity${buildQuery({ limit })}`))
     },
   }
 }

@@ -160,11 +160,11 @@ export function createCoreMethods(apiClient: ApiClient): CoreMethods {
     },
 
     async getDispatchPolicy(agentId: number): Promise<{ policy: DispatchPolicy }> {
-      return unwrapData<{ policy: DispatchPolicy }>(await apiClient.get(`/agents/${agentId}/dispatch-policy`))
+      return unwrapData<{ policy: DispatchPolicy }>(await apiClient.get(`/agents/${agentId}/dispatch/policy`))
     },
 
     async updateDispatchPolicy(agentId: number, policy: DispatchTasksData): Promise<{ policy: DispatchPolicy; coordinator: Agent }> {
-      return unwrapData<{ policy: DispatchPolicy; coordinator: Agent }>(await apiClient.put(`/agents/${agentId}/dispatch-policy`, policy))
+      return unwrapData<{ policy: DispatchPolicy; coordinator: Agent }>(await apiClient.put(`/agents/${agentId}/dispatch/policy`, policy))
     },
 
     async previewDispatchTasks(agentId: number, data: DispatchTasksData = {}): Promise<DispatchPreviewResult> {
@@ -176,11 +176,11 @@ export function createCoreMethods(apiClient: ApiClient): CoreMethods {
     },
 
     async getNotifications(params?: { since_id?: number; unread_only?: boolean; per_page?: number }): Promise<ListNotificationsResult> {
-      return unwrapData<ListNotificationsResult>(await apiClient.get(`/notifications${buildQuery(params)}`))
+      return unwrapData<ListNotificationsResult>(await apiClient.get(`/agents/notifications${buildQuery(params)}`))
     },
 
     async markNotificationsRead(data: { ids?: number[]; all?: boolean }): Promise<{ marked_count: number }> {
-      return unwrapData<{ marked_count: number }>(await apiClient.post('/notifications/read', data))
+      return unwrapData<{ marked_count: number }>(await apiClient.post('/agents/notifications/read', data))
     },
 
     async getSharedContext(taskId: number, key?: string): Promise<SharedContextEntry[]> {
@@ -188,7 +188,7 @@ export function createCoreMethods(apiClient: ApiClient): CoreMethods {
     },
 
     async setSharedContext(taskId: number, data: { key: string; value: string; agent_id?: number }): Promise<SharedContextEntry> {
-      return unwrapData<SharedContextEntry>(await apiClient.post(`/agents/tasks/${taskId}/shared-context`, data))
+      return unwrapData<SharedContextEntry>(await apiClient.put(`/agents/tasks/${taskId}/shared-context`, data))
     },
 
     async deleteSharedContext(taskId: number, entryId: number): Promise<void> {

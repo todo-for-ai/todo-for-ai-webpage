@@ -42,7 +42,7 @@ const normalizeToken = (token: ApiToken): ApiToken => ({
 
 export const apiTokensApi = {
   list: async (): Promise<ApiToken[]> => {
-    const response = await apiClient.get<ApiToken[] | ApiTokenListResponse>('/api-tokens/')
+    const response = await apiClient.get<ApiToken[] | ApiTokenListResponse>('/api-tokens')
     const items = Array.isArray(response)
       ? response
       : Array.isArray(response?.items)
@@ -52,7 +52,7 @@ export const apiTokensApi = {
   },
   
   create: async (params: CreateApiTokenParams): Promise<ApiToken> => {
-    const response = await apiClient.post<ApiToken>('/api-tokens/', params)
+    const response = await apiClient.post<ApiToken>('/api-tokens', params)
     return normalizeToken(response)
   },
 

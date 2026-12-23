@@ -78,119 +78,119 @@ export interface AnalyticsMethods {
 export function createAnalyticsMethods(apiClient: ApiClient): AnalyticsMethods {
   return {
     async getAgentProductivity(days = 30, limit = 20): Promise<AgentProductivity> {
-      return unwrapData<AgentProductivity>(await apiClient.get(`/agents/analytics/productivity${buildQuery({ days, limit })}`))
+      return unwrapData<AgentProductivity>(await apiClient.get(`/agents/productivity${buildQuery({ days, limit })}`))
     },
 
     async getAgentRunResourceUsage(days = 30, limit = 10): Promise<AgentRunResourceUsage> {
-      return unwrapData<AgentRunResourceUsage>(await apiClient.get(`/agents/analytics/run-resource-usage${buildQuery({ days, limit })}`))
+      return unwrapData<AgentRunResourceUsage>(await apiClient.get(`/agents/run-resource-usage${buildQuery({ days, limit })}`))
     },
 
     async getAgentProductivityWeeklyComparison(limit = 10): Promise<AgentProductivityWeeklyComparison> {
-      return unwrapData<AgentProductivityWeeklyComparison>(await apiClient.get(`/agents/analytics/productivity-weekly-comparison${buildQuery({ limit })}`))
+      return unwrapData<AgentProductivityWeeklyComparison>(await apiClient.get(`/agents/productivity/weekly-comparison${buildQuery({ limit })}`))
     },
 
     async getAgentProductivityTrend(days = 30): Promise<AgentProductivityTrend> {
-      return unwrapData<AgentProductivityTrend>(await apiClient.get(`/agents/analytics/productivity-trend${buildQuery({ days })}`))
+      return unwrapData<AgentProductivityTrend>(await apiClient.get(`/agents/productivity/trend${buildQuery({ days })}`))
     },
 
     async getAgentProductivityAlerts(): Promise<AgentProductivityAlerts> {
-      return unwrapData<AgentProductivityAlerts>(await apiClient.get('/agents/analytics/productivity-alerts'))
+      return unwrapData<AgentProductivityAlerts>(await apiClient.get('/agents/productivity/alerts'))
     },
 
     async getAgentProductivityByKind(days = 30): Promise<AgentProductivityByKind> {
-      return unwrapData<AgentProductivityByKind>(await apiClient.get(`/agents/analytics/productivity-by-kind${buildQuery({ days })}`))
+      return unwrapData<AgentProductivityByKind>(await apiClient.get(`/agents/productivity/by-kind${buildQuery({ days })}`))
     },
 
     async getAgentProductivityHourlyHeatmap(days = 30, limit = 15): Promise<AgentProductivityHourlyHeatmap> {
-      return unwrapData<AgentProductivityHourlyHeatmap>(await apiClient.get(`/agents/analytics/productivity-hourly-heatmap${buildQuery({ days, limit })}`))
+      return unwrapData<AgentProductivityHourlyHeatmap>(await apiClient.get(`/agents/productivity/hourly-heatmap${buildQuery({ days, limit })}`))
     },
 
     async getAgentProductivityCalendarHeatmap(days = 90, limit = 10): Promise<AgentProductivityCalendarHeatmap> {
-      return unwrapData<AgentProductivityCalendarHeatmap>(await apiClient.get(`/agents/analytics/productivity-calendar-heatmap${buildQuery({ days, limit })}`))
+      return unwrapData<AgentProductivityCalendarHeatmap>(await apiClient.get(`/agents/productivity/calendar-heatmap${buildQuery({ days, limit })}`))
     },
 
     async getAgentFailureReasons(days = 30, limit = 15): Promise<AgentFailureReasons> {
-      return unwrapData<AgentFailureReasons>(await apiClient.get(`/agents/analytics/failure-reasons${buildQuery({ days, limit })}`))
+      return unwrapData<AgentFailureReasons>(await apiClient.get(`/agents/failure-reasons${buildQuery({ days, limit })}`))
     },
 
     async getAgentFailureErrorPatterns(days = 30, limit = 10, prefixLen = 40): Promise<AgentFailureErrorPatterns> {
-      return unwrapData<AgentFailureErrorPatterns>(await apiClient.get(`/agents/analytics/failure-error-patterns${buildQuery({ days, limit, prefix_len: prefixLen })}`))
+      return unwrapData<AgentFailureErrorPatterns>(await apiClient.get(`/agents/failure-error-patterns${buildQuery({ days, limit, prefix_len: prefixLen })}`))
     },
 
     async getAgentCapabilityGapAnalysis(limit = 10, minConfidence = 0.5): Promise<AgentCapabilityGapAnalysis> {
-      return unwrapData<AgentCapabilityGapAnalysis>(await apiClient.get(`/agents/analytics/capability-gap-analysis${buildQuery({ limit, min_confidence: minConfidence })}`))
+      return unwrapData<AgentCapabilityGapAnalysis>(await apiClient.get(`/agents/capability-gap-analysis${buildQuery({ limit, min_confidence: minConfidence })}`))
     },
 
     async getCollaborationGraphTimeline(days = 14, bucket = 'day', limit = 50): Promise<CollaborationGraphTimeline> {
-      return unwrapData<CollaborationGraphTimeline>(await apiClient.get(`/agents/analytics/collaboration-graph-timeline${buildQuery({ days, bucket, limit })}`))
+      return unwrapData<CollaborationGraphTimeline>(await apiClient.get(`/agents/collaboration-graph-timeline${buildQuery({ days, bucket, limit })}`))
     },
 
     async getTaskAllocationFairness(days = 30): Promise<TaskAllocationFairness> {
-      return unwrapData<TaskAllocationFairness>(await apiClient.get(`/agents/analytics/task-allocation-fairness${buildQuery({ days })}`))
+      return unwrapData<TaskAllocationFairness>(await apiClient.get(`/agents/task-allocation-fairness${buildQuery({ days })}`))
     },
 
     async getAgentRunResourceTrend(days = 14, limit = 10): Promise<AgentRunResourceTrend> {
-      return unwrapData<AgentRunResourceTrend>(await apiClient.get(`/agents/analytics/run-resource-trend${buildQuery({ days, limit })}`))
+      return unwrapData<AgentRunResourceTrend>(await apiClient.get(`/agents/run-resource-trend${buildQuery({ days, limit })}`))
     },
 
     async getAgentSkillMatching(limit = 10): Promise<AgentSkillMatching> {
-      return unwrapData<AgentSkillMatching>(await apiClient.get(`/agents/analytics/skill-matching${buildQuery({ limit })}`))
+      return unwrapData<AgentSkillMatching>(await apiClient.get(`/agents/skill-matching${buildQuery({ limit })}`))
     },
 
     async getAgentTaskHandoffStats(days = 30, limit = 10): Promise<AgentTaskHandoffStats> {
-      return unwrapData<AgentTaskHandoffStats>(await apiClient.get(`/agents/analytics/task-handoff-stats${buildQuery({ days, limit })}`))
+      return unwrapData<AgentTaskHandoffStats>(await apiClient.get(`/agents/task-handoff-stats${buildQuery({ days, limit })}`))
     },
 
     async getChannelActivityTrend(days = 14, limit = 10): Promise<ChannelActivityTrend> {
-      return unwrapData<ChannelActivityTrend>(await apiClient.get(`/agents/analytics/channel-activity-trend${buildQuery({ days, limit })}`))
+      return unwrapData<ChannelActivityTrend>(await apiClient.get(`/agents/channels/activity-trend${buildQuery({ days, limit })}`))
     },
 
     async getAgentWorkloadForecast(days = 30, horizon = 3, limit = 10): Promise<AgentWorkloadForecast> {
-      return unwrapData<AgentWorkloadForecast>(await apiClient.get(`/agents/analytics/workload-forecast${buildQuery({ days, horizon, limit })}`))
+      return unwrapData<AgentWorkloadForecast>(await apiClient.get(`/agents/workload-forecast${buildQuery({ days, horizon, limit })}`))
     },
 
     async getKnowledgePropagationNetwork(days = 90, limit = 20): Promise<KnowledgePropagationNetwork> {
-      return unwrapData<KnowledgePropagationNetwork>(await apiClient.get(`/agents/analytics/knowledge-propagation-network${buildQuery({ days, limit })}`))
+      return unwrapData<KnowledgePropagationNetwork>(await apiClient.get(`/agents/knowledge-propagation-network${buildQuery({ days, limit })}`))
     },
 
     async getProtocolDecisionLatency(days = 30): Promise<ProtocolDecisionLatency> {
-      return unwrapData<ProtocolDecisionLatency>(await apiClient.get(`/agents/analytics/protocol-decision-latency${buildQuery({ days })}`))
+      return unwrapData<ProtocolDecisionLatency>(await apiClient.get(`/agents/protocol-decision-latency${buildQuery({ days })}`))
     },
 
     async getAgentSpecializationEvolution(weeks = 12, limit = 8): Promise<AgentSpecializationEvolution> {
-      return unwrapData<AgentSpecializationEvolution>(await apiClient.get(`/agents/analytics/specialization-evolution${buildQuery({ weeks, limit })}`))
+      return unwrapData<AgentSpecializationEvolution>(await apiClient.get(`/agents/specialization-evolution${buildQuery({ weeks, limit })}`))
     },
 
     async getAgentCrossProjectEfficiency(days = 30, limit = 20): Promise<AgentCrossProjectEfficiency> {
-      return unwrapData<AgentCrossProjectEfficiency>(await apiClient.get(`/agents/analytics/cross-project-efficiency${buildQuery({ days, limit })}`))
+      return unwrapData<AgentCrossProjectEfficiency>(await apiClient.get(`/agents/cross-project-efficiency${buildQuery({ days, limit })}`))
     },
 
     async getAgentCapabilitySupplyDemand(limit = 20): Promise<AgentCapabilitySupplyDemand> {
-      return unwrapData<AgentCapabilitySupplyDemand>(await apiClient.get(`/agents/analytics/capability-supply-demand${buildQuery({ limit })}`))
+      return unwrapData<AgentCapabilitySupplyDemand>(await apiClient.get(`/agents/capability-supply-demand${buildQuery({ limit })}`))
     },
 
     async getAgentIdleRanking(limit = 20): Promise<AgentIdleRanking> {
-      return unwrapData<AgentIdleRanking>(await apiClient.get(`/agents/analytics/idle-ranking${buildQuery({ limit })}`))
+      return unwrapData<AgentIdleRanking>(await apiClient.get(`/agents/idle-ranking${buildQuery({ limit })}`))
     },
 
     async getConflictsSandboxCorrelation(days = 30, windowHours = 2): Promise<ConflictsSandboxCorrelation> {
-      return unwrapData<ConflictsSandboxCorrelation>(await apiClient.get(`/agents/analytics/conflicts-sandbox-correlation${buildQuery({ days, window_hours: windowHours })}`))
+      return unwrapData<ConflictsSandboxCorrelation>(await apiClient.get(`/agents/conflicts/sandbox-correlation${buildQuery({ days, window_hours: windowHours })}`))
     },
 
     async getAgentHealth(days = 30): Promise<AgentHealth> {
-      return unwrapData<AgentHealth>(await apiClient.get(`/agents/analytics/health${buildQuery({ days })}`))
+      return unwrapData<AgentHealth>(await apiClient.get(`/agents/health${buildQuery({ days })}`))
     },
 
     async getAgentHealthTrend(days = 30, agentId?: number): Promise<AgentHealthTrend> {
-      return unwrapData<AgentHealthTrend>(await apiClient.get(`/agents/analytics/health-trend${buildQuery({ days, agent_id: agentId })}`))
+      return unwrapData<AgentHealthTrend>(await apiClient.get(`/agents/health/trend${buildQuery({ days, agent_id: agentId })}`))
     },
 
     async getAgentHealthStateTransitions(days = 30): Promise<AgentHealthStateTransitions> {
-      return unwrapData<AgentHealthStateTransitions>(await apiClient.get(`/agents/analytics/health-state-transitions${buildQuery({ days })}`))
+      return unwrapData<AgentHealthStateTransitions>(await apiClient.get(`/agents/health/state-transitions${buildQuery({ days })}`))
     },
 
     async getAgentHealthAlerts(weights: HealthWeights = {}): Promise<AgentHealthAlerts> {
-      return unwrapData<AgentHealthAlerts>(await apiClient.get(`/agents/analytics/health-alerts${buildQuery(weights)}`))
+      return unwrapData<AgentHealthAlerts>(await apiClient.get(`/agents/health/alerts${buildQuery(weights)}`))
     },
 
     async getAgentCollaborators(agentId: number, params?: { limit?: number }): Promise<AgentCollaboratorsResult> {

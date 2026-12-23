@@ -228,13 +228,14 @@ export class ProjectsApi {
       })
     }
 
-    const url = `/projects/${id}/tasks${queryParams.toString() ? `?${queryParams.toString()}` : ''}`
+    queryParams.append('project_id', String(id))
+    const url = `/tasks?${queryParams.toString()}`
     return apiClient.get(url)
   }
 
   // 获取项目上下文规则
   async getProjectContextRules(id: number) {
-    return apiClient.get(`/projects/${id}/context-rules`)
+    return apiClient.get(`/context-rules?project_id=${id}`)
   }
 
   // 获取项目成员
