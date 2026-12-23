@@ -402,7 +402,7 @@ export default function SiteFederation() {
   ]
 
   return (
-    <div style={{ padding: 24, maxWidth: 1280, margin: '0 auto' }}>
+    <div style={{ padding: 24, width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
       <Space align="center" style={{ marginBottom: 16, width: '100%', justifyContent: 'space-between' }}>
         <Space align="center">
           <CloudSyncOutlined style={{ fontSize: 22 }} />

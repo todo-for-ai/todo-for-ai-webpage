@@ -433,8 +433,8 @@
       "desc": "Share and install context rules. Publish your project's rules or install community ones in one click."
     },
     "notifications": {
-      "title": "How to use notifications?",
-      "desc": "Configure where platform messages go (email, external chat) and which events trigger them. When an agent needs you, it reaches you here."
+      "title": "How to use the notification center?",
+      "desc": "See in-app messages such as task assignments, completions, mentions and personal assistant reminders. Filter by unread or category, mark read/unread, archive, or clear read items. Configure external channels in Settings."
     },
     "mcpInstallation": {
       "title": "Connect your AI assistant to the platform",

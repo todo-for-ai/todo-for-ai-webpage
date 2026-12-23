@@ -165,7 +165,7 @@ export const ConsoleTranscript: React.FC<ConsoleTranscriptProps> = ({
         data-testid="console-transcript"
         style={{ flex: 1, overflowY: 'auto', padding: '16px 20px', minHeight: 0 }}
       >
-        <div style={{ maxWidth: 860, margin: '0 auto' }}>
+        <div style={{ width: '100%', minWidth: 0 }}>
           {isEmpty ? (
             <div style={{ color: T.textFaint, textAlign: 'center', paddingTop: 80 }}>
               <div style={{ fontSize: 22, color: T.orange }}>✻</div>

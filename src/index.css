@@ -198,10 +198,12 @@ a:active {
  * 边框用墨色低透明度而不是固定灰，同样避免深色皮肤下出现亮边。
  */
 .page-container {
-  padding: 32px;
+  padding: 16px 20px;
   background: var(--mario-white, #fff);
   color: var(--mario-black, rgba(0, 0, 0, 0.88));
-  margin: 16px;
+  margin: 0;
+  width: 100%;
+  box-sizing: border-box;
   border-radius: 6px;
   border: 1px solid rgba(120, 130, 145, 0.22);
   border-color: color-mix(in srgb, var(--mario-black, #1f2430) 14%, transparent);
@@ -441,5 +443,12 @@ a:active {
 
   .project-card .ant-card-body {
     padding: 8px !important;
+  }
+}
+
+/* 移动端收紧通用页面外壳内边距，避免窄屏空间被 padding 吃掉 */
+@media (max-width: 768px) {
+  .page-container {
+    padding: 12px 10px;
   }
 }
