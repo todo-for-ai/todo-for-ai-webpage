@@ -9,7 +9,7 @@ export const STATE_META: Record<string, { label: string; color: string }> = {
   completed: { label: '已完成', color: 'green' },
   failed: { label: '失败', color: 'red' },
   stopped: { label: '已停止', color: 'default' },
-  stale: { label: '离线', color: 'orange' },
+  stale: { label: '失联', color: 'orange' },
 }
 
 export function stateMeta(state: ClientSessionState) {
@@ -25,7 +25,10 @@ export const EVENT_KIND_META: Record<string, { label: string; color: string }> =
   auto_continue: { label: '续跑', color: 'cyan' },
   user_message: { label: '消息', color: 'blue' },
   assistant: { label: '回复', color: 'geekblue' },
-  tool_use: { label: '工具', color: 'cyan' },
+  tool_use: { label: '工具调用', color: 'cyan' },
+  tool_result: { label: '工具完成', color: 'green' },
+  init: { label: '会话启动', color: 'blue' },
+  text: { label: '输出', color: 'geekblue' },
   result: { label: '完成', color: 'green' },
   error: { label: '错误', color: 'red' },
   command: { label: '指令', color: 'orange' },
@@ -34,6 +37,20 @@ export const EVENT_KIND_META: Record<string, { label: string; color: string }> =
 
 export function eventKindMeta(kind: string) {
   return EVENT_KIND_META[kind] || { label: kind || '事件', color: 'default' }
+}
+
+const CLIENT_LABEL: Record<string, string> = {
+  claude_code: 'Claude Code',
+  'claude-code': 'Claude Code',
+  codex: 'Codex',
+  opencode: 'OpenCode',
+  cursor: 'Cursor',
+  custom: '自定义',
+}
+
+export function clientLabel(key?: string | null): string {
+  if (!key) return '未知客户端'
+  return CLIENT_LABEL[key] || key
 }
 
 export const COMMAND_KIND_LABEL: Record<string, string> = {
@@ -132,6 +149,41 @@ export function progressColor(line: BudgetLine): string {
   if (line.exceeded) return '#ff4d4f'
   if (line.percent >= 80) return '#fa8c16'
   return '#1677ff'
+}
+
+/** 毫秒级耗时展示（兼容已有进程元数据格式）。 */
+export function formatDurationMs(ms: unknown): string {
+  const value = typeof ms === 'number' ? ms : Number(ms)
+  if (!Number.isFinite(value) || value < 0) return '-'
+  if (value < 1000) return `${Math.round(value)} ms`
+  const seconds = value / 1000
+  if (seconds < 60) return `${seconds.toFixed(1)} 秒`
+  return `${Math.floor(seconds / 60)} 分 ${Math.round(seconds % 60)} 秒`
+}
+
+/** 把进程退出元数据里的 usage 整理成一行。 */
+export function formatUsageSummary(usage: unknown): string {
+  if (!usage || typeof usage !== 'object') return ''
+  const data = usage as Record<string, unknown>
+  const parts: string[] = []
+  if (data.input_tokens !== undefined) parts.push(`输入 ${data.input_tokens}`)
+  if (data.output_tokens !== undefined) parts.push(`输出 ${data.output_tokens}`)
+  if (data.total_tokens !== undefined) parts.push(`合计 ${data.total_tokens}`)
+  if (data.cost_usd !== undefined) parts.push(`$${data.cost_usd}`)
+  return parts.join(' / ')
+}
+
+/** PID / 主机 / 托管进程 摘要。 */
+export function processSummary(detail: {
+  pid?: number | null
+  metadata?: Record<string, unknown> | null
+}): string {
+  const meta = detail.metadata || {}
+  const parts: string[] = []
+  if (detail.pid !== null && detail.pid !== undefined) parts.push(`PID ${detail.pid}`)
+  if (typeof meta.host === 'string' && meta.host) parts.push(`主机 ${meta.host}`)
+  if (meta.process_managed) parts.push('托管进程')
+  return parts.length > 0 ? parts.join(' · ') : '-'
 }
 
 /** 把工具入参压成一行摘要，避免时间线被长 JSON 撑开。 */

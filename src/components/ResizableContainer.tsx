@@ -6,6 +6,8 @@ import { useTranslation } from '../i18n/hooks/useTranslation'
 interface ResizableContainerProps {
   children: React.ReactNode
   defaultWidth?: number
+  /** 默认铺满父容器宽度（未拖动过时 width: 100%） */
+  defaultFullWidth?: boolean
   minWidth?: number
   maxWidth?: number
   storageKey?: string
@@ -16,6 +18,7 @@ interface ResizableContainerProps {
 const ResizableContainer: React.FC<ResizableContainerProps> = ({
   children,
   defaultWidth = 1000,
+  defaultFullWidth = false,
   minWidth = 600,
   maxWidth = 1400,
   storageKey = 'taskEditor_contentWidth',
@@ -23,7 +26,8 @@ const ResizableContainer: React.FC<ResizableContainerProps> = ({
   style = {}
 }) => {
   const { t } = useTranslation('resizableContainer')
-  const [width, setWidth] = useState(defaultWidth)
+  // null 表示使用默认宽度：defaultFullWidth 时铺满父容器，否则为 defaultWidth
+  const [width, setWidth] = useState<number | null>(defaultFullWidth ? null : defaultWidth)
   const [isDragging, setIsDragging] = useState(false)
   const [startX, setStartX] = useState(0)
   const [startWidth, setStartWidth] = useState(0)
@@ -42,8 +46,12 @@ const ResizableContainer: React.FC<ResizableContainerProps> = ({
   }, [storageKey, minWidth, maxWidth])
 
   // 保存宽度到localStorage
-  const saveWidth = useCallback((newWidth: number) => {
-    localStorage.setItem(storageKey, newWidth.toString())
+  const saveWidth = useCallback((newWidth: number | null) => {
+    if (newWidth === null) {
+      localStorage.removeItem(storageKey)
+    } else {
+      localStorage.setItem(storageKey, newWidth.toString())
+    }
   }, [storageKey])
 
   // 开始拖动
@@ -51,12 +59,12 @@ const ResizableContainer: React.FC<ResizableContainerProps> = ({
     e.preventDefault()
     setIsDragging(true)
     setStartX(e.clientX)
-    setStartWidth(width)
+    setStartWidth(width ?? containerRef.current?.offsetWidth ?? defaultWidth)
     
     // 添加全局样式，防止文本选择
     document.body.style.userSelect = 'none'
     document.body.style.cursor = 'col-resize'
-  }, [width])
+  }, [width, defaultWidth])
 
   // 拖动过程中
   const handleMouseMove = useCallback((e: MouseEvent) => {
@@ -81,9 +89,10 @@ const ResizableContainer: React.FC<ResizableContainerProps> = ({
 
   // 双击重置为默认宽度
   const handleDoubleClick = useCallback(() => {
-    setWidth(defaultWidth)
-    saveWidth(defaultWidth)
-  }, [defaultWidth, saveWidth])
+    const resetWidth = defaultFullWidth ? null : defaultWidth
+    setWidth(resetWidth)
+    saveWidth(resetWidth)
+  }, [defaultWidth, defaultFullWidth, saveWidth])
 
   // 监听全局鼠标事件
   useEffect(() => {
@@ -108,9 +117,9 @@ const ResizableContainer: React.FC<ResizableContainerProps> = ({
       style={{
         // 非移动端按用户拖拽宽度显示，但窗口比该宽度窄时收缩到容器宽度
         // （此前直接写死 px，1024 视口下 1000px + 两侧留白就把整页撑出横向滚动）
-        width: isMobile ? '100%' : `min(${width}px, 100%)`,
+        width: isMobile || width === null ? '100%' : `min(${width}px, 100%)`,
         maxWidth: '100%',
-        margin: '0 auto',
+        margin: width === null ? 0 : '0 auto',
         position: 'relative',
         transition: isDragging ? 'none' : 'width 0.2s ease',
         ...style
@@ -189,7 +198,7 @@ const ResizableContainer: React.FC<ResizableContainerProps> = ({
             pointerEvents: 'none'
           }}
         >
-          {t('widthIndicator.label')}: {width}px
+          {t('widthIndicator.label')}: {width ?? containerRef.current?.offsetWidth ?? defaultWidth}px
         </div>
       )}
     </div>

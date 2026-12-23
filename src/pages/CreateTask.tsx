@@ -135,7 +135,7 @@ const CreateTask: React.FC = () => {
   }, [selectedProjectId])
 
   return (
-    <div style={{ padding: '24px', width: '100%', maxWidth: '1200px', minWidth: 0, margin: '0 auto' }}>
+    <div style={{ padding: '24px', width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
       <PageIntro
         storageKey="page-intro:createTask:v1"
         title={tc('pageIntro.createTask.title')}
@@ -192,7 +192,7 @@ const CreateTask: React.FC = () => {
 
       <Card>
         <Form form={form} layout="vertical" onFinish={() => handleSubmit(attachmentRawFiles)}>
-          <ResizableContainer defaultWidth={1000} minWidth={600} maxWidth={1400} storageKey="taskEditor_contentWidth">
+          <ResizableContainer defaultWidth={1000} minWidth={600} maxWidth={4000} defaultFullWidth storageKey="taskEditor_contentWidth">
             <Card className="flat-card" size="small" style={{ marginBottom: '16px' }}>
               <Row gutter={16}>
                 <Col span={8}>

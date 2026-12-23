@@ -29,6 +29,7 @@ const PAGES = [
   { name: 'personal-agent-chat', path: '/todo-for-ai/pages/personal-agent/chat', ready: 'textarea' },
   { name: 'site-federation', path: '/todo-for-ai/pages/site-federation', ready: 'h1, .ant-card' },
   { name: 'console', path: '/todo-for-ai/pages/console', ready: 'body' },
+  { name: 'notifications', path: '/todo-for-ai/pages/notifications', ready: '[data-testid="notifications-page"]' },
   { name: 'projects', path: '/todo-for-ai/pages/projects', ready: 'h1, .ant-card' },
   { name: 'organizations', path: '/todo-for-ai/pages/organizations', ready: 'h1, .ant-card' },
   { name: 'kanban', path: '/todo-for-ai/pages/kanban', ready: 'body' },

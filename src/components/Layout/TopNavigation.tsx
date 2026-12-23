@@ -15,7 +15,7 @@ import {
   CodeOutlined,
   RobotOutlined,
   MessageOutlined,
-  LaptopOutlined,
+  DesktopOutlined,
   DownOutlined
 } from '@ant-design/icons'
 import { UserAvatar } from '../UserProfile'
@@ -163,6 +163,11 @@ const TopNavigation: React.FC = () => {
       label: 'Agent',
     },
     {
+      key: '/todo-for-ai/pages/client-sessions',
+      icon: <DesktopOutlined />,
+      label: '会话看板',
+    },
+    {
       key: '/todo-for-ai/pages/workflows',
       icon: <ApartmentOutlined />,
       label: '工作流',
@@ -171,11 +176,6 @@ const TopNavigation: React.FC = () => {
       key: '/todo-for-ai/pages/command-center',
       icon: <ControlOutlined />,
       label: '指挥中心',
-    },
-    {
-      key: '/todo-for-ai/pages/client-sessions',
-      icon: <LaptopOutlined />,
-      label: '会话',
     },
   ]
 

@@ -392,7 +392,20 @@
     "customPrompt": "自定义提示词：注入给 AI 的定制指令，用于定制 AI 在特定场景下的行为。",
     "coAuthor": "人机协同文档：任务正文由人和 Agent 按分节共同编写，Agent 的产出会回写到任务的分节里。",
     "apiToken": "API Token：程序化访问平台 API 的凭证（区别于网页登录会话）。仅在创建时显示一次，泄露后可在设置里吊销重置。",
-    "commandCenter": "指挥中心：全平台 Agent 运行情况的集中监控面板——运行趋势、失败分析、沙箱状态与安全事件，适合值班巡检与排查。"
+    "commandCenter": "指挥中心：全平台 Agent 运行情况的集中监控面板——运行趋势、失败分析、沙箱状态与安全事件，适合值班巡检与排查。",
+    "workspace": "工作区（组织）：Agent、任务、项目与权限的归属边界。不同工作区的数据彼此隔离；切换工作区会刷新页面里的 Agent 与协作数据。",
+    "agentStatus": "Agent 状态：启用（active）可接单执行任务；停用（inactive）暂不接收新任务；已撤销（revoked）表示凭证与运行入口已失效且不可恢复。",
+    "agentOwnership": "所有权筛选：全部 = 当前工作区所有 Agent；我的 = 我创建的 Agent；协作中 = 我有协作权限（被共享/邀请）的 Agent。",
+    "agentCapability": "能力标签：创建 Agent 时填写的能力关键词，用于任务匹配、派发推荐与能力图谱统计，不代表强制权限。",
+    "agentActivity": "活动中心：按时间汇总 Agent 的运行记录、任务尝试、任务事件、日志与审计，支持按 Agent、来源、级别、任务/项目等维度过滤，用来回溯“它刚才做了什么”。",
+    "agentTeam": "Agent 团队：把多个 Agent 编组，按顺序、并行、MapReduce、辩论或投票等编排策略协作完成复杂任务。",
+    "riskTier": "风险等级：本次交互被评估出的风险档位（critical / high / medium / low），等级越高越需要人工确认。",
+    "sensitivityLevel": "敏感级别：本次交互涉及数据的敏感程度（restricted / confidential / internal / public），用于决定审批与管控策略。",
+    "riskScore": "风险分：0–100 的机器评估分值，越高越危险；结合治理规则中的风险阈值决定自动通过还是转人工审批。",
+    "eventLevel": "事件级别：info = 常规记录；warn = 需要关注；error = 执行失败或异常；critical = 需要立即处理的高危事件。",
+    "activitySource": "活动来源：记录来自哪类轨迹——运行记录（agent_run）、任务尝试（agent_task_attempt）、任务事件（agent_task_event）、任务日志（task_log）或审计（agent_audit）。",
+    "outputReview": "输出审查：Agent 提交但需要人工确认的任务集中在这里；打开审查面板核对产出与验收标准后再通过或驳回。",
+    "governanceRule": "治理规则：按交互类型和风险分阈值决定 Agent 的操作是自动通过还是进入人工审批队列，保存后对后续交互生效。"
   },
   "pageIntro": {
     "kanban": {
@@ -420,8 +433,8 @@
       "desc": "共享与安装上下文规则的集市。可以把本项目的规则分享出去，也可以一键安装社区沉淀的规则。"
     },
     "notifications": {
-      "title": "通知页怎么用？",
-      "desc": "配置平台消息往哪里发（邮件、外部群等）、什么事件触发通知。Agent 需要人工介入时也会通过这里触达你。"
+      "title": "通知中心怎么用？",
+      "desc": "在这里查看任务分配、完成、被提及和个人助理提醒等站内消息；可按未读、类别筛选，支持标为已读/未读、归档和清理已读。外部渠道在「设置」里配置。"
     },
     "mcpInstallation": {
       "title": "这一页教你把 AI 助手接入平台",
@@ -432,8 +445,8 @@
       "desc": "组织是协作的顶层边界：管理成员与角色、Agent 名单、预算与动态。项目必须挂在组织下才能被 Agent 接入。"
     },
     "agents": {
-      "title": "Agents 页是干什么的？",
-      "desc": "管理接入平台的 AI Agent：查看在线状态、接入方式（MCP）、执行模式与沙箱配置，也可以在这里新建或暂停 Agent。"
+      "title": "Agents 页怎么用？",
+      "desc": "这里管理接入工作区的 AI Agent：顶部切换工作区与视图；「Agent 列表」查看、创建和撤销 Agent；「活动中心」回溯 Agent 做过什么；「协作中心」看实时状态、任务监控与人工审批；「团队管理」把多个 Agent 编成协作团队；「审计日志」查看操作流水并配置审批规则；「输出审查」处理待人工确认的 AI 产出。遇到看不懂的标签，把鼠标移到旁边的问号上即可查看说明。"
     },
     "agentDetail": {
       "title": "Agent 详情页怎么用？",

@@ -1,4 +1,5 @@
 import { Alert, Card, Descriptions, Empty, Spin, Space, Tag, Typography } from 'antd'
+import { Link } from 'react-router-dom'
 import { ClockCircleOutlined, DesktopOutlined } from '@ant-design/icons'
 import type {
   BudgetUpdatePayload,
@@ -6,7 +7,15 @@ import type {
   ClientSessionCommand,
   ClientSessionEvent,
 } from '../../api/clientSessions'
-import { formatTime, isTerminalState, stateMeta } from './format'
+import {
+  clientLabel,
+  formatDurationMs,
+  formatTime,
+  formatUsageSummary,
+  isTerminalState,
+  processSummary,
+  stateMeta,
+} from './format'
 import BudgetPanel from './BudgetPanel'
 import SessionTakeover from './SessionTakeover'
 import Timeline from './Timeline'
@@ -70,8 +79,13 @@ const SessionDetail: React.FC<Props> = ({
               {detail.title || `Claude 会话 ${detail.session_key.slice(0, 8)}`}
             </Title>
             <Tag color={meta.color}>{meta.label}</Tag>
-            {detail.client ? <Tag>{detail.client}</Tag> : null}
+            {detail.client ? <Tag color="blue">{clientLabel(detail.client)}</Tag> : null}
             {detail.model ? <Tag color="cyan">{detail.model}</Tag> : null}
+            {detail.task_id ? (
+              <Link to={`/todo-for-ai/pages/tasks/${detail.task_id}`} style={{ fontSize: 12 }}>
+                任务 #{detail.task_id}
+              </Link>
+            ) : null}
           </div>
           <Descriptions size="small" column={{ xs: 1, md: 2 }} colon={false}>
             <Descriptions.Item label="Session Key">
@@ -87,8 +101,43 @@ const SessionDetail: React.FC<Props> = ({
             </Descriptions.Item>
             <Descriptions.Item label="启动时间">
               {formatTime(detail.started_at, true)}
-              {detail.pid ? ` · PID ${detail.pid}` : ''}
             </Descriptions.Item>
+            <Descriptions.Item label="进程">
+              {processSummary(detail)}
+            </Descriptions.Item>
+            {detail.parent_session_key ? (
+              <Descriptions.Item label="父会话">
+                {detail.parent_session_key}
+              </Descriptions.Item>
+            ) : null}
+            {detail.ended_at ? (
+              <Descriptions.Item label="结束时间">
+                {formatTime(detail.ended_at, true)}
+              </Descriptions.Item>
+            ) : null}
+            {detail.metadata?.exit_code !== undefined ? (
+              <Descriptions.Item label="退出码">
+                {String(detail.metadata.exit_code)}
+              </Descriptions.Item>
+            ) : null}
+            {detail.metadata?.duration_ms !== undefined ? (
+              <Descriptions.Item label="耗时">
+                {formatDurationMs(detail.metadata.duration_ms)}
+              </Descriptions.Item>
+            ) : null}
+            {detail.metadata?.num_turns !== undefined ? (
+              <Descriptions.Item label="轮次">
+                {String(detail.metadata.num_turns)}
+              </Descriptions.Item>
+            ) : null}
+            {formatUsageSummary(detail.metadata?.usage) ? (
+              <Descriptions.Item label="用量">
+                {formatUsageSummary(detail.metadata?.usage)}
+              </Descriptions.Item>
+            ) : null}
+            {detail.metadata?.timed_out === true ? (
+              <Descriptions.Item label="执行超时">是</Descriptions.Item>
+            ) : null}
           </Descriptions>
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>

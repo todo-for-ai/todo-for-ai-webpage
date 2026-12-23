@@ -38,7 +38,7 @@ const Timeline: React.FC<Props> = ({ events, loading }) => {
       title={
         <Space>
           <FieldTimeOutlined style={{ color: '#1677ff' }} />
-          <Title level={5} style={{ margin: 0 }}>事件时间线</Title>
+          <Title level={5} style={{ margin: 0 }}>进度事件</Title>
           <Text type="secondary" style={{ fontSize: 12 }}>{events.length} 条</Text>
         </Space>
       }

@@ -28,12 +28,12 @@ const AppLayout = () => {
       <Content
         style={{
           marginTop: '64px', // 为固定的顶部导航栏留出空间
-          padding: '24px',
+          padding: '10px 12px 20px',
           flex: '0 0 auto',
           background: 'var(--mario-sky, #5c94fc)',
         }}
       >
-        <div style={{ background: 'transparent', padding: '24px' }}>
+        <div style={{ background: 'transparent', padding: 0 }}>
           <Outlet />
         </div>
       </Content>

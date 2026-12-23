@@ -31,7 +31,7 @@ const baseBudget: ClientSessionBudget = {
 describe('client-sessions format', () => {
   it('状态映射与终态判断', () => {
     expect(stateMeta('running').color).toBe('processing')
-    expect(stateMeta('stale').label).toBe('离线')
+    expect(stateMeta('stale').label).toBe('失联')
     expect(stateMeta('unknown').label).toBe('unknown')
     expect(isTerminalState('stopped')).toBe(true)
     expect(isTerminalState('running')).toBe(false)

@@ -48,6 +48,7 @@ export interface ClientSession {
   cwd: string | null
   pid: number | null
   model: string | null
+  parent_session_key?: string | null
   state: ClientSessionState
   effective_state: ClientSessionState
   progress_percent: number
@@ -126,13 +127,42 @@ export interface BudgetUpdatePayload {
 
 const base = '/client-sessions'
 
+export interface ClientCatalogItem {
+  key: string
+  display_name: string
+  aliases: string[]
+  base_command: string
+  capabilities: Record<string, unknown>
+  session_count: number
+}
+
+export interface ClientSessionListParams {
+  state?: string
+  client?: string
+  task_id?: number
+  project_id?: number
+  active_only?: boolean
+  include_ended?: boolean
+  limit?: number
+  offset?: number
+}
+
+/** 兼容既有引用：列表项 / 详情 / 列表响应别名。 */
+export type ClientSessionItem = ClientSession
+export type ClientSessionDetail = ClientSession
+export type ClientSessionListData = ClientSessionListResponse
+
 export const clientSessionsApi = {
-  list(params?: { state?: string; active_only?: boolean; include_ended?: boolean; limit?: number }) {
+  list(params: ClientSessionListParams = {}) {
     const qs = new URLSearchParams()
-    if (params?.state) qs.set('state', params.state)
-    if (params?.active_only) qs.set('active_only', '1')
-    if (params?.include_ended) qs.set('include_ended', '1')
-    if (params?.limit) qs.set('limit', String(params.limit))
+    if (params.state) qs.set('state', params.state)
+    if (params.client) qs.set('client', params.client)
+    if (params.task_id !== undefined) qs.set('task_id', String(params.task_id))
+    if (params.project_id !== undefined) qs.set('project_id', String(params.project_id))
+    if (params.active_only) qs.set('active_only', '1')
+    if (params.include_ended) qs.set('include_ended', '1')
+    if (params.limit) qs.set('limit', String(params.limit))
+    if (params.offset !== undefined) qs.set('offset', String(params.offset))
     const query = qs.toString()
     return apiClient.get<ClientSessionListResponse>(`${base}${query ? `?${query}` : ''}`)
   },
@@ -141,6 +171,14 @@ export const clientSessionsApi = {
     return apiClient.get<ClientSession>(
       `${base}/${encodeURIComponent(sessionKey)}?event_limit=${eventLimit}`
     )
+  },
+
+  detail(sessionKey: string, eventLimit = 50) {
+    return clientSessionsApi.get(sessionKey, eventLimit)
+  },
+
+  clients() {
+    return apiClient.get<{ items: ClientCatalogItem[] }>(`${base}/clients`)
   },
 
   listEvents(sessionKey: string, afterId = 0, limit = 200) {

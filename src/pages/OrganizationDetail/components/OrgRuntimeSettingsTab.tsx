@@ -61,7 +61,7 @@ export const OrgRuntimeSettingsTab = ({ organizationId, canManage = false }: Org
   const usagePercent = limit > 0 ? Math.min(100, Math.round((activeAgents / limit) * 100)) : 0
 
   return (
-    <div style={{ maxWidth: 720 }}>
+    <div style={{ width: '100%', minWidth: 0 }}>
       <Card loading={loading} title='多 Agent 编排与运行时配额' extra={
         canManage ? (
           <Button type='primary' loading={saving} onClick={handleSave}>保存设置</Button>

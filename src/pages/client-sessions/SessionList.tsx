@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Alert, Badge, Button, Card, Empty, Input, List, Segmented, Space, Tag, Typography } from 'antd'
 import { LaptopOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons'
 import type { ClientSession } from '../../api/clientSessions'
 import {
+  clientLabel,
   formatCost,
   formatTime,
   formatTokens,
@@ -60,7 +62,9 @@ const SessionList: React.FC<Props> = ({
       }
     >
       <Space direction="vertical" size={10} style={{ width: '100%' }}>
-        {error ? <Alert type="error" showIcon message={error} /> : null}
+        {error ? (
+          <Alert type="error" showIcon message="会话数据加载失败" description={error} />
+        ) : null}
         <Space wrap size={[4, 4]}>
           <Tag color="blue">活跃 {activeCount}</Tag>
           {Object.entries(summary || {}).map(([state, count]) => {
@@ -132,6 +136,16 @@ const SessionList: React.FC<Props> = ({
                       {s.cwd || s.session_key.slice(0, 18)}
                     </Text>
                     <Space size={8} wrap>
+                      <Tag color="blue" style={{ fontSize: 11 }}>{clientLabel(s.client)}</Tag>
+                      {s.task_id ? (
+                        <Link
+                          to={`/todo-for-ai/pages/tasks/${s.task_id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          style={{ fontSize: 12 }}
+                        >
+                          任务 #{s.task_id}
+                        </Link>
+                      ) : null}
                       <Text style={{ fontSize: 12 }}>Token {formatTokens(s.budget?.used_tokens || 0)}</Text>
                       <Text style={{ fontSize: 12 }}>费用 {formatCost(s.budget?.used_cost_usd || 0)}</Text>
                       {s.model ? <Tag style={{ fontSize: 11 }}>{s.model}</Tag> : null}

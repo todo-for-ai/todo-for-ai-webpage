@@ -3,6 +3,7 @@ import { Badge, Space, Tag, Typography } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import type { AgentActivityItem } from '../../../../api/agents'
 import { activityLevelStatus, formatDateTime } from '../detailTabs/shared'
+import { Tips } from '../../../../components/common/Tips'
 
 const { Text } = Typography
 
@@ -21,7 +22,12 @@ export function buildWorkspaceActivityColumns({
 }: BuildWorkspaceActivityColumnsParams): ColumnsType<AgentActivityItem> {
   return [
     {
-      title: tp('workspaceActivity.agent', { defaultValue: 'Agent' }),
+      title: (
+        <Space size={4}>
+          {tp('workspaceActivity.agent', { defaultValue: 'Agent' })}
+          <Tips content="产生该条活动记录的 Agent。" />
+        </Space>
+      ),
       key: 'agent',
       width: 220,
       render: (_, row) => (
@@ -32,28 +38,48 @@ export function buildWorkspaceActivityColumns({
       ),
     },
     {
-      title: tp('detail.activity.source', { defaultValue: 'Source' }),
+      title: (
+        <Space size={4}>
+          {tp('detail.activity.source', { defaultValue: 'Source' })}
+          <Tips term="activitySource" />
+        </Space>
+      ),
       dataIndex: 'source',
       key: 'source',
       width: 150,
       render: (value) => <Tag>{getActivitySourceLabel(value)}</Tag>,
     },
     {
-      title: tp('detail.activity.eventType', { defaultValue: 'Event Type' }),
+      title: (
+        <Space size={4}>
+          {tp('detail.activity.eventType', { defaultValue: 'Event Type' })}
+          <Tips content="事件的机器可读类型，例如 task.executed、agent.message 或 approval.requested。" />
+        </Space>
+      ),
       dataIndex: 'event_type',
       key: 'event_type',
       width: 220,
       render: (value) => <Text code>{value}</Text>,
     },
     {
-      title: tp('detail.activity.level', { defaultValue: 'Level' }),
+      title: (
+        <Space size={4}>
+          {tp('detail.activity.level', { defaultValue: 'Level' })}
+          <Tips term="eventLevel" />
+        </Space>
+      ),
       dataIndex: 'level',
       key: 'level',
       width: 100,
       render: (value) => <Badge status={activityLevelStatus[value] || 'default'} text={getActivityLevelLabel(value)} />,
     },
     {
-      title: tp('detail.activity.related', { defaultValue: 'Related' }),
+      title: (
+        <Space size={4}>
+          {tp('detail.activity.related', { defaultValue: 'Related' })}
+          <Tips content="该活动关联的任务、项目、运行批次（Run）或执行尝试（Attempt）编号。" />
+        </Space>
+      ),
       key: 'related',
       width: 250,
       render: (_, row) => (
@@ -74,7 +100,12 @@ export function buildWorkspaceActivityColumns({
       ),
     },
     {
-      title: tp('detail.activity.message', { defaultValue: 'Message' }),
+      title: (
+        <Space size={4}>
+          {tp('detail.activity.message', { defaultValue: 'Message' })}
+          <Tips content="活动摘要消息；如果该活动有风险评分，也会显示在消息下方。" />
+        </Space>
+      ),
       dataIndex: 'message',
       key: 'message',
       ellipsis: true,
@@ -88,7 +119,12 @@ export function buildWorkspaceActivityColumns({
       ),
     },
     {
-      title: tp('detail.activity.occurredAt', { defaultValue: 'Occurred At' }),
+      title: (
+        <Space size={4}>
+          {tp('detail.activity.occurredAt', { defaultValue: 'Occurred At' })}
+          <Tips content="活动发生的时间。" />
+        </Space>
+      ),
       dataIndex: 'occurred_at',
       key: 'occurred_at',
       width: 190,
