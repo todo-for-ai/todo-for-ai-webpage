@@ -153,7 +153,7 @@ const AuditTrail: React.FC<AuditTrailProps> = ({ workspaceId }) => {
       ),
     },
     {
-      title: <Tips label="级别" term="eventLevel" />,
+      title: <Tips label="级别" template="{{term:eventLevel}}" />,
       dataIndex: 'level',
       key: 'level',
       width: 100,
@@ -162,7 +162,7 @@ const AuditTrail: React.FC<AuditTrailProps> = ({ workspaceId }) => {
       ),
     },
     {
-      title: <Tips label="风险" term="riskScore" />,
+      title: <Tips label="风险" template="{{term:riskScore}}" />,
       dataIndex: 'risk_score',
       key: 'risk_score',
       width: 80,

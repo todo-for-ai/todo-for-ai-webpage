@@ -16,6 +16,7 @@
  *   ``` 多行代码 ```          → 块级代码
  *   **加粗** *斜体* `行内代码` [文本](链接)
  *   {{变量名}}               → 从 vars 中插值（支持字符串、数字或 ReactNode）
+ *   {{term:术语键名}}        → 从 common.json 的 glossary 解析术语（由 <Tips> 自动注入）
  *
  * 模板内容由 TipsTemplate 渲染，外层仍由 <Tips> 提供问号、label、tone、placement 等能力。
  */
@@ -42,7 +43,7 @@ export interface TipsTemplateProps {
 }
 
 const INLINE_PATTERN =
-  /(\{\{\s*[\w.-]+\s*\}\}|\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g
+  /(\{\{\s*[\w.:-]+\s*\}\}|\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g
 
 const SAFE_HREF = /^(https?:\/\/|mailto:|\/|#|\.{1,2}\/)/i
 
