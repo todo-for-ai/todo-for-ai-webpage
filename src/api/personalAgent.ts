@@ -311,6 +311,20 @@ class PersonalAgentApi {
     )
   }
 
+  /**
+   * 人工纠正一条记忆：只提交传入的字段，后端会把该条标记 human_edited
+   * 并重算去重键。记忆不存在/已遗忘/不属于当前账号 → 后端 404，这里透传报错。
+   */
+  async editMemory(
+    memoryId: number,
+    data: { title?: string; content?: string; kind?: string; confidence?: number }
+  ): Promise<{ memory: PersonalAgentMemory }> {
+    return apiClient.patch<{ memory: PersonalAgentMemory }>(
+      `/agents/personal/memories/${memoryId}`,
+      data
+    )
+  }
+
   async message(data: {
     content: string
     to_user_id?: number

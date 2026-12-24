@@ -143,6 +143,7 @@ export default function PersonalAgentPage() {
                 memories={pa.memories}
                 onAdd={pa.addMemory}
                 onForget={pa.forgetMemory}
+                onEdit={pa.editMemory}
                 onSearch={(query) => pa.searchMemories(query)}
               />
               <PeersCard
