@@ -6,6 +6,7 @@ import {
   Card,
   Input,
   List,
+  Select,
   Space,
   Tag,
   Typography,
@@ -19,10 +20,10 @@ import {
   BulbOutlined,
   ClockCircleOutlined,
   DeleteOutlined,
+  FileTextOutlined,
   MessageOutlined,
   PlusOutlined,
   RobotOutlined,
-  ThunderboltOutlined,
 } from '@ant-design/icons'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
@@ -31,6 +32,12 @@ import {
   type PersonalAgentChatStatus,
   type PersonalAgentConversation,
 } from '../api/personalAgent'
+import {
+  AttachmentTags,
+  MessageBubble,
+  type ChatAttachment,
+} from './personal-agent/MessageBubble'
+import { tasksApi } from '../api/tasks'
 
 const { Text } = Typography
 
@@ -79,6 +86,10 @@ export default function PersonalAgentChatPage() {
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
   const [loadingThread, setLoadingThread] = useState(false)
+  // 引用（附件）：从「我的任务」里挑一条带进来，助手就能围绕它回答
+  const [pickedTaskId, setPickedTaskId] = useState<number | null>(null)
+  const [taskOptions, setTaskOptions] = useState<Array<{ id: number; title: string; status: string }>>([])
+  const [attachments, setAttachments] = useState<ChatAttachment[]>([])
   const bottomRef = useRef<HTMLDivElement | null>(null)
 
   const loadConversations = useCallback(async () => {
@@ -108,6 +119,28 @@ export default function PersonalAgentChatPage() {
     void personalAgentApi.chatStatus().then(setStatus).catch(() => setStatus(null))
   }, [])
 
+  // 引用候选：用户自己的未完成任务（按截止日期靠前的优先，取前 30 条）
+  useEffect(() => {
+    let alive = true
+    void tasksApi
+      .getTasks({ per_page: 30, sort_by: 'due_date', sort_order: 'asc' })
+      .then((resp) => {
+        if (!alive) return
+        const rows = (resp.data || []) as Array<{ id: number; title: string; status: string }>
+        setTaskOptions(
+          rows
+            .filter((t) => !['done', 'cancelled', 'DONE', 'CANCELLED'].includes(String(t.status)))
+            .map((t) => ({ id: t.id, title: t.title, status: String(t.status) })),
+        )
+      })
+      .catch(() => {
+        if (alive) setTaskOptions([])
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+
   useEffect(() => {
     void loadConversations()
   }, [loadConversations])
@@ -132,6 +165,9 @@ export default function PersonalAgentChatPage() {
     if (!text || sending) return
     setSending(true)
     setDraft('')
+    const outgoing = attachments
+    setAttachments([])
+    setPickedTaskId(null)
     const tempId = -Date.now()
     const optimistic: PersonalAgentChatMessage = {
       id: tempId,
@@ -139,7 +175,7 @@ export default function PersonalAgentChatPage() {
       content: text,
       status: 'done',
       tool_calls: [],
-      metadata: {},
+      metadata: outgoing.length ? { attachments: outgoing } : {},
     }
     // 助手流式占位：整段结束后用落库消息替换（id 变成真实 id）
     const streamId = tempId - 1
@@ -157,7 +193,7 @@ export default function PersonalAgentChatPage() {
       setMessages((prev) => prev.map((m) => (m.id === streamId ? fn(m) : m)))
     try {
       await personalAgentApi.chatStream(
-        { text, conversation_id: activeId },
+        { text, conversation_id: activeId, ...(outgoing.length ? { attachments: outgoing } : {}) },
         {
           onDelta: (chunk) => patchStream((m) => ({ ...m, content: m.content + chunk })),
           onReasoning: (chunk) =>
@@ -182,8 +218,10 @@ export default function PersonalAgentChatPage() {
           })),
           onError: (msg) => {
             patchStream((m) => ({
-              ...m, status: 'failed',
+              ...m,
+              status: 'failed',
               content: m.content || `这次没能拿到回复：${msg}`,
+              metadata: { ...(m.metadata || {}), error: msg },
             }))
           },
         },
@@ -405,6 +443,59 @@ export default function PersonalAgentChatPage() {
           </Spin>
 
           <div style={{ marginTop: 12 }}>
+            <Space size={6} wrap style={{ marginBottom: 6 }}>
+              <Text type="secondary" style={{ fontSize: 12 }}>
+                引用
+              </Text>
+              <Select
+                size="small"
+                allowClear
+                showSearch
+                style={{ minWidth: 220, maxWidth: 360 }}
+                placeholder="挑一条我的任务带进来（可选）"
+                value={pickedTaskId ?? undefined}
+                optionFilterProp="label"
+                options={taskOptions.map((t) => ({
+                  value: t.id,
+                  label: `#${t.id} ${t.title}`,
+                }))}
+                onChange={(value?: number) => {
+                  if (!value) {
+                    setPickedTaskId(null)
+                    setAttachments((prev) => prev.filter((a) => a.type !== 'task'))
+                    return
+                  }
+                  const picked = taskOptions.find((t) => t.id === value)
+                  setPickedTaskId(value)
+                  setAttachments((prev) => [
+                    ...prev.filter((a) => a.type !== 'task'),
+                    {
+                      type: 'task',
+                      task_id: value,
+                      title: picked?.title,
+                      status: picked?.status,
+                    },
+                  ])
+                }}
+                disabled={sending}
+              />
+              {attachments.length ? (
+                <Tag
+                  icon={<FileTextOutlined />}
+                  closable
+                  onClose={() => {
+                    setAttachments([])
+                    setPickedTaskId(null)
+                  }}
+                  style={{ borderRadius: 4 }}
+                >
+                  已引用 {attachments.length} 项
+                </Tag>
+              ) : null}
+            </Space>
+            {attachments.length ? (
+              <AttachmentTags attachments={attachments} title="" />
+            ) : null}
             <Space.Compact style={{ width: '100%' }}>
               <Input.TextArea
                 value={draft}
@@ -438,118 +529,4 @@ export default function PersonalAgentChatPage() {
 
 function BellIcon() {
   return <ClockCircleOutlined />
-}
-
-function MessageBubble({ message }: { message: PersonalAgentChatMessage }) {
-  const isUser = message.role === 'user'
-  const failed = message.status === 'failed'
-  return (
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: isUser ? 'flex-end' : 'flex-start',
-        marginBottom: 12,
-      }}
-    >
-      {!isUser ? (
-        <Avatar size={30} icon={<RobotOutlined />} style={{ background: ACCENT, marginRight: 8, flexShrink: 0 }} />
-      ) : null}
-      <div style={{ maxWidth: '78%' }}>
-        {!isUser && message.reasoning ? (
-          <ReasoningTrace text={message.reasoning} live={message.status === 'pending'} />
-        ) : null}
-        <div
-          style={{
-            background: isUser ? ACCENT : failed ? '#fff2f0' : '#f5f5f5',
-            color: isUser ? '#fff' : failed ? '#cf1322' : 'inherit',
-            padding: '10px 14px',
-            borderRadius: 8,
-            whiteSpace: 'pre-wrap',
-            wordBreak: 'break-word',
-            border: failed ? '1px solid #ffccc7' : 'none',
-          }}
-        >
-          {message.content || (message.status === 'pending' ? '…' : '')}
-        </div>
-        {message.tool_calls?.length ? (
-          <ToolTrace calls={message.tool_calls} />
-        ) : null}
-        {!isUser ? (
-          <Text type="secondary" style={{ fontSize: 11 }}>
-            {message.model ? `${message.model} · ` : ''}
-            {message.tokens_in || message.tokens_out
-              ? `${message.tokens_in || 0}↑ ${message.tokens_out || 0}↓ · `
-              : ''}
-            {relativeTime(message.created_at)}
-          </Text>
-        ) : null}
-      </div>
-    </div>
-  )
-}
-
-/** 思考摘要：默认折叠，流式期间自动展开（「正在思考」）。 */
-function ReasoningTrace({ text, live }: { text: string; live: boolean }) {
-  const [open, setOpen] = useState(live)
-  useEffect(() => {
-    if (live) setOpen(true)
-  }, [live])
-  return (
-    <div style={{ marginBottom: 6 }}>
-      <Button
-        type="text"
-        size="small"
-        icon={<BulbOutlined />}
-        onClick={() => setOpen((v) => !v)}
-        style={{ paddingInline: 0, color: '#8c8c8c', fontSize: 12 }}
-      >
-        {live ? '正在思考…' : `思考过程（${text.length} 字）`}
-      </Button>
-      {open ? (
-        <div
-          style={{
-            background: '#fafafa',
-            border: '1px dashed #d9d9d9',
-            borderRadius: 6,
-            padding: '6px 10px',
-            color: '#595959',
-            fontSize: 12,
-            whiteSpace: 'pre-wrap',
-            maxHeight: 160,
-            overflowY: 'auto',
-          }}
-        >
-          {text}
-        </div>
-      ) : null}
-    </div>
-  )
-}
-
-function ToolTrace({ calls }: { calls: PersonalAgentChatMessage['tool_calls'] }) {
-  return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
-      {calls.map((call, index) => {
-        const ok = call.status === 'ok'
-        return (
-          <Tooltip
-            key={`${call.call_id || index}`}
-            title={
-              <div style={{ maxWidth: 360, whiteSpace: 'pre-wrap' }}>
-                {call.error ? `错误：${call.error}` : call.result || '执行中'}
-              </div>
-            }
-          >
-            <Tag
-              color={ok ? 'green' : call.status === 'error' ? 'red' : 'default'}
-              style={{ borderRadius: 4, cursor: 'default', marginInlineEnd: 0 }}
-              icon={<ThunderboltOutlined />}
-            >
-              {call.name}
-            </Tag>
-          </Tooltip>
-        )
-      })}
-    </div>
-  )
 }
