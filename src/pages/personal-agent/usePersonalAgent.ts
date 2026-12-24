@@ -149,6 +149,16 @@ export function usePersonalAgent() {
     await Promise.all([loadMemories(), loadContext()])
   }, [loadContext, loadMemories])
 
+  const editMemory = useCallback(async (
+    memoryId: number,
+    data: { title?: string; content?: string; kind?: string },
+  ) => {
+    const result = await personalAgentApi.editMemory(memoryId, data)
+    message.success('记忆已更新')
+    await Promise.all([loadMemories(), loadContext()])
+    return result
+  }, [loadContext, loadMemories])
+
   const sendMessage = useCallback(async (toUserId: number, content: string, taskId?: number) => {
     const result = await personalAgentApi.message({
       to_user_id: toUserId,
@@ -240,6 +250,7 @@ export function usePersonalAgent() {
     updateProfile,
     addMemory,
     forgetMemory,
+    editMemory,
     sendMessage,
     createDelegation,
     decideDelegation,
