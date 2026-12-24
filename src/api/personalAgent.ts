@@ -179,6 +179,30 @@ export interface PersonalAgentToolCall {
   error?: string | null
 }
 
+/**
+ * 聊天时挂上的引用（任务/链接/文件/文本）。
+ *
+ * 字段与后端 ``personal_agent.platform.chat_service.attachments_as_context``
+ * 的识别口径一致，缺字段时按「有 task_id 当任务、有 url 当链接」推断。
+ */
+export interface PersonalAgentChatAttachment {
+  type?: 'task' | 'link' | 'file' | 'text' | string
+  kind?: string
+  /** 任务引用 */
+  id?: number | null
+  task_id?: number | null
+  title?: string | null
+  status?: string | null
+  /** 链接 / 文件 */
+  url?: string | null
+  href?: string | null
+  name?: string | null
+  path?: string | null
+  /** 正文 / 摘录 */
+  content?: string | null
+  text?: string | null
+}
+
 export interface PersonalAgentChatMessage {
   id: number
   conversation_id?: number | null
@@ -209,8 +233,7 @@ export interface PersonalAgentConversation {
   metadata: Record<string, unknown>
 }
 
-export interface PersonalAgentChatReply {
-  conversation: PersonalAgentConversation
+export interface PersonalAgentChatReply {  conversation: PersonalAgentConversation
   user_message: PersonalAgentChatMessage
   assistant_message: PersonalAgentChatMessage
 }
@@ -285,6 +308,20 @@ class PersonalAgentApi {
   async forgetMemory(memoryId: number): Promise<{ id: number; forgotten: boolean }> {
     return apiClient.delete<{ id: number; forgotten: boolean }>(
       `/agents/personal/memories/${memoryId}`
+    )
+  }
+
+  /**
+   * 人工纠正一条记忆：只提交传入的字段，后端会把该条标记 human_edited
+   * 并重算去重键。记忆不存在/已遗忘/不属于当前账号 → 后端 404，这里透传报错。
+   */
+  async editMemory(
+    memoryId: number,
+    data: { title?: string; content?: string; kind?: string; confidence?: number }
+  ): Promise<{ memory: PersonalAgentMemory }> {
+    return apiClient.patch<{ memory: PersonalAgentMemory }>(
+      `/agents/personal/memories/${memoryId}`,
+      data
     )
   }
 
@@ -424,6 +461,7 @@ class PersonalAgentApi {
     conversation_id?: number
     task_id?: number
     project_id?: number
+    attachments?: PersonalAgentChatAttachment[]
     with_tools?: boolean
   }): Promise<PersonalAgentChatReply> {
     return apiClient.post<PersonalAgentChatReply>('/agents/personal/chat', data)
@@ -440,7 +478,15 @@ class PersonalAgentApi {
    * 回调在解析过程中同步触发；``done`` 事件或流结束时 resolve。
    */
   async chatStream(
-    body: { text: string; conversation_id?: number; task_id?: number; project_id?: number; with_tools?: boolean },
+    body: {
+      text: string
+      conversation_id?: number
+      task_id?: number
+      project_id?: number
+      /** 引用（任务/链接/文件/文本）：后端把它们压进 prompt 上下文 */
+      attachments?: PersonalAgentChatAttachment[]
+      with_tools?: boolean
+    },
     handlers: {
       onDelta?: (text: string) => void
       onReasoning?: (text: string) => void
