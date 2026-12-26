@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Alert,
   Avatar,
+  Badge,
   Button,
   Card,
   Input,
@@ -37,6 +38,7 @@ import {
   MessageBubble,
   type ChatAttachment,
 } from './personal-agent/MessageBubble'
+import PushStatusBar from './personal-agent/PushStatusBar'
 import { tasksApi } from '../api/tasks'
 
 const { Text } = Typography
@@ -145,9 +147,25 @@ export default function PersonalAgentChatPage() {
     void loadConversations()
   }, [loadConversations])
 
+  const markRead = useCallback(async (id: number) => {
+    try {
+      await personalAgentApi.markConversationRead(id)
+      await loadConversations()
+    } catch {
+      // 置读失败不阻塞阅读：下次打开或刷新再补
+    }
+  }, [loadConversations])
+
   useEffect(() => {
     if (activeId) void loadMessages(activeId)
   }, [activeId, loadMessages])
+
+  // 打开会话即置读（同页点击与刷新/直链走同一条路径），清掉未读角标。
+  // 水位在服务端，重复调用是幂等取 max，不会把已读推回更早的位置。
+  useEffect(() => {
+    if (!activeId) return
+    void markRead(activeId)
+  }, [activeId, markRead])
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
@@ -344,7 +362,11 @@ export default function PersonalAgentChatPage() {
                   ]}
                 >
                   <List.Item.Meta
-                    avatar={<Avatar size={32} icon={conv.kind === 'digest' ? <BellIcon /> : <MessageOutlined />} />}
+                    avatar={
+                      <Badge count={conv.unread || 0} size="small" overflowCount={9}>
+                        <Avatar size={32} icon={conv.kind === 'digest' ? <BellIcon /> : <MessageOutlined />} />
+                      </Badge>
+                    }
                     title={
                       <Space size={6}>
                         <Text ellipsis style={{ maxWidth: 150 }}>
@@ -382,6 +404,8 @@ export default function PersonalAgentChatPage() {
         {!status?.configured ? (
           <Alert type="warning" showIcon message="助手还没有接上模型" description={modelHint} />
         ) : null}
+
+        <PushStatusBar onOpenConversation={openConversation} onSaved={() => void loadConversations()} />
 
         <Card
           title={
