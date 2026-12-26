@@ -24,6 +24,36 @@ export interface PersonalAgentAgentSummary {
   capabilities?: string[]
 }
 
+/** 主动推送的生效视图（GET /agents/personal/push 与 /push/history 都带这个）。 */
+export interface PersonalAgentPushSettings {
+  /** 用户设置里的开关（≠ 实际会推；见 effective） */
+  enabled: boolean
+  interval_minutes: number
+  /** 调度线程是否在本进程里跑着 */
+  scheduler_running: boolean
+  /** 真正会推 = 用户开着 且 线程在跑 */
+  effective: boolean
+  last_push_at?: string | null
+}
+
+/** 一条主动推送（digest 日报 / 到点提醒）。 */
+export interface PersonalAgentPushHistoryItem {
+  id: number
+  kind: 'digest' | 'reminder' | string
+  conversation_id?: number | null
+  created_at?: string | null
+  summary: string
+  signature?: string | null
+  read: boolean
+}
+
+export interface PersonalAgentPushHistory {
+  items: PersonalAgentPushHistoryItem[]
+  total: number
+  unread: number
+  push: PersonalAgentPushSettings
+}
+
 export interface PersonalAgentProfile {
   id: number
   user_id: number
@@ -45,6 +75,8 @@ export interface PersonalAgentProfile {
   created?: boolean
   agent?: PersonalAgentAgentSummary
   owner?: PersonalAgentOwner
+  /** 主动推送生效视图（后端 GET /agents/personal 一并返回） */
+  push?: PersonalAgentPushSettings
 }
 
 export interface UpdatePersonalAgentInput {
@@ -469,6 +501,30 @@ class PersonalAgentApi {
 
   async digest(force = false): Promise<{ pushed: boolean } & Partial<PersonalAgentChatReply>> {
     return apiClient.post('/agents/personal/chat/digest', { force })
+  }
+
+  // ── 主动推送可观测 ─────────────────────────────────────────────
+  /** 当前用户的推送生效视图（开关 / 间隔 / 线程是否在跑 / 上次推送时间）。 */
+  async getPush(): Promise<PersonalAgentPushSettings> {
+    return apiClient.get<PersonalAgentPushSettings>('/agents/personal/push')
+  }
+
+  /** 最近 N 条主动推送（digest 日报 + 到点提醒），只含本人的。 */
+  async getPushHistory(limit = 20): Promise<PersonalAgentPushHistory> {
+    return apiClient.get<PersonalAgentPushHistory>(
+      `/agents/personal/push/history${buildQuery({ limit })}`
+    )
+  }
+
+  /** 置读：把会话已读水位推到最新（或指定消息），清掉未读角标。 */
+  async markConversationRead(
+    conversationId: number,
+    messageId?: number,
+  ): Promise<{ conversation_id: number; last_read_message_id: number; unread: number }> {
+    return apiClient.post(
+      `/agents/personal/conversations/${conversationId}/read`,
+      messageId === undefined ? {} : { message_id: messageId },
+    )
   }
 
   /**
