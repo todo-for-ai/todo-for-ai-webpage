@@ -149,7 +149,9 @@ export function PaletteSwitcher() {
           // 这个触发器退回文档流，变成页脚上方一条横贯整页的黑条
           position: 'fixed',
           left: 12,
-          bottom: 14,
+          // 浮层统一让出页脚：页脚高度由 --px-footer-reserve 声明，
+          // 触发器坐在页脚上边缘之上的 14px 处，任何视口都不会压住版权行
+          bottom: 'calc(var(--px-footer-reserve, 64px) + 14px)',
           zIndex: 900,
           display: 'flex',
           alignItems: 'center',

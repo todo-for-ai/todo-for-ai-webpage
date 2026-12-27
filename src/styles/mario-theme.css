@@ -28,6 +28,12 @@
   --mario-red-solid: #e52521;   /* 主按钮实心底（super-mario 的实算结果） */
   --mario-gold-solid: #fbd000;
   --mario-green-dark: #2e7d32;
+  /*
+   * 页脚占位高度：右下角社群球与左下角色板切换器是 fixed 浮层，
+   * 必须坐在页脚之上而不是压住版权文字。页脚自身 padding 由
+   * Footer.css 按断点收缩，这里给出每个断点实际的页脚高度。
+   */
+  --px-footer-reserve: 70px;
   --mario-blue: #049cd8;     /* 马里奥蓝（信息/链接） */
   --mario-brick: #c84c0c;    /* 砖块橙（少量点缀） */
   --mario-black: #1f2430;    /* 墨色（文字/描边，深灰蓝非纯黑） */

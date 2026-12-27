@@ -1,7 +1,9 @@
 /* WeChat Group Widget Styles */
 .wechat-group-widget {
   position: fixed;
-  bottom: 20px;
+  /* 坐在页脚之上：页脚高度由 --px-footer-reserve 按断点声明，
+     之前写死 bottom:20px 会直接压住页脚版权行（1440/1024/390 实测均相交） */
+  bottom: calc(var(--px-footer-reserve, 70px) + 12px);
   right: 20px;
   z-index: 1000;
   cursor: pointer;
@@ -130,7 +132,7 @@
 /* Responsive Design */
 @media (max-width: 768px) {
   .wechat-group-widget {
-    bottom: 15px;
+    bottom: calc(var(--px-footer-reserve, 64px) + 12px);
     right: 15px;
   }
   

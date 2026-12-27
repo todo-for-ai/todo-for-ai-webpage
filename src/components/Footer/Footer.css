@@ -3,6 +3,20 @@
   flex-shrink: 0; /* 防止页脚被压缩 */
 }
 
+/* 页脚实际高度按断点递减（padding/font-size 在下面的媒体查询里收缩），
+   供 fixed 浮层（社群球、色板切换器）计算避开页脚的 bottom 偏移。 */
+@media (max-width: 768px) {
+  :root {
+    --px-footer-reserve: 64px;
+  }
+}
+
+@media (max-width: 576px) {
+  :root {
+    --px-footer-reserve: 56px;
+  }
+}
+
 .footer-content {
   display: flex;
   flex-direction: column;
