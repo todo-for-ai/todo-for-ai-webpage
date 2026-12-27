@@ -1,12 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ConfigProvider } from 'antd'
 import './index.css'
 import './styles/flat-design.css' // 全局扁平化样式
+import './styles/mario-theme.css' // 皮肤变量缺省（:root）与全局组件皮肤规则
 import './i18n' // 初始化i18n
 import App from './App.tsx'
 import { LanguageProvider } from './contexts/LanguageContext'
 import { loadGAScript } from './utils/analytics'
+import { ThemeBridge } from './theme/ThemeBridge'
 
 // 初始化Google Analytics
 loadGAScript().catch(error => {
@@ -16,52 +17,9 @@ loadGAScript().catch(error => {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <LanguageProvider>
-      <ConfigProvider
-        theme={{
-          token: {
-            colorPrimary: '#00b96b',
-            colorInfo: '#00b96b',
-            colorSuccess: '#52c41a',
-            colorLink: '#00b96b',
-            borderRadius: 4,
-            fontSize: 14,
-            boxShadow: 'none',
-            boxShadowSecondary: 'none',
-          },
-          components: {
-            Layout: {
-              headerBg: '#fff',
-              siderBg: '#fff',
-            },
-            Button: {
-              borderRadius: 4,
-              boxShadow: 'none',
-              primaryShadow: 'none',
-            },
-            Card: {
-              borderRadius: 6,
-              boxShadow: 'none',
-            },
-            Table: {
-              borderRadius: 6,
-            },
-            Input: {
-              borderRadius: 4,
-            },
-            Select: {
-              borderRadius: 4,
-            },
-            Tag: {
-              borderRadius: 4,
-            },
-            Pagination: {
-              borderRadius: 4,
-            },
-          },
-        }}
-      >
+      <ThemeBridge>
         <App />
-      </ConfigProvider>
+      </ThemeBridge>
     </LanguageProvider>
   </StrictMode>,
 )

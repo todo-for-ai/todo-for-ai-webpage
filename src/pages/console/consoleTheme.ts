@@ -5,8 +5,11 @@
  */
 
 export const CONSOLE_TOKENS = {
-  accent: '#00b96b',
-  accentHover: '#23b888',
+  // 主行动色：管道绿 #349439 上白字只有 3.86:1（低于 WCAG AA 4.5），
+  // 压深到 #2e7d32（= --mario-green-dark）后 5.13:1，深色工作台里也压得住。
+  accent: 'var(--mario-green-dark, #2e7d32)',
+  // 悬停保持白字 >=4.5（#2b7a2e 白字 5.35:1），只比主色亮一档
+  accentHover: '#2b7a2e',
   accentDim: '#95de64',
   blue: '#1668dc',
   info: '#69b1ff',
@@ -45,12 +48,12 @@ export const CONSOLE_SCOPE_CSS = `
 .tfai-console ::-webkit-scrollbar-thumb { background: #34363b; border-radius: 5px; border: 2px solid transparent; background-clip: content-box; }
 .tfai-console ::-webkit-scrollbar-thumb:hover { background-color: #43464c; background-clip: content-box; }
 .tfai-console ::-webkit-scrollbar-track { background: transparent; }
-.tfai-console ::selection { background: rgba(0, 185, 107, 0.30); }
+.tfai-console ::selection { background: color-mix(in srgb, var(--mario-green, #349439) 30%, transparent); }
 /* 任务项 hover（inline style 无法表达 :hover） */
 .tfai-console .console-task-item:hover { background: rgba(255, 255, 255, 0.04); }
 /* 输入壳：聚焦时整行一圈主色描边 */
 .tfai-console .console-input-shell { transition: box-shadow 0.15s ease, background 0.15s ease; }
-.tfai-console .console-input-shell:focus-within { box-shadow: 0 0 0 1px rgba(0, 185, 107, 0.45); background: rgba(0, 185, 107, 0.04); }
+.tfai-console .console-input-shell:focus-within { box-shadow: 0 0 0 1px color-mix(in srgb, var(--mario-green, #349439) 45%, transparent); background: color-mix(in srgb, var(--mario-green, #349439) 4%, transparent); }
 /* 附件行 hover */
 .tfai-console .console-attachment:hover { background: #26282c; }
 @keyframes tfai-pulse {

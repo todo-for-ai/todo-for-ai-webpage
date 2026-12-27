@@ -116,7 +116,7 @@ const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({
             ✅ {tp('heatmap.tooltip.taskCompleted')}: <span style={{ fontWeight: 'bold' }}>{day.task_completed_count}</span>
           </div>
           <div style={{ marginTop: '6px', paddingTop: '6px', borderTop: '1px solid #eee' }}>
-            {tp('heatmap.tooltip.totalActivity')}: <span style={{ fontWeight: 'bold', color: '#00b96b' }}>{day.count}</span>
+            {tp('heatmap.tooltip.totalActivity')}: <span style={{ fontWeight: 'bold', color: 'var(--mario-green, #349439)' }}>{day.count}</span>
           </div>
           {day.first_activity_at && (
             <div style={{ marginTop: '4px', fontSize: '11px', color: '#666' }}>
@@ -360,7 +360,7 @@ const ActivityHeatmap: React.FC<ActivityHeatmapProps> = ({
                             }}
                             onMouseEnter={(e) => {
                               e.currentTarget.style.transform = 'scale(1.1)'
-                              e.currentTarget.style.borderColor = '#00b96b'
+                              e.currentTarget.style.borderColor = 'var(--mario-green, #349439)'
                             }}
                             onMouseLeave={(e) => {
                               e.currentTarget.style.transform = 'scale(1)'

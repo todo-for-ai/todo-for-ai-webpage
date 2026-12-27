@@ -143,7 +143,7 @@ export function useOrganizationDetailDerived(data: DataHook) {
     const total = memberStats.total || 0
     const getWidth = (value: number) => (total > 0 ? `${(value / total) * 100}%` : '0%')
     return [
-      { key: 'human', width: getWidth(memberStats.humanActive), color: '#00b96b' },
+      { key: 'human', width: getWidth(memberStats.humanActive), color: 'var(--mario-green, #349439)' },
       { key: 'ai', width: getWidth(memberStats.aiActive), color: '#52c41a' },
       { key: 'invited', width: getWidth(memberStats.invited), color: '#faad14' },
     ]
@@ -153,7 +153,7 @@ export function useOrganizationDetailDerived(data: DataHook) {
     const total = projectStats.total || 0
     const getWidth = (value: number) => (total > 0 ? `${(value / total) * 100}%` : '0%')
     return [
-      { key: 'active', width: getWidth(projectStats.active), color: '#00b96b' },
+      { key: 'active', width: getWidth(projectStats.active), color: 'var(--mario-green, #349439)' },
       { key: 'archived', width: getWidth(projectStats.archived), color: '#bfbfbf' },
       { key: 'deleted', width: getWidth(projectStats.deleted), color: '#ff7875' },
     ]

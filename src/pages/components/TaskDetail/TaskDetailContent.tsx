@@ -153,8 +153,8 @@ export const TaskDetailContent: React.FC<TaskDetailContentProps> = ({
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: '16px' }}>
-      <div style={{ flex: 3 }}>
+      <div className="task-detail-cols" style={{ display: 'flex', gap: '16px' }}>
+      <div className="task-detail-col-main" style={{ flex: 3, minWidth: 0 }}>
         <Card title={tp('content.title')} style={{ marginBottom: '16px' }}>
           <div className="markdown-content">
             {doc.body.trim() ? (
@@ -179,7 +179,7 @@ export const TaskDetailContent: React.FC<TaskDetailContentProps> = ({
         {/* 任务对话线程已并入顶部交互终端（历史对话入口在终端工具栏） */}
       </div>
 
-      <div style={{ flex: 2 }}>
+      <div className="task-detail-col-side" style={{ flex: 2, minWidth: 0 }}>
         {(() => {
           const origin = parseFederationOrigin(task.tags)
           if (!origin) return null

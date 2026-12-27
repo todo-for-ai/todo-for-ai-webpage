@@ -47,8 +47,8 @@ export const TaskDetailHeader: React.FC<TaskDetailHeaderProps> = ({
       </Breadcrumb>
 
       <Card style={{ marginBottom: '16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <div className="page-header-flex">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap', minWidth: 0 }}>
             <Button
               type="default"
               icon={<ArrowLeftOutlined />}
@@ -56,7 +56,7 @@ export const TaskDetailHeader: React.FC<TaskDetailHeaderProps> = ({
             >
               {tp('navigation.backToProject')}
             </Button>
-            <Title level={2} style={{ margin: 0 }}>
+            <Title level={2} style={{ margin: 0, minWidth: 0, overflowWrap: 'anywhere' }}>
               {task?.title || tp('taskInfo.loading')}
             </Title>
             {task?.status && (
@@ -71,7 +71,7 @@ export const TaskDetailHeader: React.FC<TaskDetailHeaderProps> = ({
               </Tag>
             )}
           </div>
-          <Space>
+          <Space wrap>
             <Button icon={<ReloadOutlined />} onClick={onRefresh}>
               {tp('actions.refresh')}
             </Button>

@@ -20,7 +20,7 @@
 }
 
 .pd-context-header__org-link {
-  color: #00b96b;
+  color: var(--mario-green, #349439);
   cursor: pointer;
   max-width: 220px;
   overflow: hidden;
@@ -84,7 +84,7 @@
 }
 
 .pd-activity__stat-value--running {
-  color: #00b96b;
+  color: var(--mario-green, #349439);
 }
 
 .pd-activity__stat-value--failed {
@@ -127,7 +127,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #00b96b;
+  background: var(--mario-green, #349439);
   animation: pd-pulse 1.2s ease-in-out infinite;
 }
 

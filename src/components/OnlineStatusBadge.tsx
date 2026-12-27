@@ -29,7 +29,7 @@ export default function OnlineStatusBadge({ lastActiveAt, userName, size = 'defa
   return (
     <Tooltip title={`${userName || '用户'}: ${statusText}`}>
       <Badge status={online ? 'success' : 'default'} style={{ marginRight: 4 }} />
-      {size !== 'small' && <span style={{ fontSize: 12, color: online ? '#00b96b' : '#999' }}>{statusText}</span>}
+      {size !== 'small' && <span style={{ fontSize: 12, color: online ? 'var(--mario-green, #349439)' : '#999' }}>{statusText}</span>}
     </Tooltip>
   )
 }

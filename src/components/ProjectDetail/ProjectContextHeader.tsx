@@ -47,7 +47,7 @@ export function ProjectContextHeader({ project, overview, onOpenTab, actions }: 
             {tc('actions.back')}
           </Button>
           <span className="pd-context-header__divider">|</span>
-          <HomeOutlined style={{ color: '#00b96b' }} />
+          <HomeOutlined style={{ color: 'var(--mario-green, #349439)' }} />
           {organization && (
             <>
               <a

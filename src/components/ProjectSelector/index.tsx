@@ -169,7 +169,7 @@ const ProjectSelector: React.FC<ProjectSelectorProps> = ({
                 width: '12px',
                 height: '12px',
                 borderRadius: '2px',
-                backgroundColor: project.color || '#00b96b',
+                backgroundColor: project.color || 'var(--mario-green, #349439)',
                 flexShrink: 0
               }}
             />
@@ -230,7 +230,7 @@ const ProjectSelector: React.FC<ProjectSelectorProps> = ({
             width: '12px',
             height: '12px',
             borderRadius: '2px',
-            backgroundColor: project.color || '#00b96b',
+            backgroundColor: project.color || 'var(--mario-green, #349439)',
             flexShrink: 0
           }}
         />

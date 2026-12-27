@@ -220,7 +220,7 @@ const OrganizationDetail = () => {
               </div>
               <div className="org-summary__legend">
                 <span className="org-summary__legend-item">
-                  <span className="org-summary__dot" style={{ background: '#00b96b' }} />
+                  <span className="org-summary__dot" style={{ background: 'var(--mario-green, #349439)' }} />
                   {tp('detail.stats.humanMembers')} {formatNumber(membersLoading ? undefined : memberStats.humanActive)}
                 </span>
                 <span className="org-summary__legend-item">
@@ -252,7 +252,7 @@ const OrganizationDetail = () => {
               </div>
               <div className="org-summary__legend">
                 <span className="org-summary__legend-item">
-                  <span className="org-summary__dot" style={{ background: '#00b96b' }} />
+                  <span className="org-summary__dot" style={{ background: 'var(--mario-green, #349439)' }} />
                   {tp('detail.stats.projectsActive')} {formatNumber(projectsLoading ? undefined : projectStats.active)}
                 </span>
                 <span className="org-summary__legend-item">

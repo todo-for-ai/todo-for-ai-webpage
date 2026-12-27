@@ -1,7 +1,9 @@
 /* Telegram Group Widget Styles */
 .telegram-group-widget {
   position: fixed;
-  bottom: 20px;
+  /* 坐在页脚之上：页脚高度由 --px-footer-reserve 按断点声明，
+     之前写死 bottom:20px 会直接压住页脚版权行（1440/1024/390 实测均相交） */
+  bottom: calc(var(--px-footer-reserve, 70px) + 12px);
   right: 20px;
   z-index: 1000;
   cursor: pointer;
@@ -14,7 +16,7 @@
   background: #0088cc;
   color: white;
   padding: 12px 16px;
-  border-radius: 25px;
+  border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 136, 204, 0.3);
   transition: all 0.3s ease;
   font-size: 14px;
@@ -42,7 +44,7 @@
   right: 0;
   margin-bottom: 10px;
   background: white;
-  border-radius: 12px;
+  border-radius: 8px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
   border: 1px solid #e8e8e8;
   overflow: hidden;
@@ -163,7 +165,7 @@
 /* Responsive Design */
 @media (max-width: 768px) {
   .telegram-group-widget {
-    bottom: 15px;
+    bottom: calc(var(--px-footer-reserve, 64px) + 12px);
     right: 15px;
   }
   

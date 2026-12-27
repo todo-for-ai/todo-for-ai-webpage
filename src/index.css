@@ -14,8 +14,14 @@ body {
     'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-size: 14px;
   line-height: 1.5715;
-  color: rgba(0, 0, 0, 0.88);
-  background-color: #f5f5f5;
+  /*
+   * 底色/墨色只由皮肤令牌驱动（styles/mario-theme.css 的 :root 缺省 +
+   * theme/palettes.ts 运行时覆盖）。此前这里写死 #f5f5f5 与 rgba(0,0,0,0.88)：
+   * 一旦切到深色皮肤，文档底色仍是浅灰，滚动回弹/短页面露出的底部一片灰白，
+   * 与面板深色断层。回退值即默认超级马里奥皮肤，未加载皮肤样式时视觉等价。
+   */
+  color: var(--mario-black, #1f2430);
+  background-color: var(--mario-sky, #eef6ff);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -25,19 +31,20 @@ body {
   min-height: 100vh;
 }
 
-/* 链接样式 */
+/* 链接样式：链接色走皮肤「信息/链接」槽位（马里奥蓝），不再写死旧主色绿 */
 a {
-  color: #00b96b;
+  color: var(--mario-blue, #049cd8);
   text-decoration: none;
   transition: color 0.3s;
 }
 
 a:hover {
-  color: #3cc884;
+  color: var(--mario-green-dark, #2e7d32);
 }
 
 a:active {
-  color: #009957;
+  color: var(--mario-blue, #049cd8);
+  filter: brightness(0.9);
 }
 
 /* 滚动条样式 */
@@ -151,8 +158,8 @@ a:active {
 }
 
 .user-avatar-container:hover {
-  background-color: #f5f5f5;
-  /* 对比原则：悬停状态突出显示 */
+  background-color: color-mix(in srgb, var(--mario-black, #1f2430) 6%, transparent);
+  /* 对比原则：悬停状态突出显示（墨色低透明度叠加，深浅皮肤通用） */
 }
 
 .user-info {
@@ -185,7 +192,7 @@ a:active {
 }
 
 .app-content {
-  background: #f5f5f5;
+  background: var(--mario-sky, #eef6ff);
   min-height: calc(100vh - 64px);
 }
 
@@ -237,7 +244,7 @@ a:active {
 
 /* 看板样式 */
 .kanban-board {
-  background-color: #f5f5f5;
+  background-color: var(--mario-sky, #eef6ff);
   min-height: 100vh;
 }
 
@@ -273,7 +280,7 @@ a:active {
 .kanban-card:hover {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   transform: translateY(-1px);
-  border-color: #00b96b;
+  border-color: var(--mario-blue, #049cd8);
 }
 
 .kanban-card.dragging {
@@ -311,12 +318,12 @@ a:active {
 }
 
 .kanban-drop-indicator {
-  background-color: rgba(0, 185, 107, 0.1);
-  border: 2px dashed #00b96b;
+  background-color: color-mix(in srgb, var(--mario-blue, #049cd8) 10%, transparent);
+  border: 2px dashed var(--mario-blue, #049cd8);
   border-radius: 6px;
   padding: 20px;
   text-align: center;
-  color: #00b96b;
+  color: var(--mario-blue, #049cd8);
   font-weight: 500;
   margin: 8px 0;
 }
@@ -325,7 +332,7 @@ a:active {
 .kanban-drag-overlay {
   transform: rotate(5deg);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-  border: 1px solid #00b96b;
+  border: 1px solid var(--mario-blue, #049cd8);
 }
 
 /* 响应式看板 */
@@ -395,11 +402,11 @@ a:active {
 
 /* 项目卡片样式 */
 .project-card {
-  border: 1px solid #d9d9d9;
-  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--mario-black, #1f2430) 14%, transparent);
+  border-radius: 8px; /* 仓库约束：卡片圆角 ≤8px */
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   height: 140px;
-  background: #ffffff;
+  background: var(--mario-white, #ffffff);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.1);
   position: relative;
   overflow: hidden;
@@ -412,14 +419,14 @@ a:active {
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, #00b96b, #52c41a);
+  background: var(--mario-blue, #049cd8);
   opacity: 0;
   transition: opacity 0.3s ease;
 }
 
 .project-card:hover {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.08);
-  border-color: #00b96b;
+  border-color: var(--mario-blue, #049cd8);
   transform: translateY(-4px);
 }
 
@@ -451,4 +458,146 @@ a:active {
   .page-container {
     padding: 12px 10px;
   }
+}
+
+/*
+ * 窄屏响应式（≤768px）—— 共享外壳兜底，避免逐页打补丁：
+ * - 页头 flex-between 的标题 + 操作按钮在窄屏改纵向排列，否则右侧 antd Space
+ *   不换行会把文档宽撑出视口（projects / agent-collaboration / tasks 实测 1026px）。
+ * - 表格容器兜底横向滚动：antd Table 不传 scroll.x 时 table 取内容最小宽并越出
+ *   .ant-table-content（organizations 1260px、site-federation 670px），这里给滚动容器
+ *   设置 max-width:100% 由它兜住，页面文档宽不再被表格撑大。
+ * - 分页在窄屏允许换行（total + 页码 + 跳页挤在一行同样会外溢）。
+ */
+@media (max-width: 768px) {
+  .flex-between {
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .page-header .flex-between > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .page-header .flex-between .ant-space,
+  .page-header .flex-between .ant-space-item {
+    max-width: 100%;
+  }
+
+  .page-header .flex-between .ant-space {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .ant-table-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  /*
+   * 卡片标题栏兜底：antd 的 .ant-card-head-wrapper 是 flex nowrap，
+   * 标题 + extra（搜索/筛选/操作按钮）在窄屏不换行，实测把 agent-collaboration
+   * 撑到 1092px、任务详情撑到 583px。让标题栏与 extra 内 Space 可换行并限宽。
+   */
+  .ant-card-head-wrapper {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .ant-card-head-wrapper .ant-card-head-title {
+    min-width: 0;
+  }
+
+  .ant-card-extra {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .ant-card-extra .ant-space,
+  .ant-card-extra .ant-space-item {
+    max-width: 100%;
+  }
+
+  .ant-card-extra .ant-space {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .ant-card-extra .ant-input-search,
+  .ant-card-extra .ant-select {
+    max-width: 100%;
+  }
+}
+
+/*
+ * 页头工具条（标题 + 一排操作按钮）共享类：
+ * 页面里用 inline style 拼的「标题 + Space(很多按钮)」在窄屏不换行，
+ * 会把文档宽撑到 1092px（agents 顶部工具条实测）。统一走这个类，窄屏自动换行。
+ */
+.page-header-flex {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 100%;
+}
+
+.page-header-flex > .ant-space {
+  flex-wrap: wrap;
+  row-gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .page-header-flex {
+    align-items: flex-start;
+  }
+
+  .page-header-flex > .ant-space,
+  .page-header-flex > .ant-space > .ant-space-item {
+    max-width: 100%;
+  }
+}
+
+/* 个人助手对话页：左右分栏在窄屏改为上下堆叠（左栏固定 300px 会把右栏挤到 48px 并外溢） */
+.agent-chat-layout {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .agent-chat-layout {
+    flex-direction: column !important;
+    padding: 12px !important;
+  }
+
+  .agent-chat-layout > * {
+    width: 100% !important;
+    max-width: 100%;
+  }
+
+  /* 任务详情：主内容 + 侧栏两栏在窄屏改为上下堆叠（否则侧栏按内容宽撑出 529px） */
+  .task-detail-cols {
+    flex-direction: column;
+  }
+
+  .task-detail-col-main,
+  .task-detail-col-side {
+    flex: 0 0 auto !important;
+    width: 100%;
+  }
+}
+
+/*
+ * 通知徽标（.ant-badge-count）兜底：antd 默认在 12px 字号下把数字徽标做成
+ * 9px 圆角，违反组织「容器/标签圆角 ≤ 8px」约束（生产 ui-audit
+ * notifications @390 实测 10px 圆角 22×22 被抓出）。这里统一收敛到 8px。
+ */
+.ant-badge .ant-scroll-number.ant-badge-count,
+.ant-badge .ant-badge-count {
+  border-radius: 8px;
 }

@@ -214,7 +214,7 @@ const CreateTask: React.FC = () => {
               </Row>
             </Card>
 
-            <Card className="flat-card" title={<div style={{ fontSize: '18px', fontWeight: 'bold', color: '#00b96b' }}>📝 {tp('form.content.title')}</div>} style={{ marginBottom: '16px' }}>
+            <Card className="flat-card" title={<div style={{ fontSize: '18px', fontWeight: 'bold', color: 'var(--mario-green, #349439)' }}>📝 {tp('form.content.title')}</div>} style={{ marginBottom: '16px' }}>
               <Form.Item name="content" rules={[{ required: true, message: tp('form.content.required') }]}>
                 {(!isEditMode || taskLoaded) ? (
                   <MilkdownEditor

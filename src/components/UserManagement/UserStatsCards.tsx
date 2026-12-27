@@ -28,7 +28,7 @@ export const UserStatsCards: React.FC<UserStatsCardsProps> = ({ stats, tp }) => 
             title={tp('stats.totalUsers')}
             value={stats.total}
             prefix={<TeamOutlined />}
-            valueStyle={{ color: '#00b96b' }}
+            valueStyle={{ color: 'var(--mario-green, #349439)' }}
           />
         </Card>
       </Col>

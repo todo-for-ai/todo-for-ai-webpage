@@ -182,9 +182,9 @@ const AgentsBoardSection = ({
   updateReviewQueueItem,
 }: AgentsBoardSectionProps) => (
   <>
-      <div style={{ marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div className="page-header-flex" style={{ marginBottom: 24 }}>
         <Title level={2} style={{ margin: 0 }}>Agent 协作</Title>
-        <Space>
+        <Space wrap>
           <NotificationPopover
             unreadCount={unreadCount}
             notifications={notifications}
