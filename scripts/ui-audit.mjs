@@ -84,6 +84,8 @@ async function guestToken(context, base) {
 
 async function resolveBase(context) {
   const candidates = [
+    // 显式指定的 base 就是唯一候选：不要静默回退到本地端口，
+    // 否则用户以为审计的是生产、实际暴毙成本地 dev server（2026-12-28 踩过）。
     baseFlag ? baseFlag.slice('--base='.length) : null,
     process.env.UI_AUDIT_BASE_URL || null,
     'http://127.0.0.1:50131',
@@ -91,7 +93,8 @@ async function resolveBase(context) {
     'http://127.0.0.1:50121',
   ].filter(Boolean)
   const tried = []
-  for (const base of candidates) {
+  const explicit = baseFlag || process.env.UI_AUDIT_BASE_URL
+  for (const base of explicit ? candidates.slice(0, 1) : candidates) {
     try {
       const token = await guestToken(context, base)
       if (token) return { base, token }

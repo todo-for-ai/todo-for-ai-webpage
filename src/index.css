@@ -591,3 +591,13 @@ a:active {
     width: 100%;
   }
 }
+
+/*
+ * 通知徽标（.ant-badge-count）兜底：antd 默认在 12px 字号下把数字徽标做成
+ * 9px 圆角，违反组织「容器/标签圆角 ≤ 8px」约束（生产 ui-audit
+ * notifications @390 实测 10px 圆角 22×22 被抓出）。这里统一收敛到 8px。
+ */
+.ant-badge .ant-scroll-number.ant-badge-count,
+.ant-badge .ant-badge-count {
+  border-radius: 8px;
+}
