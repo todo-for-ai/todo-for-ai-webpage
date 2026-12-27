@@ -20,6 +20,21 @@ import { projectsApi, type Project } from '../../api/projects'
 
 const { Text, Paragraph } = Typography
 
+/** 人格预设：普通用户写不出好人格，给四档「追加规则」直接选。 */
+const PERSONA_PRESETS = [
+  { value: 'brief', label: '极简优先', hint: '先一句话结论，再最多三条要点' },
+  { value: 'professional', label: '专业严谨', hint: '结论先行、论据分层，数据标来源' },
+  { value: 'warm', label: '温和体贴', hint: '先回应处境，语气口语化、并肩感' },
+  { value: 'playful', label: '轻松活泼', hint: '比喻调侃可以有，事实步骤必须准' },
+]
+
+const SKILLS = [
+  { key: 'tasks', label: '任务', hint: '建/改/查/完成任务' },
+  { key: 'reminders', label: '提醒', hint: '设/列/取消到点提醒' },
+  { key: 'inbox', label: '收件箱', hint: '未读私信、待决委托' },
+  { key: 'memory', label: '记忆', hint: '按关键词召回个人记忆' },
+]
+
 interface Props {
   profile: PersonalAgentProfile | null
   onSave: (data: UpdatePersonalAgentInput) => Promise<unknown>
@@ -33,6 +48,9 @@ export default function ProfileCard({ profile, onSave }: Props) {
   useEffect(() => {
     if (!profile) return
     const policy = profile.delegation_policy || {}
+    const settings = (profile.settings || {}) as Record<string, unknown>
+    const preset = settings.persona_preset
+    const savedSkills = (settings.skills || {}) as Record<string, unknown>
     form.setFieldsValue({
       display_name: profile.display_name || profile.agent?.name || '',
       persona: profile.persona || '',
@@ -41,6 +59,13 @@ export default function ProfileCard({ profile, onSave }: Props) {
       default_project_id: profile.default_project_id ?? undefined,
       auto_accept_delegations: profile.auto_accept_delegations,
       is_enabled: profile.is_enabled,
+      persona_preset: typeof preset === 'string' && preset ? preset : undefined,
+      skills: SKILLS.reduce<Record<string, boolean>>((acc, skill) => {
+        // 缺省视为开启（与后端 resolve_skills 一致）
+        const raw = savedSkills[skill.key]
+        acc[skill.key] = typeof raw === 'boolean' ? raw : true
+        return acc
+      }, {}),
       require_note: Boolean(policy.require_note),
       max_pending_delegations: policy.max_pending_delegations ?? undefined,
       max_active_assignments: policy.max_active_assignments ?? undefined,
@@ -103,6 +128,22 @@ export default function ProfileCard({ profile, onSave }: Props) {
       setOrDelete('allowed_user_ids', allowedUserIds.length ? allowedUserIds : undefined)
       payload.delegation_policy = policy
 
+      // settings 是整块替换：先拿旧值，只覆盖本次表单管理的键（persona_preset /
+      // skills），否则保存人格会把主动推送（push）等其它设置一起抹掉。
+      const settings = { ...((profile?.settings || {}) as Record<string, unknown>) }
+      const preset = values.persona_preset
+      if (typeof preset === 'string' && preset) {
+        settings.persona_preset = preset
+      } else {
+        delete settings.persona_preset
+      }
+      const skillValues = (values.skills || {}) as Record<string, unknown>
+      settings.skills = SKILLS.reduce<Record<string, boolean>>((acc, skill) => {
+        acc[skill.key] = Boolean(skillValues[skill.key])
+        return acc
+      }, {})
+      payload.settings = settings
+
       await onSave(payload)
     } finally {
       setSaving(false)
@@ -156,6 +197,20 @@ export default function ProfileCard({ profile, onSave }: Props) {
             </Form.Item>
           </Col>
         </Row>
+        <Form.Item
+          name="persona_preset"
+          label="人格预设"
+          extra="给普通用户的四档风格选项；留空则只用下面的自述"
+        >
+          <Select
+            allowClear
+            placeholder="选择一种说话风格（可选）"
+            options={PERSONA_PRESETS.map((preset) => ({
+              value: preset.value,
+              label: `${preset.label} · ${preset.hint}`,
+            }))}
+          />
+        </Form.Item>
         <Form.Item name="persona" label="人格 / 自述" extra="会作为 soul 注入运行时上下文">
           <Input.TextArea
             rows={3}
@@ -164,6 +219,23 @@ export default function ProfileCard({ profile, onSave }: Props) {
             placeholder="例如：冷静、严谨，先给结论再给风险，偏好表格化输出。"
           />
         </Form.Item>
+        <Divider orientation="left" plain style={{ marginTop: 8 }}>
+          技能
+        </Divider>
+        <Row gutter={16}>
+          {SKILLS.map((skill) => (
+            <Col xs={12} md={6} key={skill.key}>
+              <Form.Item
+                name={['skills', skill.key]}
+                label={skill.label}
+                valuePropName="checked"
+                extra={skill.hint}
+              >
+                <Switch />
+              </Form.Item>
+            </Col>
+          ))}
+        </Row>
         <Row gutter={16} align="middle">
           <Col xs={24} md={10}>
             <Form.Item name="default_project_id" label="默认项目">
