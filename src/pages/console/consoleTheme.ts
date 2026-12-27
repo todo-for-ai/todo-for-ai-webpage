@@ -5,8 +5,11 @@
  */
 
 export const CONSOLE_TOKENS = {
-  accent: 'var(--mario-green, #349439)',
-  accentHover: '#23b888',
+  // 主行动色：管道绿 #349439 上白字只有 3.86:1（低于 WCAG AA 4.5），
+  // 压深到 #2e7d32（= --mario-green-dark）后 5.13:1，深色工作台里也压得住。
+  accent: 'var(--mario-green-dark, #2e7d32)',
+  // 悬停保持白字 >=4.5（#2b7a2e 白字 5.35:1），只比主色亮一档
+  accentHover: '#2b7a2e',
   accentDim: '#95de64',
   blue: '#1668dc',
   info: '#69b1ff',

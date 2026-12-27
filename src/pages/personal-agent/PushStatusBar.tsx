@@ -10,7 +10,8 @@ import { INTERVAL_OPTIONS } from './pushIntervals'
 
 const { Text } = Typography
 
-const ACCENT = '#1677ff'
+/** 主行动色：#1677ff 上白字 4.10:1 不达 AA，压深到 #0f62d6（白字 5.62:1）。 */
+const ACCENT = '#0f62d6'
 
 
 function relativeTime(value?: string | null): string {

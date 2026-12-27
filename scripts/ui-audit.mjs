@@ -1,16 +1,22 @@
 #!/usr/bin/env node
 /**
- * UI 布局审计门禁（真实浏览器 / Chromium）
+ * UI 视觉门禁（真实浏览器 / Chromium）
  *
  * 背景：vitest + jsdom 不做真实布局，`display`/`flex-wrap`/媒体查询全不生效，
  * 所以「390 宽下页头按钮组把页面撑到 1092px、表格撑到 1308px」这类横向溢出
- * 单测永远绿。这个脚本用真实 Chromium 逐页量 `document.documentElement.scrollWidth`，
- * 断言不超过视口宽（±1px 容忍滚动条取整误差）。
+ * 单测永远绿。这个脚本用真实 Chromium 逐页复核三类视觉契约：
+ *
+ *   1. 溢出：document.documentElement.scrollWidth ≤ 视口宽（±1px），无 pageerror；
+ *   2. 圆角：可见元素计算样式 borderRadius 的每个角 ≤ 8px（圆形/胶囊/百分比
+ *      属于形状而非圆角，豁免）；
+ *   3. 对比度：`.ant-btn-primary` 前景与（向上回溯找到的）实色背景 WCAG ≥ 4.5:1。
  *
  * 用法：
  *   node scripts/ui-audit.mjs                     # 1440 + 390 双宽全量审计
- *   node scripts/ui-audit.mjs --assert-mobile     # 只跑 390，溢出即以非 0 退出（门禁用）
- *   node scripts/ui-audit.mjs --assert-mobile --base=http://127.0.0.1:50131
+ *   node scripts/ui-audit.mjs --assert-mobile     # 只跑 390（快，CI/门禁用）
+ *   node scripts/ui-audit.mjs --base=http://127.0.0.1:50131   # 指定后端
+ *
+ * 违规时逐页打印「页面 / 元素 / 度量」，退出码 1。
  *
  * 端口解析顺序：--base= > UI_AUDIT_BASE_URL > 自动探测 50131（worktree 预览）/
  * 50111（npm run dev 默认）/ 50121（smoke 默认）。探测标准是能拿到 guest token。
@@ -117,6 +123,82 @@ function findBreakers(winW) {
   return out.sort((a, b) => b.right - a.right).slice(0, 3)
 }
 
+/**
+ * 圆角审计：可见元素的计算 borderRadius 每个角 ≤ 8px。
+ *
+ * 豁免两类（它们是「形状」不是「圆角」，仓库约束针对的是卡片/标签/容器的圆角）：
+ *   - 百分比圆角（头像、圆形浮球 borderRadius:50%）；
+ *   - 单角 ≥ 短边一半（胶囊按钮、圆形图标底）。
+ * 只检查像素值，且只要任一角 > 8 就算违规——T1 之前 Login 卡片 12px、
+ * 社群球 25px、Milkdown 12px 都是这样被抓出来的。
+ */
+function auditRadius() {
+  const bad = []
+  const px = (v) => (v.endsWith('px') ? parseFloat(v) : null)
+  for (const el of document.querySelectorAll('body *')) {
+    const st = getComputedStyle(el)
+    if (st.display === 'none' || st.visibility === 'hidden') continue
+    const r = el.getBoundingClientRect()
+    if (r.width < 8 || r.height < 8) continue // 小图标/徽点不构成容器圆角
+    const br = st.borderRadius
+    if (!br || br === '0px') continue
+    const corners = br.split('/')[0].trim().split(/\s+/).map(px)
+    if (corners.some((c) => c === null)) continue // 百分比 → 圆形，豁免
+    const max = Math.max(...corners)
+    if (max <= 8.01) continue
+    if (max >= Math.min(r.width, r.height) / 2 - 1) continue // 胶囊/圆形
+    const cls = typeof el.className === 'string'
+      ? el.className.trim().split(/\s+/).filter((c) => !c.startsWith('css-dev-only')).slice(0, 2).join('.')
+      : ''
+    bad.push({ tag: el.tagName.toLowerCase(), cls, radius: br, w: Math.round(r.width), h: Math.round(r.height) })
+  }
+  return bad.slice(0, 5)
+}
+
+/**
+ * 主按钮对比度：只审计 `.ant-btn-primary`。品牌按钮（Login 的 GitHub/Gmail）
+ * 靠各自 CSS 类覆盖前景，也一并按真实计算样式算，不特判。
+ * 整个函数在浏览器里执行，WCAG 公式必须内联，不能引用 Node 作用域的常量。
+ */
+function auditContrast() {
+  const channel = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
+  const contrast = (fg, bg) => {
+    const lum = ([r, g, b]) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
+    const l1 = lum(fg); const l2 = lum(bg)
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
+  }
+  const isTransparent = (v) => !v || /^(rgba\(0, 0, 0, 0\)|transparent)/i.test(v)
+  const rgb = (v) => {
+    const m = v && v.match(/\d+/g)
+    return m ? m.slice(0, 3).map(Number) : null
+  }
+  const bad = []
+  for (const btn of document.querySelectorAll('.ant-btn-primary')) {
+    if (btn.disabled) continue
+    const st = getComputedStyle(btn)
+    if (st.display === 'none' || st.visibility === 'hidden') continue
+    if (btn.getBoundingClientRect().width < 4) continue
+    const fg = rgb(st.color)
+    let bgValue = st.backgroundColor
+    for (let el = btn.parentElement; el && isTransparent(bgValue); el = el.parentElement) {
+      bgValue = getComputedStyle(el).backgroundColor
+    }
+    if (isTransparent(bgValue)) bgValue = 'rgb(255,255,255)'
+    const bg = rgb(bgValue)
+    if (!fg || !bg) continue
+    const ratio = contrast(fg, bg)
+    if (ratio < 4.5) {
+      bad.push({
+        text: btn.textContent.trim().slice(0, 16),
+        fg: st.color,
+        bg: bgValue,
+        ratio: Math.round(ratio * 100) / 100,
+      })
+    }
+  }
+  return bad
+}
+
 const browser = await chromium.launch({
   executablePath: resolveChromium(),
   args: ['--no-sandbox'],
@@ -154,11 +236,19 @@ try {
         const breakers = m.docW > m.winW + TOLERANCE
           ? await page.evaluate(findBreakers, width)
           : []
+        const badRadius = await page.evaluate(auditRadius)
+        const badContrast = await page.evaluate(auditContrast)
         const overflow = m.docW > m.winW + TOLERANCE
-        const line = `[ui-audit] ${overflow || errors.length ? 'FAIL' : 'ok  '} ${String(width).padEnd(4)} ${spec.name.padEnd(20)} docW=${m.docW} winW=${m.winW}`
+        const line = `[ui-audit] ${overflow || errors.length || badRadius.length || badContrast.length ? 'FAIL' : 'ok  '} ${String(width).padEnd(4)} ${spec.name.padEnd(20)} docW=${m.docW} winW=${m.winW} radius=${badRadius.length} contrast=${badContrast.length}`
         console.log(line + (breakers.length ? `  → ${breakers.map((b) => `${b.tag}.${b.cls || '-'} right=${b.right}`).join(' | ')}` : ''))
         if (overflow) {
           violations.push({ page: spec.name, path: spec.path, width, docW: m.docW, winW: m.winW, breakers })
+        }
+        if (badRadius.length) {
+          violations.push({ page: spec.name, path: spec.path, width, radius: badRadius })
+        }
+        if (badContrast.length) {
+          violations.push({ page: spec.name, path: spec.path, width, contrast: badContrast })
         }
         if (errors.length) violations.push({ page: spec.name, path: spec.path, width, errors })
       } catch (err) {
@@ -178,11 +268,19 @@ try {
 if (violations.length) {
   console.error(`\n[ui-audit] ${violations.length} 项违规：`)
   for (const v of violations) {
-    const detail = v.docW
-      ? `docW=${v.docW} > winW=${v.winW}` + (v.breakers.length ? `（${v.breakers.map((b) => `${b.tag}.${b.cls || '-'}@${b.right}`).join(', ')}）` : '')
-      : v.errors.join('; ')
-    console.error(`  - ${v.page} @${v.width}: ${detail}`)
+    const parts = []
+    if (v.docW) {
+      parts.push(`溢出 docW=${v.docW} > winW=${v.winW}` + (v.breakers.length ? `（${v.breakers.map((b) => `${b.tag}.${b.cls || '-'}@${b.right}`).join(', ')}）` : ''))
+    }
+    if (v.radius) {
+      parts.push(`圆角>8 ${v.radius.map((r) => `${r.tag}.${r.cls || '-'} ${r.radius} (${r.w}x${r.h})`).join('; ')}`)
+    }
+    if (v.contrast) {
+      parts.push(`对比<4.5 ${v.contrast.map((c) => `"${c.text}" ${c.fg} on ${c.bg} = ${c.ratio}:1`).join('; ')}`)
+    }
+    if (v.errors) parts.push(v.errors.join('; '))
+    console.error(`  - ${v.page} @${v.width}: ${parts.join(' | ')}`)
   }
   process.exit(1)
 }
-console.log(`\n[ui-audit] ${PAGES.length} 页 × ${WIDTHS.length} 断点：无横向溢出、无 pageerror`)
+console.log(`\n[ui-audit] ${PAGES.length} 页 × ${WIDTHS.length} 断点：无横向溢出、无 pageerror、圆角 ≤8px、主按钮对比 ≥4.5:1`)
