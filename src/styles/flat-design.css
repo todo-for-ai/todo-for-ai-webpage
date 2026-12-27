@@ -20,7 +20,7 @@
 
 .flat-btn--primary:hover {
   color: #3cc884;
-  background-color: color-mix(in srgb, var(--mario-green, #349439) 0.06 * 100%, transparent);
+  background-color: color-mix(in srgb, var(--mario-green, #349439) 6%, transparent);
 }
 
 /* 次要/编辑按钮 */
@@ -30,7 +30,7 @@
 
 .flat-btn--secondary:hover {
   color: var(--mario-green, #349439);
-  background-color: color-mix(in srgb, var(--mario-green, #349439) 0.06 * 100%, transparent);
+  background-color: color-mix(in srgb, var(--mario-green, #349439) 6%, transparent);
 }
 
 /* 危险按钮 */
@@ -124,7 +124,7 @@
 
 .flat-input:focus {
   border-color: var(--mario-green, #349439);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mario-green, #349439) 0.1 * 100%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mario-green, #349439) 10%, transparent);
 }
 
 /* ===== 选择器样式 ===== */

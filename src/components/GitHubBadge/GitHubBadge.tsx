@@ -135,7 +135,7 @@ const GitHubBadge: React.FC<GitHubBadgeProps> = ({
           }}
           onClick={handleClick}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'color-mix(in srgb, var(--mario-green, #349439) 0.12 * 100%, transparent)'
+            e.currentTarget.style.background = 'color-mix(in srgb, var(--mario-green, #349439) 12%, transparent)'
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.background = 'rgba(102, 102, 102, 0.08)'

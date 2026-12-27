@@ -165,7 +165,7 @@ export function OrganizationsCardView({
                     style={{
                       padding: '8px 10px',
                       borderRadius: 4,
-                      background: 'color-mix(in srgb, var(--mario-green, #349439) 0.04 * 100%, transparent)',
+                      background: 'color-mix(in srgb, var(--mario-green, #349439) 4%, transparent)',
                       border: 'none',
                     }}
                   >

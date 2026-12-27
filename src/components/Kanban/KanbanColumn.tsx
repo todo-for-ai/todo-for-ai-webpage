@@ -123,7 +123,7 @@ const KanbanColumn: React.FC<KanbanColumnProps> = ({
               left: 0,
               right: 0,
               bottom: 0,
-              backgroundColor: 'color-mix(in srgb, var(--mario-green, #349439) 0.1 * 100%, transparent)',
+              backgroundColor: 'color-mix(in srgb, var(--mario-green, #349439) 10%, transparent)',
               border: '2px dashed var(--mario-green, #349439)',
               borderRadius: '6px',
               display: 'flex',

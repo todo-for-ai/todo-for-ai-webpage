@@ -46,7 +46,7 @@
 
 /* 编辑器焦点状态 */
 .milkdown-editor .milkdown .editor:focus-within {
-  background: color-mix(in srgb, var(--mario-green, #349439) 0.02 * 100%, transparent);
+  background: color-mix(in srgb, var(--mario-green, #349439) 2%, transparent);
   transform: translateY(-1px);
 }
 
@@ -186,7 +186,7 @@
   font-style: italic;
   border-radius: 0 8px 8px 0;
   position: relative;
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--mario-green, #349439) 0.1 * 100%, transparent);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--mario-green, #349439) 10%, transparent);
 }
 
 .milkdown-editor .milkdown .editor blockquote::before {
@@ -314,7 +314,7 @@
 .milkdown-editor .milkdown .editor a:hover {
   color: #009957;
   border-bottom-color: var(--mario-green, #349439);
-  text-shadow: 0 1px 2px color-mix(in srgb, var(--mario-green, #349439) 0.2 * 100%, transparent);
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--mario-green, #349439) 20%, transparent);
 }
 
 /* 文本格式化样式 */
@@ -347,7 +347,7 @@
 
 /* 选中文本样式 */
 .milkdown-editor .milkdown .editor ::selection {
-  background: color-mix(in srgb, var(--mario-green, #349439) 0.2 * 100%, transparent);
+  background: color-mix(in srgb, var(--mario-green, #349439) 20%, transparent);
   color: inherit;
 }
 
@@ -374,10 +374,10 @@
 /* 打字动画效果 */
 @keyframes typing-glow {
   0%, 100% {
-    box-shadow: 0 0 0 color-mix(in srgb, var(--mario-green, #349439) 0 * 100%, transparent);
+    box-shadow: 0 0 0 transparent;
   }
   50% {
-    box-shadow: 0 0 8px color-mix(in srgb, var(--mario-green, #349439) 0.3 * 100%, transparent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--mario-green, #349439) 30%, transparent);
   }
 }
 
@@ -437,7 +437,7 @@
   }
 
   .milkdown-editor .milkdown .editor:focus-within {
-    background: color-mix(in srgb, var(--mario-green, #349439) 0.05 * 100%, transparent);
+    background: color-mix(in srgb, var(--mario-green, #349439) 5%, transparent);
   }
 
   .milkdown-editor .milkdown .editor p {

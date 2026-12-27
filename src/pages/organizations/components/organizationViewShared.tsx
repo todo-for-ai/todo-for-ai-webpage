@@ -74,7 +74,7 @@ export function getOrganizationStatItems(
       icon: <TeamOutlined style={{ color: 'var(--mario-green, #349439)' }} />,
       label: tp('table.members'),
       value: org.member_count ?? 0,
-      tint: 'color-mix(in srgb, var(--mario-green, #349439) 0.06 * 100%, transparent)',
+      tint: 'color-mix(in srgb, var(--mario-green, #349439) 6%, transparent)',
     },
     {
       key: 'agents',

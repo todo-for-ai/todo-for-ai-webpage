@@ -20,7 +20,7 @@
 
 .agents-page__action-btn--primary:hover {
   color: #3cc884;
-  background-color: color-mix(in srgb, var(--mario-green, #349439) 0.06 * 100%, transparent);
+  background-color: color-mix(in srgb, var(--mario-green, #349439) 6%, transparent);
 }
 
 /* 编辑按钮 */
@@ -30,7 +30,7 @@
 
 .agents-page__action-btn--edit:hover {
   color: var(--mario-green, #349439);
-  background-color: color-mix(in srgb, var(--mario-green, #349439) 0.06 * 100%, transparent);
+  background-color: color-mix(in srgb, var(--mario-green, #349439) 6%, transparent);
 }
 
 /* 危险操作按钮 */

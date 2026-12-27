@@ -6,7 +6,7 @@
   border-radius: 4px;
   font-weight: 500;
   text-align: center;
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--mario-green, #349439) 0.2 * 100%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--mario-green, #349439) 20%, transparent);
   flex-shrink: 0; /* 防止压缩 */
   display: inline-block;
   line-height: 1.2;
@@ -30,13 +30,13 @@
 
 .taskIdBadge[role="button"]:hover {
   background: linear-gradient(135deg, #3cc884, #3cc884);
-  box-shadow: 0 2px 4px color-mix(in srgb, var(--mario-green, #349439) 0.3 * 100%, transparent);
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--mario-green, #349439) 30%, transparent);
   transform: translateY(-1px);
 }
 
 .taskIdBadge[role="button"]:active {
   transform: translateY(0);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--mario-green, #349439) 0.2 * 100%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--mario-green, #349439) 20%, transparent);
 }
 
 .taskIdBadge[role="button"]:focus {

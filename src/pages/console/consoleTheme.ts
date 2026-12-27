@@ -45,12 +45,12 @@ export const CONSOLE_SCOPE_CSS = `
 .tfai-console ::-webkit-scrollbar-thumb { background: #34363b; border-radius: 5px; border: 2px solid transparent; background-clip: content-box; }
 .tfai-console ::-webkit-scrollbar-thumb:hover { background-color: #43464c; background-clip: content-box; }
 .tfai-console ::-webkit-scrollbar-track { background: transparent; }
-.tfai-console ::selection { background: color-mix(in srgb, var(--mario-green, #349439) 0.30 * 100%, transparent); }
+.tfai-console ::selection { background: color-mix(in srgb, var(--mario-green, #349439) 30%, transparent); }
 /* 任务项 hover（inline style 无法表达 :hover） */
 .tfai-console .console-task-item:hover { background: rgba(255, 255, 255, 0.04); }
 /* 输入壳：聚焦时整行一圈主色描边 */
 .tfai-console .console-input-shell { transition: box-shadow 0.15s ease, background 0.15s ease; }
-.tfai-console .console-input-shell:focus-within { box-shadow: 0 0 0 1px color-mix(in srgb, var(--mario-green, #349439) 0.45 * 100%, transparent); background: color-mix(in srgb, var(--mario-green, #349439) 0.04 * 100%, transparent); }
+.tfai-console .console-input-shell:focus-within { box-shadow: 0 0 0 1px color-mix(in srgb, var(--mario-green, #349439) 45%, transparent); background: color-mix(in srgb, var(--mario-green, #349439) 4%, transparent); }
 /* 附件行 hover */
 .tfai-console .console-attachment:hover { background: #26282c; }
 @keyframes tfai-pulse {
