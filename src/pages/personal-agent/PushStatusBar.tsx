@@ -29,6 +29,8 @@ export interface PushStatusBarProps {
   onOpenConversation?: (conversationId: number) => void
   /** 保存后通知父组件（聊天页可顺带刷新会话列表）。 */
   onSaved?: (push: PersonalAgentPushHistory['push']) => void
+  /** 值变化即重拉状态（父组件刚置读过会话时用来同步未读计数）。 */
+  refreshSignal?: number
 }
 
 /**
@@ -39,7 +41,7 @@ export interface PushStatusBarProps {
  * ``settings`` 对象，所以这里**合并旧 settings**（保留 theme 等其它键），
  * 避免「改推送把别人的设置抹掉」。
  */
-export default function PushStatusBar({ onOpenConversation, onSaved }: PushStatusBarProps) {
+export default function PushStatusBar({ onOpenConversation, onSaved, refreshSignal }: PushStatusBarProps) {
   const [data, setData] = useState<PersonalAgentPushHistory | null>(null)
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -69,7 +71,9 @@ export default function PushStatusBar({ onOpenConversation, onSaved }: PushStatu
 
   useEffect(() => {
     void load()
-  }, [load])
+    // refreshSignal 变化（父组件刚置读过会话）= 未读计数可能变了，重拉一次；
+    // 首次挂载也走这里，不再单独加一个只会跑一次的 effect。
+  }, [load, refreshSignal])
 
   const items: PersonalAgentPushHistoryItem[] = useMemo(
     () => (data?.items || []).slice(0, 3),
