@@ -28,7 +28,7 @@ export const OverviewTab: React.FC = () => {
       <Divider />
 
       <Title level={4}>
-        <QuestionCircleOutlined style={{ color: '#00b96b', marginRight: '8px' }} />
+        <QuestionCircleOutlined style={{ color: 'var(--mario-green, #349439)', marginRight: '8px' }} />
         {tp('overview.whatIsMcp.title')}
       </Title>
       <Paragraph>{tp('overview.whatIsMcp.description')}</Paragraph>

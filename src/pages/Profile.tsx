@@ -219,7 +219,7 @@ const Profile = () => {
                           src={resolveUserAvatarSrc(option.token, avatarIdentitySeed)}
                           style={{
                             ...AVATAR_BORDER_STYLE,
-                            ...(isSelected ? { boxShadow: '0 0 0 2px #00b96b' } : {}),
+                            ...(isSelected ? { boxShadow: '0 0 0 2px var(--mario-green, #349439)' } : {}),
                           }}
                         />
                       )
@@ -438,8 +438,8 @@ const Profile = () => {
                   style={{
                     width: '100%',
                     minHeight: 68,
-                    borderRadius: 10,
-                    border: isSelected ? '2px solid #00b96b' : '1px solid #d9d9d9',
+                    borderRadius: 8,
+                    border: isSelected ? '2px solid var(--mario-green, #349439)' : '1px solid #d9d9d9',
                     background: isSelected ? '#f0faf5' : '#fff',
                     display: 'flex',
                     alignItems: 'center',

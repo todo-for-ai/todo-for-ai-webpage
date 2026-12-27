@@ -88,7 +88,7 @@ export const CreateTaskHeader: React.FC<CreateTaskHeaderProps> = ({
             </Title>
             <Paragraph type="secondary" style={{ margin: '4px 0 0 0' }}>
               {isEditMode ? tp('description.edit') : tp('description.create')}
-              <span style={{ color: '#00b96b', marginLeft: '8px' }}>
+              <span style={{ color: 'var(--mario-green, #349439)', marginLeft: '8px' }}>
                 💡 {tp('shortcuts.save')} {isEditMode ? tp('shortcuts.saveAndStay') : tp('shortcuts.createAndEdit')}
               </span>
             </Paragraph>

@@ -338,7 +338,7 @@ const TopNavigation: React.FC = () => {
           level={4}
           style={{
             margin: 0,
-            color: 'var(--mario-green-dark, #00b96b)',
+            color: 'var(--mario-green-dark, var(--mario-green, #349439))',
             fontSize: '18px',
             fontWeight: 600
           }}
@@ -386,7 +386,7 @@ const TopNavigation: React.FC = () => {
               alignItems: 'center',
               gap: '6px',
               color: location.pathname === '/todo-for-ai/pages/mcp-installation'
-                ? 'var(--mario-green-dark, #00b96b)'
+                ? 'var(--mario-green-dark, var(--mario-green, #349439))'
                 : 'var(--mario-black, #666)',
               fontWeight: location.pathname === '/todo-for-ai/pages/mcp-installation' ? 500 : 400,
             }}
@@ -407,7 +407,7 @@ const TopNavigation: React.FC = () => {
               display: 'flex',
               alignItems: 'center',
               gap: '6px',
-              color: location.pathname === '/todo-for-ai/pages/api-documentation' ? '#00b96b' : '#666',
+              color: location.pathname === '/todo-for-ai/pages/api-documentation' ? 'var(--mario-green, #349439)' : '#666',
               fontWeight: location.pathname === '/todo-for-ai/pages/api-documentation' ? 500 : 400,
             }}
           >

@@ -18,6 +18,15 @@
   --mario-gold: #fbd000;     /* 问号块金（强调/高亮） */
   --mario-gold-dark: #b08900;
   --mario-green: #349439;    /* 管道绿（成功；WCAG 对白面板 ≥3.8） */
+  /*
+   * 有色底上的前景色：默认色板与 palettes.ts 里 super-mario 的实算结果一致
+   * （红底取白字、金底取墨字）。此前这里没定义，主按钮前景落到
+   * palette-dark-compat 的墨色 → 红底墨字 2.6:1，登录页主按钮读不清。
+   */
+  --px-on-primary: #ffffff;
+  --px-on-gold: #1f2430;
+  --mario-red-solid: #e52521;   /* 主按钮实心底（super-mario 的实算结果） */
+  --mario-gold-solid: #fbd000;
   --mario-green-dark: #2e7d32;
   --mario-blue: #049cd8;     /* 马里奥蓝（信息/链接） */
   --mario-brick: #c84c0c;    /* 砖块橙（少量点缀） */
@@ -60,23 +69,24 @@ a:hover {
   border: 1px solid rgba(31, 36, 48, 0.08);
 }
 
-/* 表格：表头浅金底、悬停浅蓝底（--px-row-hover 可被暗色色板覆盖） */
+/* 表格：表头用墨色低透明度叠加（深浅皮肤通用），悬停底由 --px-row-hover 驱动 */
 .ant-table-thead > tr > th {
-  background: #fdf6d8;
+  background: color-mix(in srgb, var(--mario-black) 6%, var(--mario-white));
   color: var(--mario-black);
 }
 .ant-table-tbody > tr:hover > td {
   background: var(--px-row-hover, #eaf4ff) !important;
 }
 
-/* 主按钮：马里奥红（悬停加深） */
-.ant-btn-primary {
-  background: var(--mario-red);
-  border-color: var(--mario-red);
+/* 主按钮：主行动色（悬停同色加深，用亮度滤镜避免写死一种红） */
+.ant-btn-primary:not(.login-button-github, .login-button-google) {
+  background: var(--mario-red-solid, var(--mario-red));
+  border-color: var(--mario-red-solid, var(--mario-red));
 }
-.ant-btn-primary:not(:disabled):hover {
-  background: #c21f1c;
-  border-color: #c21f1c;
+.ant-btn-primary:not(.login-button-github, .login-button-google):not(:disabled):hover {
+  background: var(--mario-red-solid, var(--mario-red));
+  border-color: var(--mario-red-solid, var(--mario-red));
+  filter: brightness(0.92);
 }
 
 /* 金色强调块（问号块语义）：金底配深墨字，对比度充足 */

@@ -19,7 +19,7 @@
   width: 100%;
   max-width: 400px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-  border-radius: 12px;
+  border-radius: 8px; /* 仓库约束：卡片圆角 ≤8px */
 }
 
 .login-card-body {
@@ -33,7 +33,7 @@
 
 .login-title {
   margin: 0;
-  color: #00b96b;
+  color: var(--mario-green, #349439);
 }
 
 .login-subtitle {
@@ -42,7 +42,7 @@
 }
 
 .login-learn-more-inline {
-  color: #00b96b;
+  color: var(--mario-green, #349439);
   text-decoration: none;
   font-weight: 400;
   transition: all 0.2s ease;
@@ -147,7 +147,7 @@
 }
 
 .login-agreement-link {
-  color: #00b96b;
+  color: var(--mario-green, #349439);
   text-decoration: none;
 }
 
@@ -166,7 +166,7 @@
 
 .login-github-badge .github-badge:hover {
   background: #fff7d6;
-  border-color: #00b96b;
+  border-color: var(--mario-green, #349439);
   box-shadow: 4px 4px 0 #1f1f1f;
 }
 

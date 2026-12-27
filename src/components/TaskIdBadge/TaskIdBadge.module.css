@@ -1,12 +1,12 @@
 /* 任务ID徽标基础样式 - 符合UI设计四个基本原则 */
 .taskIdBadge {
   /* 基础样式 */
-  background: linear-gradient(135deg, #00b96b, #3cc884);
+  background: linear-gradient(135deg, var(--mario-green, #349439), #3cc884);
   color: white;
   border-radius: 4px;
   font-weight: 500;
   text-align: center;
-  box-shadow: 0 1px 2px rgba(0, 185, 107, 0.2);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--mario-green, #349439) 0.2 * 100%, transparent);
   flex-shrink: 0; /* 防止压缩 */
   display: inline-block;
   line-height: 1.2;
@@ -30,17 +30,17 @@
 
 .taskIdBadge[role="button"]:hover {
   background: linear-gradient(135deg, #3cc884, #3cc884);
-  box-shadow: 0 2px 4px rgba(0, 185, 107, 0.3);
+  box-shadow: 0 2px 4px color-mix(in srgb, var(--mario-green, #349439) 0.3 * 100%, transparent);
   transform: translateY(-1px);
 }
 
 .taskIdBadge[role="button"]:active {
   transform: translateY(0);
-  box-shadow: 0 1px 2px rgba(0, 185, 107, 0.2);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--mario-green, #349439) 0.2 * 100%, transparent);
 }
 
 .taskIdBadge[role="button"]:focus {
-  outline: 2px solid #00b96b;
+  outline: 2px solid var(--mario-green, #349439);
   outline-offset: 2px;
 }
 

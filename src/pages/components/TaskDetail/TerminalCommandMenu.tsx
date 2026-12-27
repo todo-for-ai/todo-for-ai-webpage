@@ -5,7 +5,7 @@ import { CONSOLE_POP_CSS } from '../../console/consoleTheme'
 const PALETTES = {
   console: {
     bg: '#1e1f23', border: '#2b2d31', text: '#d9d9d9', muted: '#8c8c8c',
-    activeBg: 'rgba(0, 185, 107, 0.14)', activeText: '#00b96b', cmd: '#69b1ff',
+    activeBg: 'color-mix(in srgb, var(--mario-green, #349439) 0.14 * 100%, transparent)', activeText: 'var(--mario-green, #349439)', cmd: '#69b1ff',
   },
   card: {
     bg: '#fff', border: '#f0f0f0', text: '#444', muted: '#999',

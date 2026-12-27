@@ -23,7 +23,7 @@ const APIDocumentation: React.FC = () => {
         description={tc('pageIntro.apiDocumentation.desc')}
       />
       <Title level={2}>
-        <ApiOutlined style={{ marginRight: '8px', color: '#00b96b' }} />
+        <ApiOutlined style={{ marginRight: '8px', color: 'var(--mario-green, #349439)' }} />
         {tp('title')}
       </Title>
 

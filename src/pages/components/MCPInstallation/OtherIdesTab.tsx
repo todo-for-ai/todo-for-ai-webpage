@@ -23,7 +23,7 @@ export const OtherIdesTab: React.FC = () => {
     },
     {
       key: 'cline',
-      icon: <CodeOutlined style={{ color: '#00b96b' }} />,
+      icon: <CodeOutlined style={{ color: 'var(--mario-green, #349439)' }} />,
     },
     {
       key: 'continue',

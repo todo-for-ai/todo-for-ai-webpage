@@ -14,8 +14,14 @@ body {
     'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-size: 14px;
   line-height: 1.5715;
-  color: rgba(0, 0, 0, 0.88);
-  background-color: #f5f5f5;
+  /*
+   * 底色/墨色只由皮肤令牌驱动（styles/mario-theme.css 的 :root 缺省 +
+   * theme/palettes.ts 运行时覆盖）。此前这里写死 #f5f5f5 与 rgba(0,0,0,0.88)：
+   * 一旦切到深色皮肤，文档底色仍是浅灰，滚动回弹/短页面露出的底部一片灰白，
+   * 与面板深色断层。回退值即默认超级马里奥皮肤，未加载皮肤样式时视觉等价。
+   */
+  color: var(--mario-black, #1f2430);
+  background-color: var(--mario-sky, #eef6ff);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -25,19 +31,20 @@ body {
   min-height: 100vh;
 }
 
-/* 链接样式 */
+/* 链接样式：链接色走皮肤「信息/链接」槽位（马里奥蓝），不再写死旧主色绿 */
 a {
-  color: #00b96b;
+  color: var(--mario-blue, #049cd8);
   text-decoration: none;
   transition: color 0.3s;
 }
 
 a:hover {
-  color: #3cc884;
+  color: var(--mario-green-dark, #2e7d32);
 }
 
 a:active {
-  color: #009957;
+  color: var(--mario-blue, #049cd8);
+  filter: brightness(0.9);
 }
 
 /* 滚动条样式 */
@@ -151,8 +158,8 @@ a:active {
 }
 
 .user-avatar-container:hover {
-  background-color: #f5f5f5;
-  /* 对比原则：悬停状态突出显示 */
+  background-color: color-mix(in srgb, var(--mario-black, #1f2430) 6%, transparent);
+  /* 对比原则：悬停状态突出显示（墨色低透明度叠加，深浅皮肤通用） */
 }
 
 .user-info {
@@ -185,7 +192,7 @@ a:active {
 }
 
 .app-content {
-  background: #f5f5f5;
+  background: var(--mario-sky, #eef6ff);
   min-height: calc(100vh - 64px);
 }
 
@@ -237,7 +244,7 @@ a:active {
 
 /* 看板样式 */
 .kanban-board {
-  background-color: #f5f5f5;
+  background-color: var(--mario-sky, #eef6ff);
   min-height: 100vh;
 }
 
@@ -273,7 +280,7 @@ a:active {
 .kanban-card:hover {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
   transform: translateY(-1px);
-  border-color: #00b96b;
+  border-color: var(--mario-blue, #049cd8);
 }
 
 .kanban-card.dragging {
@@ -311,12 +318,12 @@ a:active {
 }
 
 .kanban-drop-indicator {
-  background-color: rgba(0, 185, 107, 0.1);
-  border: 2px dashed #00b96b;
+  background-color: color-mix(in srgb, var(--mario-blue, #049cd8) 10%, transparent);
+  border: 2px dashed var(--mario-blue, #049cd8);
   border-radius: 6px;
   padding: 20px;
   text-align: center;
-  color: #00b96b;
+  color: var(--mario-blue, #049cd8);
   font-weight: 500;
   margin: 8px 0;
 }
@@ -325,7 +332,7 @@ a:active {
 .kanban-drag-overlay {
   transform: rotate(5deg);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-  border: 1px solid #00b96b;
+  border: 1px solid var(--mario-blue, #049cd8);
 }
 
 /* 响应式看板 */
@@ -395,11 +402,11 @@ a:active {
 
 /* 项目卡片样式 */
 .project-card {
-  border: 1px solid #d9d9d9;
-  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--mario-black, #1f2430) 14%, transparent);
+  border-radius: 8px; /* 仓库约束：卡片圆角 ≤8px */
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   height: 140px;
-  background: #ffffff;
+  background: var(--mario-white, #ffffff);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.1);
   position: relative;
   overflow: hidden;
@@ -412,14 +419,14 @@ a:active {
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, #00b96b, #52c41a);
+  background: var(--mario-blue, #049cd8);
   opacity: 0;
   transition: opacity 0.3s ease;
 }
 
 .project-card:hover {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.08);
-  border-color: #00b96b;
+  border-color: var(--mario-blue, #049cd8);
   transform: translateY(-4px);
 }
 

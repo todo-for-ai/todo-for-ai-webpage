@@ -6,16 +6,16 @@
 
 .github-badge-triangle:hover {
   transform: scale(1.05);
-  box-shadow: 0 2px 8px rgba(0, 185, 107, 0.15);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--mario-green, #349439) 0.15 * 100%, transparent);
 }
 
 .github-badge-triangle:active {
   transform: scale(1.02);
-  box-shadow: 0 1px 4px rgba(0, 185, 107, 0.1);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--mario-green, #349439) 0.1 * 100%, transparent);
 }
 
 .github-badge-triangle:focus {
-  outline: 2px solid #00b96b;
+  outline: 2px solid var(--mario-green, #349439);
   outline-offset: 2px;
 }
 
@@ -28,16 +28,16 @@
 }
 
 .github-badge:hover {
-  color: #00b96b !important;
+  color: var(--mario-green, #349439) !important;
   background-color: #f0f8ff !important;
-  border-color: #00b96b !important;
+  border-color: var(--mario-green, #349439) !important;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 185, 107, 0.15);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--mario-green, #349439) 0.15 * 100%, transparent);
 }
 
 .github-badge:active {
   transform: translateY(0);
-  box-shadow: 0 2px 6px rgba(0, 185, 107, 0.1);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--mario-green, #349439) 0.1 * 100%, transparent);
 }
 
 .github-badge-content {
@@ -60,9 +60,9 @@
 .github-badge-stats {
   display: flex;
   align-items: center;
-  background: rgba(0, 185, 107, 0.1);
+  background: color-mix(in srgb, var(--mario-green, #349439) 0.1 * 100%, transparent);
   padding: 2px 6px;
-  border-radius: 10px;
+  border-radius: 8px;
   margin-left: 4px;
 }
 
@@ -75,7 +75,7 @@
 .github-badge-fork-count {
   font-size: 12px;
   font-weight: 600;
-  color: #00b96b;
+  color: var(--mario-green, #349439);
 }
 
 .github-badge-fork-icon {
@@ -85,7 +85,7 @@
 
 .github-badge:hover .github-badge-icon,
 .github-badge:hover .github-badge-text {
-  color: #00b96b;
+  color: var(--mario-green, #349439);
 }
 
 /* 响应式设计 */
@@ -114,7 +114,7 @@
   }
 
   .github-badge:hover::before {
-    border-top-color: #00b96b;
+    border-top-color: var(--mario-green, #349439);
   }
 }
 

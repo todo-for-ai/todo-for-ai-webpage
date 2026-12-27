@@ -94,7 +94,7 @@ const SortableItem: React.FC<SortableItemProps> = ({ id, pin, onRemove }) => {
           }
           title={
             <Space>
-              <PushpinOutlined style={{ color: pin.project.color || '#00b96b' }} />
+              <PushpinOutlined style={{ color: pin.project.color || 'var(--mario-green, #349439)' }} />
               <Text>{pin.project.name}</Text>
             </Space>
           }

@@ -189,7 +189,7 @@ export default function AgentsPage() {
                   <Avatar
                     src={resolveUserAvatarSrc(row.avatar_url, row.name)}
                     size={40}
-                    style={{ backgroundColor: '#00b96b' }}
+                    style={{ backgroundColor: 'var(--mario-green, #349439)' }}
                   >
                     {row.display_name?.charAt(0) || row.name.charAt(0)}
                   </Avatar>
@@ -356,7 +356,7 @@ export default function AgentsPage() {
                     <Avatar
                       src={resolveUserAvatarSrc(row.avatar_url, row.name)}
                       size={48}
-                      style={{ backgroundColor: '#00b96b' }}
+                      style={{ backgroundColor: 'var(--mario-green, #349439)' }}
                     >
                       {row.display_name?.charAt(0) || row.name.charAt(0)}
                     </Avatar>

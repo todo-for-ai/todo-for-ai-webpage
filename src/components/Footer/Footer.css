@@ -37,7 +37,7 @@
 
 .footer-project-link,
 .footer-author-link {
-  color: #00b96b;
+  color: var(--mario-green, #349439);
   text-decoration: none;
   font-weight: 500;
   transition: color 0.2s ease;
@@ -51,7 +51,7 @@
 
 .footer-project-link:focus,
 .footer-author-link:focus {
-  color: #00b96b;
+  color: var(--mario-green, #349439);
   text-decoration: none;
 }
 

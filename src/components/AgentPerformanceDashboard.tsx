@@ -164,7 +164,7 @@ const AgentPerformanceDashboard: React.FC<AgentPerformanceDashboardProps> = ({
                       minWidth: 4,
                       maxWidth: 20,
                       height: `${Math.max(heightPct, 2)}%`,
-                      backgroundColor: isMax ? '#00b96b' : '#b7eb8f',
+                      backgroundColor: isMax ? 'var(--mario-green, #349439)' : '#b7eb8f',
                       borderRadius: 2,
                       transition: 'height 0.3s ease',
                     }}

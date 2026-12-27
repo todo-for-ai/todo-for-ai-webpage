@@ -64,7 +64,7 @@ export function OrganizationsListView({
                   height: 40,
                   minWidth: 40,
                   borderRadius: 6,
-                  background: '#00b96b',
+                  background: 'var(--mario-green, #349439)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -186,7 +186,7 @@ export function OrganizationsListView({
             const activityItems = [
               {
                 key: 'lastActivity',
-                icon: <ClockCircleOutlined style={{ color: '#00b96b' }} />,
+                icon: <ClockCircleOutlined style={{ color: 'var(--mario-green, #349439)' }} />,
                 label: tp('detail.stats.lastActivity'),
                 value: primaryActivityAt,
               },

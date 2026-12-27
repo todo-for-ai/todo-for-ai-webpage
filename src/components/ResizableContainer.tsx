@@ -143,9 +143,9 @@ const ResizableContainer: React.FC<ResizableContainerProps> = ({
               height: '60px',
               transform: 'translateY(-50%)',
               cursor: 'col-resize',
-              backgroundColor: isDragging ? '#00b96b' : '#f0f0f0',
-              border: `2px solid ${isDragging ? '#00b96b' : '#d9d9d9'}`,
-              borderRadius: '12px',
+              backgroundColor: isDragging ? 'var(--mario-green, #349439)' : '#f0f0f0',
+              border: `2px solid ${isDragging ? 'var(--mario-green, #349439)' : '#d9d9d9'}`,
+              borderRadius: 8,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -157,7 +157,7 @@ const ResizableContainer: React.FC<ResizableContainerProps> = ({
             onMouseEnter={(e) => {
               if (!isDragging) {
                 e.currentTarget.style.backgroundColor = '#f0faf5'
-                e.currentTarget.style.borderColor = '#00b96b'
+                e.currentTarget.style.borderColor = 'var(--mario-green, #349439)'
                 e.currentTarget.style.opacity = '1'
               }
             }}
@@ -187,7 +187,7 @@ const ResizableContainer: React.FC<ResizableContainerProps> = ({
             position: 'fixed',
             top: '20px',
             right: '20px',
-            backgroundColor: '#00b96b',
+            backgroundColor: 'var(--mario-green, #349439)',
             color: '#fff',
             padding: '8px 16px',
             borderRadius: '6px',

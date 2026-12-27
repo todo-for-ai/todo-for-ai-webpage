@@ -78,7 +78,7 @@ const MCPInstallation: React.FC = () => {
       />
       <div style={{ marginBottom: '16px' }}>
         <Title level={2}>
-          <ApiOutlined style={{ marginRight: '8px', color: '#00b96b' }} />
+          <ApiOutlined style={{ marginRight: '8px', color: 'var(--mario-green, #349439)' }} />
           {tp('title')}
         </Title>
         <Paragraph type="secondary">{tp('subtitle')}</Paragraph>

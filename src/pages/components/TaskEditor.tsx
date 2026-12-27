@@ -161,7 +161,7 @@ console.error('提交失败:', error)
 return (
 <Card
 title={
-<div style={{ fontSize: '18px', fontWeight: 'bold', color: '#00b96b' }}>
+<div style={{ fontSize: '18px', fontWeight: 'bold', color: 'var(--mario-green, #349439)' }}>
 📝 {tp('form.content.title')}
 </div>
 }
@@ -185,7 +185,7 @@ type="default"
 style={{
 backgroundColor: '#f0faf5',
 borderColor: '#91d5ff',
-color: '#00b96b'
+color: 'var(--mario-green, #349439)'
 }}
 >
 {tp('actions.editMode.taskDetail')}
@@ -239,8 +239,8 @@ icon={<SaveOutlined />}
 loading={loading}
 onClick={handleSubmitAndEdit}
 style={{
-backgroundColor: '#00b96b',
-borderColor: '#00b96b',
+backgroundColor: 'var(--mario-green, #349439)',
+borderColor: 'var(--mario-green, #349439)',
 fontWeight: 'bold'
 }}
 >
@@ -323,8 +323,8 @@ icon={<SaveOutlined />}
 loading={loading}
 onClick={handleSubmitAndEdit}
 style={{
-backgroundColor: '#00b96b',
-borderColor: '#00b96b',
+backgroundColor: 'var(--mario-green, #349439)',
+borderColor: 'var(--mario-green, #349439)',
 fontWeight: 'bold'
 }}
 >

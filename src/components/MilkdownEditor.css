@@ -3,7 +3,7 @@
   position: relative;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   background: #fafbfc;
-  border-radius: 12px;
+  border-radius: 8px;
   transition: all 0.3s ease;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
@@ -46,7 +46,7 @@
 
 /* 编辑器焦点状态 */
 .milkdown-editor .milkdown .editor:focus-within {
-  background: rgba(0, 185, 107, 0.02);
+  background: color-mix(in srgb, var(--mario-green, #349439) 0.02 * 100%, transparent);
   transform: translateY(-1px);
 }
 
@@ -154,12 +154,12 @@
 }
 
 .milkdown-editor .milkdown .editor ul li::marker {
-  color: #00b96b;
+  color: var(--mario-green, #349439);
   font-size: 1.2em;
 }
 
 .milkdown-editor .milkdown .editor ol li::marker {
-  color: #00b96b;
+  color: var(--mario-green, #349439);
   font-weight: 600;
 }
 
@@ -173,20 +173,20 @@
 .milkdown-editor .milkdown .editor li[data-task-list-item] input[type="checkbox"] {
   margin-right: 8px;
   transform: scale(1.1);
-  accent-color: #00b96b;
+  accent-color: var(--mario-green, #349439);
 }
 
 /* 引用块样式 */
 .milkdown-editor .milkdown .editor blockquote {
   margin: 24px 0;
   padding: 20px 24px;
-  border-left: 5px solid #00b96b;
+  border-left: 5px solid var(--mario-green, #349439);
   background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
   color: #475569;
   font-style: italic;
   border-radius: 0 8px 8px 0;
   position: relative;
-  box-shadow: 0 2px 8px rgba(0, 185, 107, 0.1);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--mario-green, #349439) 0.1 * 100%, transparent);
 }
 
 .milkdown-editor .milkdown .editor blockquote::before {
@@ -195,7 +195,7 @@
   top: -5px;
   left: 15px;
   font-size: 48px;
-  color: #00b96b;
+  color: var(--mario-green, #349439);
   opacity: 0.3;
   font-family: Georgia, serif;
 }
@@ -218,7 +218,7 @@
   margin: 24px 0;
   padding: 24px;
   background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
-  border-radius: 12px;
+  border-radius: 8px;
   overflow-x: auto;
   border: 1px solid #4a5568;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
@@ -271,7 +271,7 @@
   background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
   font-weight: 700;
   color: #2d3748;
-  border-bottom: 2px solid #00b96b;
+  border-bottom: 2px solid var(--mario-green, #349439);
 }
 
 .milkdown-editor .milkdown .editor tr:hover td {
@@ -283,7 +283,7 @@
   margin: 32px 0;
   border: none;
   height: 3px;
-  background: linear-gradient(90deg, transparent 0%, #00b96b 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, var(--mario-green, #349439) 50%, transparent 100%);
   border-radius: 2px;
 }
 
@@ -304,7 +304,7 @@
 
 /* 链接样式 */
 .milkdown-editor .milkdown .editor a {
-  color: #00b96b;
+  color: var(--mario-green, #349439);
   text-decoration: none;
   font-weight: 500;
   border-bottom: 1px solid transparent;
@@ -313,8 +313,8 @@
 
 .milkdown-editor .milkdown .editor a:hover {
   color: #009957;
-  border-bottom-color: #00b96b;
-  text-shadow: 0 1px 2px rgba(0, 185, 107, 0.2);
+  border-bottom-color: var(--mario-green, #349439);
+  text-shadow: 0 1px 2px color-mix(in srgb, var(--mario-green, #349439) 0.2 * 100%, transparent);
 }
 
 /* 文本格式化样式 */
@@ -347,7 +347,7 @@
 
 /* 选中文本样式 */
 .milkdown-editor .milkdown .editor ::selection {
-  background: rgba(0, 185, 107, 0.2);
+  background: color-mix(in srgb, var(--mario-green, #349439) 0.2 * 100%, transparent);
   color: inherit;
 }
 
@@ -368,16 +368,16 @@
 }
 
 .milkdown-editor .milkdown .editor .ProseMirror {
-  caret-color: #00b96b;
+  caret-color: var(--mario-green, #349439);
 }
 
 /* 打字动画效果 */
 @keyframes typing-glow {
   0%, 100% {
-    box-shadow: 0 0 0 rgba(0, 185, 107, 0);
+    box-shadow: 0 0 0 color-mix(in srgb, var(--mario-green, #349439) 0 * 100%, transparent);
   }
   50% {
-    box-shadow: 0 0 8px rgba(0, 185, 107, 0.3);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--mario-green, #349439) 0.3 * 100%, transparent);
   }
 }
 
@@ -437,7 +437,7 @@
   }
 
   .milkdown-editor .milkdown .editor:focus-within {
-    background: rgba(0, 185, 107, 0.05);
+    background: color-mix(in srgb, var(--mario-green, #349439) 0.05 * 100%, transparent);
   }
 
   .milkdown-editor .milkdown .editor p {
@@ -494,7 +494,7 @@
 .milkdown-editor .milkdown .editor h2:hover,
 .milkdown-editor .milkdown .editor h3:hover {
   transform: translateX(4px);
-  color: #00b96b;
+  color: var(--mario-green, #349439);
 }
 
 /* 代码块语言标签 */

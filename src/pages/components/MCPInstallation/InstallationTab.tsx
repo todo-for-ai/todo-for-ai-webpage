@@ -13,7 +13,7 @@ export const InstallationTab: React.FC = () => {
   return (
     <Card>
       <Title level={3}>
-        <DownloadOutlined style={{ color: '#00b96b', marginRight: '8px' }} />
+        <DownloadOutlined style={{ color: 'var(--mario-green, #349439)', marginRight: '8px' }} />
         {tp('installation.title')}
       </Title>
       <Alert

@@ -37,7 +37,7 @@ export function relativeTime(iso: string | undefined, now = Date.now()): string 
 
 export const CONSOLE_STATUSES: Record<string, { label: string; color: string }> = {
   todo: { label: '待执行', color: '#8c8c8c' },
-  in_progress: { label: '执行中', color: '#00b96b' },
+  in_progress: { label: '执行中', color: 'var(--mario-green, #349439)' },
   review: { label: '待审核', color: '#fa8c16' },
   done: { label: '已完成', color: '#52c41a' },
   blocked: { label: '受阻', color: '#ff7875' },
