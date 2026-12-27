@@ -19,6 +19,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "smoke:pages": "node scripts/smoke-pages.mjs",
+    "ui:audit": "node scripts/ui-audit.mjs",
+    "ui:audit:mobile": "node scripts/ui-audit.mjs --assert-mobile",
     "test:coverage": "vitest run --coverage",
     "test:ui": "vitest --ui",
     "arch:audit": "node scripts/arch-audit.mjs && node scripts/check-jsx-imports.mjs",

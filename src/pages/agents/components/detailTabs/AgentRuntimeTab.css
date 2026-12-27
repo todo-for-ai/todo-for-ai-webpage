@@ -29,8 +29,8 @@
 .agent-runtime-tab__icon-wrapper {
   width: 48px;
   height: 48px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #00b96b 0%, #36cfc9 100%);
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--mario-green, #349439) 0%, #36cfc9 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -96,7 +96,7 @@
 }
 
 .agent-runtime-tab__radio.ant-radio-wrapper-checked {
-  border-color: #00b96b;
+  border-color: var(--mario-green, #349439);
   background: #f0faf5;
 }
 

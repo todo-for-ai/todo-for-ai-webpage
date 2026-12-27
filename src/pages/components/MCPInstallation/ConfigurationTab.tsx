@@ -68,7 +68,7 @@ export const ConfigurationTab: React.FC = () => {
   return (
     <Card>
       <Title level={3}>
-        <SettingOutlined style={{ color: '#00b96b', marginRight: '8px' }} />
+        <SettingOutlined style={{ color: 'var(--mario-green, #349439)', marginRight: '8px' }} />
         {tp('configuration.title')}
       </Title>
       <Paragraph>{tp('configuration.description')}</Paragraph>

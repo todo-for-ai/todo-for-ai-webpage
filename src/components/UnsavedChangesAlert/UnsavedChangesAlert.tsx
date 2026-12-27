@@ -41,7 +41,7 @@ const UnsavedChangesAlert: React.FC<UnsavedChangesAlertProps> = ({
           <span
             onClick={onSave}
             style={{
-              color: '#00b96b',
+              color: 'var(--mario-green, #349439)',
               cursor: 'pointer',
               textDecoration: 'underline',
               fontSize: '13px',

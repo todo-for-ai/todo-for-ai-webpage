@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { Card, Button, Typography, Space, Divider, Alert } from 'antd'
+import { Card, Button, Typography, Space, Alert } from 'antd'
 import { GithubOutlined, GoogleOutlined, UserOutlined } from '@ant-design/icons'
 import { useAuthStore } from '../stores/useAuthStore'
 import { useTranslation } from '../i18n/hooks/useTranslation'
@@ -53,7 +53,7 @@ const Login: React.FC = () => {
   }
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)' }}>
+    <div className="login-page">
       <div className="login-container" style={{ flex: 1 }}>
         {/* 语言切换按钮 */}
         <div className="login-language-switch">
@@ -139,27 +139,6 @@ const Login: React.FC = () => {
                 >
                   {t('loginWithGuest')}
                 </Button>
-              </Space>
-            </div>
-
-            <Divider className="login-divider">
-              <span className="login-divider-text">{t('supportedMethods')}</span>
-            </Divider>
-
-            <div className="login-supported-methods">
-              <Space size="large">
-                <div className="login-method-icon">
-                  <GithubOutlined className="login-method-icon-github" />
-                  <div className="login-method-label">GitHub</div>
-                </div>
-                <div className="login-method-icon">
-                  <GoogleOutlined className="login-method-icon-google" />
-                  <div className="login-method-label">Gmail</div>
-                </div>
-                <div className="login-method-icon">
-                  <UserOutlined className="login-method-icon-guest" />
-                  <div className="login-method-label">Guest</div>
-                </div>
               </Space>
             </div>
 

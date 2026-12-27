@@ -85,7 +85,7 @@ export const ProjectsCardView = ({
                 overflow: 'hidden',
                 cursor: 'pointer',
                 transition: 'all 0.3s ease',
-                borderLeft: `3px solid ${project.color || '#00b96b'}`,
+                borderLeft: `3px solid ${project.color || 'var(--mario-green, #349439)'}`,
               }}
               styles={{ body: { padding: '14px 16px 10px', height: '100%' } }}
               hoverable
@@ -100,8 +100,8 @@ export const ProjectsCardView = ({
                     gap: 8,
                     margin: '-14px -16px 0',
                     padding: '8px 12px',
-                    borderBottom: `2px solid ${project.color || '#00b96b'}`,
-                    background: `${project.color || '#00b96b'}1f`,
+                    borderBottom: `2px solid ${project.color || 'var(--mario-green, #349439)'}`,
+                    background: `${project.color || 'var(--mario-green, #349439)'}1f`,
                   }}
                 >
                   <span
@@ -109,7 +109,7 @@ export const ProjectsCardView = ({
                       width: 8,
                       height: 8,
                       borderRadius: '50%',
-                      background: project.color || '#00b96b',
+                      background: project.color || 'var(--mario-green, #349439)',
                       flexShrink: 0,
                     }}
                   />

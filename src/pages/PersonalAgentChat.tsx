@@ -44,7 +44,12 @@ import { tasksApi } from '../api/tasks'
 const { Text } = Typography
 
 /** 本页强调色：主题主色是绿色，聊天气泡用蓝色更符合「助手」语义。 */
-const ACCENT = '#1677ff'
+/**
+ * 主行动色：聊天页「发送」按钮的实底与图标色。
+ * #1677ff 上白字只有 4.10:1（低于 WCAG AA 4.5），压深到 #0f62d6 后白字 5.62:1；
+ * 用深青蓝与皮肤「信息/链接」蓝同族，不引入新色相。
+ */
+const ACCENT = '#0f62d6'
 
 /** 空态快捷语：点一下填进输入框，省去「不知道能问什么」。 */
 const SUGGESTIONS = [
@@ -333,7 +338,10 @@ export default function PersonalAgentChatPage() {
     : '未配置模型（当前只会回显；请管理员在系统设置里配置 LLM，或设置 PERSONAL_AGENT_LLM_* 环境变量）'
 
   return (
-    <div style={{ display: 'flex', gap: 16, padding: 24, minHeight: 'calc(100vh - 120px)', width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
+    <div
+      className="agent-chat-layout"
+      style={{ display: 'flex', gap: 16, padding: 24, minHeight: 'calc(100vh - 120px)', width: '100%', minWidth: 0, boxSizing: 'border-box' }}
+    >
       {/* 会话列表 */}
       <Card
         title={
@@ -347,7 +355,7 @@ export default function PersonalAgentChatPage() {
             <Button type="text" icon={<PlusOutlined />} onClick={() => void newConversation()} />
           </Tooltip>
         }
-        style={{ width: 300, flexShrink: 0, borderRadius: 8, alignSelf: 'flex-start' }}
+        style={{ width: 300, flexShrink: 0, borderRadius: 8, alignSelf: 'flex-start', minWidth: 0 }}
         styles={{ body: { padding: 8 } }}
       >
         {conversations.length === 0 ? (

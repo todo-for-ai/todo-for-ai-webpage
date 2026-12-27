@@ -148,7 +148,7 @@
 }
 
 .ui-tips__action {
-  border-left-color: #00b96b;
+  border-left-color: var(--mario-green, #349439);
   background: #f2fcf7;
 }
 
@@ -184,7 +184,7 @@
 }
 .ui-tips-overlay--success {
   --ui-tips-accent: #00875a;
-  --ui-tips-accent-soft: rgba(0, 185, 107, 0.1);
+  --ui-tips-accent-soft: color-mix(in srgb, var(--mario-green, #349439) 10%, transparent);
 }
 .ui-tips-overlay--warning {
   --ui-tips-accent: #ad6800;
@@ -221,7 +221,7 @@
 }
 .ui-tips-tone--success {
   --ui-tips-rich-tone: #00875a;
-  --ui-tips-rich-soft: rgba(0, 185, 107, 0.1);
+  --ui-tips-rich-soft: color-mix(in srgb, var(--mario-green, #349439) 10%, transparent);
   --ui-tips-rich-border: rgba(0, 135, 90, 0.22);
 }
 .ui-tips-tone--warning {

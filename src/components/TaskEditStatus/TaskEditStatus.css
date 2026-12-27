@@ -45,7 +45,7 @@
 }
 
 .task-edit-status .ant-checkbox-wrapper:hover .ant-checkbox-inner {
-  border-color: #00b96b;
+  border-color: var(--mario-green, #349439);
 }
 
 /* 时间显示样式 */
@@ -55,7 +55,7 @@
 
 /* 保存按钮样式 */
 .task-edit-status .ant-btn-link {
-  color: #00b96b;
+  color: var(--mario-green, #349439);
   font-weight: 500;
 }
 

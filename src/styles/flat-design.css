@@ -15,12 +15,12 @@
 
 /* 主要按钮 - 扁平化 */
 .flat-btn--primary {
-  color: #00b96b;
+  color: var(--mario-green, #349439);
 }
 
 .flat-btn--primary:hover {
   color: #3cc884;
-  background-color: rgba(0, 185, 107, 0.06);
+  background-color: color-mix(in srgb, var(--mario-green, #349439) 6%, transparent);
 }
 
 /* 次要/编辑按钮 */
@@ -29,8 +29,8 @@
 }
 
 .flat-btn--secondary:hover {
-  color: #00b96b;
-  background-color: rgba(0, 185, 107, 0.06);
+  color: var(--mario-green, #349439);
+  background-color: color-mix(in srgb, var(--mario-green, #349439) 6%, transparent);
 }
 
 /* 危险按钮 */
@@ -79,7 +79,7 @@
 }
 
 .flat-btn-solid--primary {
-  background-color: #00b96b;
+  background-color: var(--mario-green, #349439);
   color: #fff;
 }
 
@@ -114,7 +114,7 @@
 }
 
 .flat-card--hoverable:hover {
-  border-color: #00b96b;
+  border-color: var(--mario-green, #349439);
 }
 
 /* ===== 输入框样式 ===== */
@@ -123,8 +123,8 @@
 }
 
 .flat-input:focus {
-  border-color: #00b96b;
-  box-shadow: 0 0 0 2px rgba(0, 185, 107, 0.1);
+  border-color: var(--mario-green, #349439);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--mario-green, #349439) 10%, transparent);
 }
 
 /* ===== 选择器样式 ===== */
@@ -170,8 +170,8 @@
 }
 
 .flat-pagination .ant-pagination-item-active {
-  background-color: #00b96b;
-  border-color: #00b96b;
+  background-color: var(--mario-green, #349439);
+  border-color: var(--mario-green, #349439);
 }
 
 .flat-pagination .ant-pagination-item-active a {
@@ -200,7 +200,7 @@
 
 .flat-menu .ant-menu-item-selected {
   background-color: #f0faf5;
-  color: #00b96b;
+  color: var(--mario-green, #349439);
 }
 
 /* ===== 工具提示样式 ===== */
@@ -210,7 +210,7 @@
 
 /* ===== 开关样式 ===== */
 .flat-switch {
-  border-radius: 100px;
+  border-radius: 8px; /* 仓库约束：容器圆角 ≤8px（开关用胶囊会被视为大圆角） */
 }
 
 /* ===== 单选/复选框样式 ===== */
@@ -221,7 +221,7 @@
 
 /* ===== 徽章样式 ===== */
 .flat-badge .ant-badge-count {
-  border-radius: 10px;
+  border-radius: 8px;
   box-shadow: none;
 }
 

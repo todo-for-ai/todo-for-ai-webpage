@@ -93,5 +93,5 @@ describe('PaletteSwitcher truth source', () => {
     // 不得把本地选择覆盖成浅色
     expect(palettesMod.applyPalette).not.toHaveBeenCalledWith('super-mario')
     expect(palettesMod.savePaletteId).not.toHaveBeenCalledWith('super-mario')
-  })
+  }, 15000) // 并发整跑时默认 5s 会被 jsdom 环境冷启动打断（单跑 ~2s）；显式放宽
 })

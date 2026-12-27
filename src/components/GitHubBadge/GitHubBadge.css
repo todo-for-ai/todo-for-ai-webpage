@@ -6,16 +6,16 @@
 
 .github-badge-triangle:hover {
   transform: scale(1.05);
-  box-shadow: 0 2px 8px rgba(0, 185, 107, 0.15);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--mario-green, #349439) 15%, transparent);
 }
 
 .github-badge-triangle:active {
   transform: scale(1.02);
-  box-shadow: 0 1px 4px rgba(0, 185, 107, 0.1);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--mario-green, #349439) 10%, transparent);
 }
 
 .github-badge-triangle:focus {
-  outline: 2px solid #00b96b;
+  outline: 2px solid var(--mario-green, #349439);
   outline-offset: 2px;
 }
 
@@ -28,16 +28,16 @@
 }
 
 .github-badge:hover {
-  color: #00b96b !important;
+  color: var(--mario-green, #349439) !important;
   background-color: #f0f8ff !important;
-  border-color: #00b96b !important;
+  border-color: var(--mario-green, #349439) !important;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 185, 107, 0.15);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--mario-green, #349439) 15%, transparent);
 }
 
 .github-badge:active {
   transform: translateY(0);
-  box-shadow: 0 2px 6px rgba(0, 185, 107, 0.1);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--mario-green, #349439) 10%, transparent);
 }
 
 .github-badge-content {
@@ -60,9 +60,9 @@
 .github-badge-stats {
   display: flex;
   align-items: center;
-  background: rgba(0, 185, 107, 0.1);
+  background: color-mix(in srgb, var(--mario-green, #349439) 10%, transparent);
   padding: 2px 6px;
-  border-radius: 10px;
+  border-radius: 8px;
   margin-left: 4px;
 }
 
@@ -75,7 +75,7 @@
 .github-badge-fork-count {
   font-size: 12px;
   font-weight: 600;
-  color: #00b96b;
+  color: var(--mario-green, #349439);
 }
 
 .github-badge-fork-icon {
@@ -85,7 +85,7 @@
 
 .github-badge:hover .github-badge-icon,
 .github-badge:hover .github-badge-text {
-  color: #00b96b;
+  color: var(--mario-green, #349439);
 }
 
 /* 响应式设计 */
@@ -101,9 +101,11 @@
     margin-left: 19px !important; /* 向右移动40px：-21px + 40px = 19px，确保GitHub徽标完全显示 */
   }
 
-  /* 保持旧样式兼容性 */
+  /* 旧版固定 36×36 方框会把「GitHub + ★ 星数」整行裁掉（390 宽实测 sw 81 > cw 30），
+     改为自适应宽度只收高度 */
   .github-badge {
-    width: 36px;
+    width: auto;
+    min-width: 36px;
     height: 36px;
     font-size: 16px;
   }
@@ -114,7 +116,7 @@
   }
 
   .github-badge:hover::before {
-    border-top-color: #00b96b;
+    border-top-color: var(--mario-green, #349439);
   }
 }
 
@@ -130,9 +132,11 @@
     margin-left: 21px !important; /* 向右移动40px：-19px + 40px = 21px，确保GitHub徽标完全显示 */
   }
 
-  /* 保持旧样式兼容性 */
+  /* 旧版固定 32×32 方框会把「GitHub + ★ 星数」整行裁掉（390 宽实测 sw 81 > cw 30），
+     改为自适应宽度只收高度 */
   .github-badge {
-    width: 32px;
+    width: auto;
+    min-width: 32px;
     height: 32px;
     font-size: 14px;
   }

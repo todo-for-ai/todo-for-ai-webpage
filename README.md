@@ -219,6 +219,11 @@ npm run lint            # Run ESLint
 # Testing
 npm run test            # Run tests (when configured)
 npm run test:coverage   # Run tests with coverage
+
+# Visual gates (real Chromium, backend must be reachable)
+npm run smoke:pages       # Render every page, fail on white screen / pageerror
+npm run ui:audit          # 15 pages x 1440/390: overflow, radius <=8px, primary button contrast >=4.5
+npm run ui:audit:mobile   # Fast variant: 390 width only
 ```
 
 ### Development Server

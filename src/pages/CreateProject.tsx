@@ -139,7 +139,7 @@ const CreateProject: React.FC = () => {
       const projectData: CreateProjectData = {
         name: values.name,
         description: values.description,
-        color: values.color || '#00b96b',
+        color: values.color || 'var(--mario-green, #349439)',
         github_url: values.github_url,
         project_context: values.project_context,
         organization_id: values.organization_id || null,

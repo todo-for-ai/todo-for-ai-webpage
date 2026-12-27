@@ -142,7 +142,7 @@ export const TaskContentSummary: React.FC<TaskContentSummaryProps> = ({
         {summary}
       </Text>
       {showPreview && content.length > maxLength && (
-        <EyeOutlined style={{ fontSize: '12px', color: '#00b96b', cursor: 'pointer', flexShrink: 0 }} />
+        <EyeOutlined style={{ fontSize: '12px', color: 'var(--mario-green, #349439)', cursor: 'pointer', flexShrink: 0 }} />
       )}
     </div>
   )

@@ -49,7 +49,7 @@ export function OrganizationsCardView({
             const timelineItems = [
               {
                 key: 'lastActivity',
-                icon: <ClockCircleOutlined style={{ color: '#00b96b' }} />,
+                icon: <ClockCircleOutlined style={{ color: 'var(--mario-green, #349439)' }} />,
                 label: tp('detail.stats.lastActivity'),
                 value: primaryActivityAt,
               },
@@ -107,7 +107,7 @@ export function OrganizationsCardView({
                           height: 44,
                           minWidth: 44,
                           borderRadius: 6,
-                          background: '#00b96b',
+                          background: 'var(--mario-green, #349439)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -165,7 +165,7 @@ export function OrganizationsCardView({
                     style={{
                       padding: '8px 10px',
                       borderRadius: 4,
-                      background: 'rgba(0, 185, 107, 0.04)',
+                      background: 'color-mix(in srgb, var(--mario-green, #349439) 4%, transparent)',
                       border: 'none',
                     }}
                   >

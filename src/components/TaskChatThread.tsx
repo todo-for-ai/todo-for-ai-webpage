@@ -7,7 +7,7 @@ import { getErrorMessage } from '../utils/errorUtils.js'
 import { useTaskRealtime } from '../hooks/useTaskRealtime'
 
 const ACTOR_CONFIG = {
-  HUMAN: { color: '#00b96b', icon: <UserOutlined />, label: '用户', avatar: 'U' },
+  HUMAN: { color: 'var(--mario-green, #349439)', icon: <UserOutlined />, label: '用户', avatar: 'U' },
   AGENT: { color: '#1890ff', icon: <RobotOutlined />, label: 'Agent', avatar: 'A' },
   SYSTEM: { color: '#999', icon: <DesktopOutlined />, label: '系统', avatar: 'S' },
 } as const
