@@ -112,6 +112,20 @@ describe('PushStatusBar 渲染', () => {
     render(<PushStatusBar />)
     await waitFor(() => expect(screen.getByText(/还没有主动推送/)).toBeTruthy())
   })
+
+  it('refreshSignal 变化时重拉状态（置读后未读归零要立刻反映）', async () => {
+    const { rerender } = render(<PushStatusBar refreshSignal={0} />)
+    await waitFor(() => expect(screen.getByText('1 条未读')).toBeTruthy())
+    expect(api.getPushHistory).toHaveBeenCalledTimes(1)
+
+    api.getPushHistory.mockResolvedValueOnce(makeHistory({
+      unread: 0,
+      items: makeHistory().items.map((item) => ({ ...item, read: true })),
+    }))
+    rerender(<PushStatusBar refreshSignal={1} />)
+    await waitFor(() => expect(screen.queryByText('1 条未读')).toBeNull())
+    expect(api.getPushHistory).toHaveBeenCalledTimes(2)
+  })
 })
 
 describe('PushStatusBar 保存', () => {

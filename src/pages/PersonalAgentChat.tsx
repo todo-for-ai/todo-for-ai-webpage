@@ -92,6 +92,8 @@ export default function PersonalAgentChatPage() {
   const [pickedTaskId, setPickedTaskId] = useState<number | null>(null)
   const [taskOptions, setTaskOptions] = useState<Array<{ id: number; title: string; status: string }>>([])
   const [attachments, setAttachments] = useState<ChatAttachment[]>([])
+  // 置读后给状态条一个「该重读了」的信号（它自己管自己的数据，不共享 state）
+  const [pushRefreshTick, setPushRefreshTick] = useState(0)
   const bottomRef = useRef<HTMLDivElement | null>(null)
 
   const loadConversations = useCallback(async () => {
@@ -151,10 +153,22 @@ export default function PersonalAgentChatPage() {
     try {
       await personalAgentApi.markConversationRead(id)
       await loadConversations()
+      // 置读后状态条里的未读计数也该归零，否则要等下一次手动刷新
+      setPushRefreshTick((n) => n + 1)
     } catch {
       // 置读失败不阻塞阅读：下次打开或刷新再补
     }
   }, [loadConversations])
+
+  // 发言成功后也要置读，但不要再拉一次会话列表（调用方随后会自己拉）
+  const markReadSilently = useCallback(async (id: number) => {
+    try {
+      await personalAgentApi.markConversationRead(id)
+      setPushRefreshTick((n) => n + 1)
+    } catch {
+      // 同上：失败不阻塞
+    }
+  }, [])
 
   useEffect(() => {
     if (activeId) void loadMessages(activeId)
@@ -244,6 +258,10 @@ export default function PersonalAgentChatPage() {
           },
         },
       )
+      // 刚聊完的会话里已经全是自己看过的内容：先置读再拉列表，别让角标把
+      // 刚刚自己看到的助手回复算成「未读」（否则会话列表会一直挂着红点）。
+      // 首轮发言走的是新建会话 + 切过去，由置读 effect 接管，这里不重复。
+      if (activeId) await markReadSilently(activeId)
       const list = await loadConversations()
       if (!activeId) {
         // 首轮发言会在服务端新建会话：取最新的那条并切过去（随后重新拉消息）
@@ -262,7 +280,7 @@ export default function PersonalAgentChatPage() {
     } finally {
       setSending(false)
     }
-  }, [activeId, draft, loadConversations, loadMessages, openConversation, sending])
+  }, [activeId, draft, loadConversations, loadMessages, markReadSilently, openConversation, sending])
 
   const newConversation = useCallback(async () => {
     try {
@@ -405,7 +423,11 @@ export default function PersonalAgentChatPage() {
           <Alert type="warning" showIcon message="助手还没有接上模型" description={modelHint} />
         ) : null}
 
-        <PushStatusBar onOpenConversation={openConversation} onSaved={() => void loadConversations()} />
+        <PushStatusBar
+          onOpenConversation={openConversation}
+          onSaved={() => void loadConversations()}
+          refreshSignal={pushRefreshTick}
+        />
 
         <Card
           title={
