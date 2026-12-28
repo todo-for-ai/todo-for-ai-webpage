@@ -14,7 +14,8 @@
 - [6. 触发行为与通用 Props](#6-触发行为与通用-props)
 - [7. 渲染优先级与行为说明](#7-渲染优先级与行为说明)
 - [8. 兼容旧组件](#8-兼容旧组件)
-- [9. 文档与代码约定](#9-文档与代码约定)
+- [9. 稳定锚点与字段级封装](#9-稳定锚点与字段级封装)
+- [10. 文档与代码约定](#10-文档与代码约定)
 
 ## 能力概览
 
@@ -299,6 +300,7 @@ function BudgetTip({ title, data }: TipsRenderContext) {
 | `render` | `TipsRenderer` | - | 自定义完整内容渲染器，优先级最高 |
 | `data` | `unknown` | - | 透传给自定义组件 / 渲染函数的业务数据（`ctx.data`） |
 | `tone` | `TipsTone` | `'neutral'` | 弹层色调 |
+| `tipId` | `string` | 按 `term` / 字符串 `label` 派生 | 稳定锚点 id，写到触发元素 `data-tip` |
 | `label` | `ReactNode` | - | 显示在问号前的文本标签 |
 | `children` | `ReactNode` | - | 自定义触发元素；提供后不渲染问号图标 |
 | `size` | `'default' \| 'small'` | `'default'` | 问号尺寸 |
@@ -344,11 +346,52 @@ render > overlay > template > content / 结构化 props
 
 新代码请直接使用 `Tips`（优先 `template` 简写）。
 
-## 9. 文档与代码约定
+## 9. 稳定锚点与字段级封装
+
+### 9.1 `data-tip` 锚点：让「字段有说明」可被自动断言
+
+每个 `Tips` 的触发元素都会输出 `data-tip`，便于浏览器门禁与单测判定覆盖率，
+不用去猜 CSS class。派生顺序：`tipId` > `term` > 字符串 `label`。
+
+```tsx
+// 推荐：显式 tipId，门禁可以按字段清单精确核对
+<Tips label="优先级" tipId="task.priority" template="{{term:taskPriority}}" />
+
+// term 作锚点（术语类字段）
+<Tips term="lease" />
+
+// 字符串 label 作锚点（自定义文案）
+<Tips label="创建时间" content="任务创建时间。" />
+```
+
+- 有 `term` 时额外输出 `data-tip-term`，门禁可区分「术语表解释」与「自定义文案」。
+- `children` 包裹模式下，包裹容器（`.ui-tips__trigger`）带 `data-tip` 且 `tabIndex=0`，
+  键盘 Tab 到它也会触发弹层。
+- 说明缺失（term 未命中、无 content）时**不会吞掉 label**：渲染为纯文本
+  `.ui-tips__anchor--plain`，避免术语表漏配导致字段名凭空消失。
+
+### 9.2 字段级封装
+
+```tsx
+import { FieldTips, ColumnTips, KeyTips } from '@/components/common'
+
+// 表单 label / 筛选 label 旁的小号问号
+<FieldTips label="优先级" tipId="task.priority" template="{{term:taskPriority}}" />
+
+// 表格列头（直接用作 antd Table 的 title）
+{ title: <ColumnTips label="Agent" term="agent" />, dataIndex: 'agent_name' }
+
+// ID / token / key 本体：悬停或聚焦即解释
+<KeyTips tipId="agent.key" content="Agent 调用凭证，只在创建时显示一次。">agk_xxx</KeyTips>
+```
+
+三者都是薄封装，锚点统一由 `Tips` 输出，门禁只需要认 `[data-tip]` 一种选择器。
+
+## 10. 文档与代码约定
 
 - 源码入口：`src/components/common/Tips.tsx`
 - 富文本组件：`src/components/common/TipsRich.tsx`
 - 模板解析实现：`src/components/common/TipsTemplate.tsx`
 - 统一导出：`src/components/common/index.ts`
-- 单元测试：`tests/unit/components/Tips.test.tsx`
+- 单元测试：`tests/unit/components/Tips.test.tsx`、`tests/unit/components/tipsAnchors.test.tsx`
 - 样式：`src/components/common/Tips.css`
