@@ -15,6 +15,12 @@
  *   <Tips label="状态" template="**状态说明**：{{term:agentStatus}}" />
  *   <Tips label="预算" render={BudgetTip} data={{ used: 3 }} />
  *   <Tips content="按钮说明"><Button>创建</Button></Tips>
+ *   <FieldTips label="优先级" tipId="task.priority" template="{{term:taskPriority}}" />
+ *   <ColumnTips label="Agent" term="agent" />    // 表格列头
+ *   <KeyTips tipId="agent.key" content="…">agk_xxx</KeyTips>
+ *
+ * 每个触发元素都输出稳定 data-tip 锚点（tipId > term > 字符串 label），
+ * 浏览器门禁 scripts/tips-coverage.mjs 与单测按它判定「字段是否有说明」。
  *
  * 渲染优先级（高 → 低）：render > overlay > template > content / 结构化 props。
  * 完整用法、模板语法、自定义组件上下文与通用 Props 见 docs/TIPS.md。
@@ -112,7 +118,34 @@ export type TipsRenderer =
 /** 自定义渲染器或普通 ReactNode；支持函数/组件对象直接传入 */
 export type TipsContent = ReactNode | TipsRenderer
 
+/** 派生 data-tip 锚点所需的最小信息 */
+export interface TipsIdSource {
+  tipId?: string
+  term?: string
+  label?: ReactNode
+}
+
+/**
+ * 稳定锚点 id 的派生规则（优先级：tipId > term > 字符串 label）。
+ *
+ * 派生出的值会写到触发元素的 `data-tip` 上，浏览器门禁
+ * （scripts/tips-coverage.mjs）与单测都靠它判定「该字段有说明」，
+ * 因此不要靠 CSS class 猜；同一字段建议显式给 tipId（如 task.priority），
+ * 让门禁能按字段清单精确核对。
+ */
+export function resolveTipsId({ tipId, term, label }: TipsIdSource): string | undefined {
+  if (tipId) return tipId
+  if (term) return term
+  if (typeof label === 'string' && label.trim()) return label.trim()
+  return undefined
+}
+
 export interface TipsProps {
+  /**
+   * 稳定锚点 id（写到触发元素的 data-tip）。不给时按 term > 字符串 label 派生。
+   * 推荐显式给出，如 `tipId="task.priority"`。
+   */
+  tipId?: string
   /** 全站术语表键名（common.json → glossary.<term>） */
   term?: string
   /** 提示标题 */
@@ -189,6 +222,7 @@ function isTipItem(item: TipsItem | ReactNode): item is TipsItem {
 }
 
 export function Tips({
+  tipId,
   term,
   title,
   content,
@@ -237,6 +271,11 @@ export function Tips({
   )
 
   if (!hasStructured) {
+    // 说明缺失时不要连标签一起吞掉：至少把 label 文本原样渲染出来，
+    // 避免术语表漏配导致页面字段名凭空消失（新页面最常见的事故）。
+    if (!children && label !== undefined && label !== null && label !== '') {
+      return <span className="ui-tips__anchor ui-tips__anchor--plain">{label}</span>
+    }
     return <>{children}</>
   }
 
@@ -362,11 +401,23 @@ export function Tips({
     </div>
   )
 
+  // 稳定锚点：写到触发元素上，浏览器门禁与单测按 data-tip 判定「该字段有说明」
+  const anchorId = resolveTipsId({ tipId, term, label })
+  const anchorAttrs = anchorId
+    ? ({ 'data-tip': anchorId } as Record<string, string>)
+    : {}
+  const termAttrs = term ? ({ 'data-tip-term': term } as Record<string, string>) : {}
+
   const triggerNode = children ? (
-    children
+    // 包裹模式给容器 tabIndex：键盘用户 Tab 上来也能触发（trigger 默认含 focus）
+    <span className="ui-tips__trigger" tabIndex={0} {...anchorAttrs} {...termAttrs}>
+      {children}
+    </span>
   ) : (
     <span
       className={`ui-tips__anchor${size === 'small' ? ' ui-tips__anchor--small' : ''}`}
+      {...anchorAttrs}
+      {...termAttrs}
     >
       {label && <span className="ui-tips__label">{label}</span>}
       <span
@@ -401,6 +452,47 @@ export function Tips({
 /** 文本 + 问号 的便捷别名，语义与 <Tips label=... /> 一致 */
 export function TipsLabel({ label, ...rest }: TipsProps) {
   return <Tips label={label} {...rest} />
+}
+
+/* ───────────────────────────── 字段级封装 ─────────────────────────────
+ * 三个薄封装，解决「全站每个字段都要有说明」时手写 <Tips> 的重复噪音：
+ *   FieldTips  —— 表单 label / 筛选 label 旁的小号问号
+ *   ColumnTips —— 表格列头文本 + 问号
+ *   KeyTips    —— 包裹 ID / token 等 key 文本本体，悬停即解释
+ * 三者都走 Tips 的 tipId/term 解析，data-tip 锚点统一由 Tips 输出，
+ * 因此浏览器门禁（scripts/tips-coverage.mjs）只需要认 [data-tip] 一种选择器。
+ */
+
+/** 表单 label / 筛选 label 旁的字段说明（小号问号） */
+export function FieldTips({ label, ...rest }: TipsProps) {
+  return (
+    <span className="ui-field-tips">
+      <Tips label={label} size="small" {...rest} />
+    </span>
+  )
+}
+
+/** 表格列头说明：列头文本 + 问号（直接用作 antd Table 的 title） */
+export function ColumnTips({ label, ...rest }: TipsProps) {
+  return (
+    <span className="ui-column-tips">
+      <Tips label={label} size="small" {...rest} />
+    </span>
+  )
+}
+
+interface KeyTipsProps extends Omit<TipsProps, 'children' | 'trigger'> {
+  /** 被解释的 key 文本（ID、token、hash 等） */
+  children: ReactNode
+}
+
+/** ID / token / key 本体说明：包裹文本，悬停或聚焦即显示解释 */
+export function KeyTips({ children, ...rest }: KeyTipsProps) {
+  return (
+    <Tips className="ui-key-tips" trigger={['hover', 'focus']} {...rest}>
+      <span className="ui-key-tips__text">{children}</span>
+    </Tips>
+  )
 }
 
 export default Tips

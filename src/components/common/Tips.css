@@ -471,3 +471,42 @@ p.ui-tips-rich__text {
 .ui-tips-tpl__italic {
   font-style: italic;
 }
+
+/* ── 字段级封装的容器样式（纯布局，不引入新色板） ── */
+.ui-field-tips,
+.ui-column-tips {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+
+/* 列头问号与表头文字同字号，避免表头被撑高 */
+.ui-column-tips .ui-tips__label {
+  font-weight: inherit;
+  color: inherit;
+}
+
+/* 包裹式 key 提示：下划虚线暗示「可悬停查看」，聚焦时给可见轮廓 */
+.ui-tips__trigger {
+  display: inline-block;
+  cursor: help;
+  outline: none;
+}
+
+.ui-tips__trigger:focus-visible {
+  outline: 2px solid #1677ff;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.ui-key-tips__text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+  border-bottom: 1px dashed rgba(22, 119, 255, 0.45);
+  cursor: help;
+}
+
+/* 说明缺失时的降级渲染：只保留字段名，不加问号 */
+.ui-tips__anchor--plain {
+  color: inherit;
+}
