@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { Alert, Button, Card, Input, List, Select, Space, Tabs, Tag, Typography, message } from 'antd'
-import { ApiOutlined, CopyOutlined, RobotOutlined } from '@ant-design/icons'
+import { CopyOutlined, RobotOutlined } from '@ant-design/icons'
 import { useSearchParams } from 'react-router-dom'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
-import { PageIntro } from '../components/common/PageIntro'
+import { PageHeader } from '../components/common'
 
 const { Title, Paragraph, Text } = Typography
 
@@ -71,18 +71,15 @@ const MCPInstallation: React.FC = () => {
 
   return (
     <div style={{ padding: '24px' }}>
-      <PageIntro
-        storageKey="page-intro:mcpInstallation:v1"
-        title={tc('pageIntro.mcpInstallation.title')}
-        description={tc('pageIntro.mcpInstallation.desc')}
+      <PageHeader
+        title={tp('title')}
+        summary={tp('subtitle')}
+        intro={{
+          storageKey: 'page-intro:mcpInstallation:v1',
+          title: tc('pageIntro.mcpInstallation.title'),
+          description: tc('pageIntro.mcpInstallation.desc'),
+        }}
       />
-      <div style={{ marginBottom: '16px' }}>
-        <Title level={2}>
-          <ApiOutlined style={{ marginRight: '8px', color: 'var(--mario-green, #349439)' }} />
-          {tp('title')}
-        </Title>
-        <Paragraph type="secondary">{tp('subtitle')}</Paragraph>
-      </div>
 
       <Tabs activeKey={activeTab} onChange={handleTabChange} size="large" items={[
         {

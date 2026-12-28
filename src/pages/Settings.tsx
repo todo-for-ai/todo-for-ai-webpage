@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useMemo, useState } from 'react'
-import { Typography, Card, Form, Button, Select, message, Checkbox, Switch } from 'antd'
+import { Card, Form, Button, Select, message, Checkbox, Switch } from 'antd'
 import { SaveOutlined } from '@ant-design/icons'
 import { apiClient } from '../api'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
@@ -11,9 +11,8 @@ import { useAuthStore } from '../stores/useAuthStore'
 import NotificationChannelManager from '../components/NotificationChannelManager'
 import AdminLLMConfig from '../components/AdminLLMConfig'
 import { useNotificationCatalog } from '../modules/notifications'
-import { FieldTips, PageIntro } from '../components/common'
+import { FieldTips, PageHeader } from '../components/common'
 
-const { Title, Paragraph } = Typography
 const { Option } = Select
 
 const Settings = () => {
@@ -102,19 +101,15 @@ const Settings = () => {
 
   return (
     <div className="page-container">
-      <PageIntro
-        storageKey="page-intro:settings:v1"
-        title={tc('pageIntro.settings.title')}
-        description={tc('pageIntro.settings.desc')}
+      <PageHeader
+        title={pageTitle}
+        summary={pageSubtitle}
+        intro={{
+          storageKey: 'page-intro:settings:v1',
+          title: tc('pageIntro.settings.title'),
+          description: tc('pageIntro.settings.desc'),
+        }}
       />
-      <div className="page-header">
-        <Title level={2} className="page-title">
-          {pageTitle}
-        </Title>
-        <Paragraph className="page-description">
-          {pageSubtitle}
-        </Paragraph>
-      </div>
 
       <Card title={tp('sections.general')}>
         <Form

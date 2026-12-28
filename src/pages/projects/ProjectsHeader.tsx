@@ -1,9 +1,9 @@
 import type { ChangeEvent } from 'react'
 import { AppstoreOutlined, PlusOutlined, ReloadOutlined, SearchOutlined, UnorderedListOutlined } from '@ant-design/icons'
-import { Button, Col, Input, Row, Space, Typography } from 'antd'
+import { Button, Col, Input, Row, Space } from 'antd'
+import { PageHeader } from '../../components/common'
 import type { ProjectFilters, ProjectsViewMode, ProjectTranslate } from './types'
 
-const { Title, Paragraph } = Typography
 const { Search } = Input
 
 interface ProjectsHeaderProps {
@@ -36,43 +36,41 @@ export const ProjectsHeader = ({
   onSearchClear,
 }: ProjectsHeaderProps) => {
   return (
-    <div className="page-header">
-      <div className="flex-between">
-        <div>
-          <Title level={2} className="page-title">
-            {t('title')}
-          </Title>
-          <Paragraph className="page-description">{t('subtitle')}</Paragraph>
-        </div>
-        <Space>
-          <Space.Compact>
-            <Button
-              type={viewMode === 'list' ? 'primary' : 'default'}
-              icon={<UnorderedListOutlined />}
-              onClick={() => onViewModeChange('list')}
-              size="small"
-            >
-              {t('buttons.list')}
+    <>
+      <PageHeader
+        title={t('title')}
+        summary={t('subtitle')}
+        actions={(
+          <Space>
+            <Space.Compact>
+              <Button
+                type={viewMode === 'list' ? 'primary' : 'default'}
+                icon={<UnorderedListOutlined />}
+                onClick={() => onViewModeChange('list')}
+                size="small"
+              >
+                {t('buttons.list')}
+              </Button>
+              <Button
+                type={viewMode === 'card' ? 'primary' : 'default'}
+                icon={<AppstoreOutlined />}
+                onClick={() => onViewModeChange('card')}
+                size="small"
+              >
+                {t('buttons.card')}
+              </Button>
+            </Space.Compact>
+            <Button icon={<ReloadOutlined />} onClick={onRefresh} loading={loading}>
+              {t('buttons.refresh')}
             </Button>
-            <Button
-              type={viewMode === 'card' ? 'primary' : 'default'}
-              icon={<AppstoreOutlined />}
-              onClick={() => onViewModeChange('card')}
-              size="small"
-            >
-              {t('buttons.card')}
+            <Button type="primary" icon={<PlusOutlined />} onClick={onCreate}>
+              {t('buttons.createProject')}
             </Button>
-          </Space.Compact>
-          <Button icon={<ReloadOutlined />} onClick={onRefresh} loading={loading}>
-            {t('buttons.refresh')}
-          </Button>
-          <Button type="primary" icon={<PlusOutlined />} onClick={onCreate}>
-            {t('buttons.createProject')}
-          </Button>
-        </Space>
-      </div>
+          </Space>
+        )}
+      />
 
-      <div style={{ marginTop: '16px', marginBottom: '8px' }}>
+      <div style={{ marginTop: '-8px', marginBottom: '8px' }}>
         <Row gutter={16} align="middle">
           <Col span={8}>
             <Search
@@ -119,6 +117,6 @@ export const ProjectsHeader = ({
           </Col>
         </Row>
       </div>
-    </div>
+    </>
   )
 }

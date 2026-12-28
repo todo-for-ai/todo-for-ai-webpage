@@ -12,10 +12,9 @@ import {
   saveOrganizationsViewModeToIndexedDb,
   type OrganizationsViewMode,
 } from './organizations/storage'
-import { PageIntro } from '../components/common/PageIntro'
-import { FieldTips, ColumnTips } from '../components/common'
+import { FieldTips, ColumnTips, PageHeader } from '../components/common'
 
-const { Title, Paragraph, Text } = Typography
+const { Text } = Typography
 
 const Organizations = () => {
   const { tp, tc } = usePageTranslation('organizations')
@@ -90,17 +89,15 @@ const Organizations = () => {
 
   return (
     <div className="page-container">
-      <PageIntro
-        storageKey="page-intro:organizations:v1"
-        title={tc('pageIntro.organizations.title')}
-        description={tc('pageIntro.organizations.desc')}
-      />
-      <div className="page-header">
-        <div className="flex-between">
-          <div>
-            <Title level={2} className="page-title">{tp('title')}</Title>
-            <Paragraph className="page-description">{tp('subtitle')}</Paragraph>
-          </div>
+      <PageHeader
+        title={tp('title')}
+        summary={tp('subtitle')}
+        intro={{
+          storageKey: 'page-intro:organizations:v1',
+          title: tc('pageIntro.organizations.title'),
+          description: tc('pageIntro.organizations.desc'),
+        }}
+        actions={(
           <Space>
             <Space>
               <Text type="secondary">{tp('viewMode.label')}</Text>
@@ -133,8 +130,8 @@ const Organizations = () => {
               {tp('actions.create')}
             </Button>
           </Space>
-        </div>
-      </div>
+        )}
+      />
 
       <Card className="flat-card">
         {viewMode === 'list' ? (

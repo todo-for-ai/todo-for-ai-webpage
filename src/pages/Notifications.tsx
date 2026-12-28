@@ -31,13 +31,12 @@ import {
   notificationLevelLabelMap,
   useNotifications,
 } from '../modules/notifications'
-import { PageIntro } from '../components/common/PageIntro'
-import { Tips } from '../components/common'
+import { Tips, PageHeader } from '../components/common'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
 import { wsService } from '../services/websocketService'
 import { getErrorMessage } from '../utils/errorUtils'
 
-const { Title, Paragraph, Text } = Typography
+const { Text } = Typography
 
 const PER_PAGE = 20
 
@@ -238,17 +237,15 @@ const Notifications = () => {
 
   return (
     <div className="page-container" data-testid="notifications-page">
-      <PageIntro
-        storageKey="page-intro:notifications:v2"
-        title={tc('pageIntro.notifications.title')}
-        description={tc('pageIntro.notifications.desc')}
+      <PageHeader
+        title="通知中心"
+        summary="查看任务创建、完成、被分配和被提及等站内消息，并管理未读与归档状态。"
+        intro={{
+          storageKey: 'page-intro:notifications:v2',
+          title: tc('pageIntro.notifications.title'),
+          description: tc('pageIntro.notifications.desc'),
+        }}
       />
-      <div className="page-header">
-        <Title level={2} className="page-title">通知中心</Title>
-        <Paragraph className="page-description">
-          查看任务创建、完成、被分配和被提及等站内消息，并管理未读与归档状态。
-        </Paragraph>
-      </div>
 
       <Card
         extra={(

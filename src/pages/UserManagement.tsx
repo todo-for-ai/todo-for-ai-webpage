@@ -1,13 +1,13 @@
 import React from 'react'
-import { Typography } from 'antd'
+
 import { useTranslation } from '../i18n/hooks/useTranslation'
 import { AuthGuard } from '../components/AuthGuard'
 import { useUserManagement } from '../hooks/useUserManagement'
 import { UserStatsCards } from '../components/UserManagement/UserStatsCards'
 import { UserFilters } from '../components/UserManagement/UserFilters'
 import { UserTable } from '../components/UserManagement/UserTable'
+import { PageHeader } from '../components/common'
 
-const { Title } = Typography
 
 const UserManagement: React.FC = () => {
   const { t } = useTranslation('userManagement')
@@ -33,10 +33,7 @@ const UserManagement: React.FC = () => {
   return (
     <AuthGuard requireAuth requireAdmin>
       <div className="page-container">
-        <div className="page-header">
-          <Title level={2}>{t('title')}</Title>
-          <p>{t('description')}</p>
-        </div>
+        <PageHeader title={t('title')} summary={t('description')} />
 
         <UserStatsCards stats={stats} tp={t} />
 

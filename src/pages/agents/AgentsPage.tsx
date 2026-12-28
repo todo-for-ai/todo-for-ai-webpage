@@ -45,7 +45,7 @@ import {
 } from './storage'
 import { statusColorMap, type WorkspaceTabKey } from './utils'
 import './AgentsPage.css'
-import { PageIntro } from '../../components/common/PageIntro'
+import { PageHeader } from '../../components/common'
 import { Tips } from '../../components/common/Tips'
 
 const { Text } = Typography
@@ -404,18 +404,11 @@ export default function AgentsPage() {
 
   return (
     <div className="page-container">
-      <PageIntro storageKey="page-intro:agents:v2" title={tc('pageIntro.agents.title')} description={tc('pageIntro.agents.desc')} />
-      <div style={{ marginBottom: 16 }}>
-        <Space align="center" style={{ width: '100%', justifyContent: 'space-between' }}>
-          <div>
-            <Typography.Title level={2} className="page-title" style={{ marginBottom: 8 }}>
-              {pageTitle}
-            </Typography.Title>
-            <Typography.Paragraph className="page-description" style={{ marginBottom: 0 }}>
-              {pageSubtitle}
-            </Typography.Paragraph>
-          </div>
-
+      <PageHeader
+        title={pageTitle}
+        summary={pageSubtitle}
+        intro={{ storageKey: 'page-intro:agents:v2', title: tc('pageIntro.agents.title'), description: tc('pageIntro.agents.desc') }}
+        actions={(
           <Space>
             <Space>
               <Text type="secondary">
@@ -475,8 +468,8 @@ export default function AgentsPage() {
               </Button>
             </Tips>
           </Space>
-        </Space>
-      </div>
+        )}
+      />
 
       <Tabs
         activeKey={workspaceTab}

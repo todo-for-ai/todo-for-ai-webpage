@@ -2,15 +2,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeftOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons'
-import { Button, Card, Form, Input, Popconfirm, Space, Table, Tag, Typography, message } from 'antd'
+import { Button, Card, Form, Input, Popconfirm, Space, Table, Tag, message } from 'antd'
 import {
   organizationsApi,
   type Organization,
   type OrganizationRoleDefinition,
 } from '../api/organizations'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
+import { PageHeader } from '../components/common'
 
-const { Title, Paragraph } = Typography
 
 interface RoleFormValues {
   title: string
@@ -109,8 +109,10 @@ const OrganizationRoles = () => {
 
   return (
     <div className="page-container">
-      <div className="page-header">
-        <Space direction="vertical" size={8}>
+      <PageHeader
+        title={tp('roles.manageTitle')}
+        summary={organization ? `${organization.name}` : undefined}
+        above={(
           <Button
             className="flat-btn"
             icon={<ArrowLeftOutlined />}
@@ -118,16 +120,8 @@ const OrganizationRoles = () => {
           >
             {tp('roles.backToOrganizations')}
           </Button>
-          <div>
-            <Title level={2} className="page-title">
-              {tp('roles.manageTitle')}
-            </Title>
-            <Paragraph className="page-description">
-              {organization ? `${organization.name}` : ''}
-            </Paragraph>
-          </div>
-        </Space>
-      </div>
+        )}
+      />
 
       {canManage && (
         <Card className="flat-card" style={{ marginBottom: 16 }}>
