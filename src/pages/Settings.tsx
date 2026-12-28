@@ -11,7 +11,7 @@ import { useAuthStore } from '../stores/useAuthStore'
 import NotificationChannelManager from '../components/NotificationChannelManager'
 import AdminLLMConfig from '../components/AdminLLMConfig'
 import { useNotificationCatalog } from '../modules/notifications'
-import { PageIntro } from '../components/common/PageIntro'
+import { FieldTips, PageIntro } from '../components/common'
 
 const { Title, Paragraph } = Typography
 const { Option } = Select
@@ -128,7 +128,7 @@ const Settings = () => {
           }}
         >
           <Form.Item
-            label={tp('language.title')}
+            label={<FieldTips label={tp('language.title')} tipId="settings.language" template="{{term:locale}}" />}
             name="language"
             help={tp('language.description')}
           >
@@ -140,7 +140,7 @@ const Settings = () => {
 
           <Card title="站内通知偏好" style={{ marginTop: 16 }}>
             <Form.Item
-              label="启用站内通知"
+              label={<FieldTips label="启用站内通知" tipId="settings.inAppEnabled" template="{{term:notification}}" />}
               name="in_app_enabled"
               valuePropName="checked"
               extra="关闭后任务相关事件不再生成站内通知；已存在的历史通知仍可在通知中心查看。"
@@ -151,7 +151,7 @@ const Settings = () => {
             <Form.Item noStyle shouldUpdate={(prev, cur) => prev.in_app_enabled !== cur.in_app_enabled}>
               {({ getFieldValue }) => (
                 <Form.Item
-                  label="关闭以下事件"
+                  label={<FieldTips label="关闭以下事件" tipId="settings.disabledEvents" content="勾选的事件不再生成站内通知；历史通知保留在通知中心不受影响。" />}
                   name="disabled_events"
                   extra="勾选后表示这些事件不会出现在你的站内通知中心。"
                 >

@@ -13,6 +13,7 @@ import {
   type OrganizationsViewMode,
 } from './organizations/storage'
 import { PageIntro } from '../components/common/PageIntro'
+import { FieldTips, ColumnTips } from '../components/common'
 
 const { Title, Paragraph, Text } = Typography
 
@@ -165,15 +166,21 @@ const Organizations = () => {
         <Form layout="vertical" form={createForm}>
           <Form.Item
             name="name"
-            label={tp('createModal.name')}
+            label={<FieldTips label={tp('createModal.name')} tipId="org.name" content="组织的显示名称，成员看到的就是它；改名不影响已有数据。" />}
             rules={[{ required: true, message: tp('createModal.nameRequired') }]}
           >
             <Input />
           </Form.Item>
-          <Form.Item name="slug" label={tp('createModal.slug')}>
+          <Form.Item
+            name="slug"
+            label={<FieldTips label={tp('createModal.slug')} tipId="org.slug" content="组织的唯一短标识（用于 URL 与 API）。创建后一般不再修改，避免外部引用失效。" />}
+          >
             <Input />
           </Form.Item>
-          <Form.Item name="description" label={tp('createModal.description')}>
+          <Form.Item
+            name="description"
+            label={<FieldTips label={tp('createModal.description')} tipId="org.description" content="一句话说明这个组织负责什么，成员与 Agent 都能看到。" />}
+          >
             <Input.TextArea rows={3} />
           </Form.Item>
         </Form>

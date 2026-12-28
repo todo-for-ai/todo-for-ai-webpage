@@ -261,7 +261,7 @@ const WorkflowRunConsole: React.FC<WorkflowRunConsoleProps> = ({
                         )}
                         {overrides.length > 0 && (
                           <Tooltip title={`覆盖: ${overrides.join(', ')}`}>
-                            <Tag color="purple" style={{ fontSize: 11 }}>覆盖 {overrides.length}</Tag>
+                            <Tag color="cyan" style={{ fontSize: 11 }}>覆盖 {overrides.length}</Tag>
                           </Tooltip>
                         )}
                         {sb && (

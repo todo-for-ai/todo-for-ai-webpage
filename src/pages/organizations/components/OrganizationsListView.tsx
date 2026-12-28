@@ -4,6 +4,7 @@ import {
   TeamOutlined,
 } from '@ant-design/icons'
 import { Empty, Space, Table, Tag, Tooltip, Typography } from 'antd'
+import { ColumnTips } from '../../../components/common'
 import type { Organization } from '../../../api/organizations'
 import { LinkButton } from '../../../components/SmartLink'
 import { formatFullDateTime, formatRelativeTimeI18n } from '../../../utils/dateUtils'
@@ -53,7 +54,7 @@ export function OrganizationsListView({
       }}
       columns={[
         {
-          title: tp('table.orgName'),
+          title: <ColumnTips label={tp('table.orgName')} tipId="org.table.orgName" template="{{term:organization}}" />,
           key: 'name',
           width: 360,
           render: (_: unknown, org: Organization) => (
@@ -105,7 +106,7 @@ export function OrganizationsListView({
           ),
         },
         {
-          title: tp('table.role'),
+          title: <ColumnTips label={tp('table.role')} tipId="org.table.role" template="{{term:role}}" />,
           key: 'current_user_roles',
           width: 220,
           render: (_: unknown, org: Organization) => {
@@ -138,7 +139,7 @@ export function OrganizationsListView({
           },
         },
         {
-          title: tp('table.summary'),
+          title: <ColumnTips label={tp('table.summary')} tipId="org.table.summary" content="组织下的成员、Agent、项目与任务数量汇总，用于快速判断规模与活跃度。" />,
           key: 'summary',
           width: 320,
           render: (_: unknown, org: Organization) => {
@@ -178,7 +179,7 @@ export function OrganizationsListView({
           },
         },
         {
-          title: tp('table.activity'),
+          title: <ColumnTips label={tp('table.activity')} tipId="org.table.activity" content="最近活动时间与更新时间：有任务或成员变动就会刷新，长期不动可能意味着该组织已闲置。" />,
           key: 'activity',
           width: 260,
           render: (_: unknown, org: Organization) => {

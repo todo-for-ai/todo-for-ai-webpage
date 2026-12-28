@@ -5,6 +5,7 @@
 import MiniTrendChart from '../../components/MiniTrendChart'
 import { FundOutlined } from '@ant-design/icons'
 import { Card, Empty, Select, Space, Tag, Tooltip, Typography } from 'antd'
+import { Tips } from '../../components/common'
 
 const { Text } = Typography
 
@@ -28,7 +29,12 @@ export default function AgentAnalyticsOverviewCard(props: Props) {
 
   return (
       <Card
-        title={<Space><FundOutlined /> Agent 综合健康度</Space>}
+        title={
+          <Space>
+            <FundOutlined /> Agent 综合健康度
+            <Tips tipId="dashboard.agentHealthScore" content="健康分：近 N 天由声誉(0.4)、完成率(0.3)、冲突(0.15)、沙箱违规(0.15)加权得出；≥80 绿、≥60 黄、≥40 橙、其余红。分数低优先排查冲突与违规。" />
+          </Space>
+        }
         style={{ marginBottom: 24 }}
       >
         {agentHealth && agentHealth.items.length > 0 ? (() => {

@@ -7,7 +7,7 @@ import type { KanbanBoardRef } from '../components/Kanban/KanbanBoard'
 import { MarkdownEditor } from '../components/MarkdownEditor'
 import type { Task } from '../api/tasks'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
-import { PageIntro } from '../components/common/PageIntro'
+import { FieldTips, PageIntro } from '../components/common'
 
 const { Title, Paragraph } = Typography
 const { Option } = Select
@@ -108,7 +108,9 @@ const Kanban = () => {
         {/* 项目选择器 */}
         <div style={{ marginTop: '16px' }}>
           <Space>
-            <span style={{ fontWeight: 500 }}>{tp('projectSelector.label')}</span>
+            <span style={{ fontWeight: 500 }}>
+              <FieldTips label={tp('projectSelector.label')} tipId="kanban.projectSelector" template="{{term:kanban}} 先选择项目，看板只展示该项目下的任务；切换项目会重新加载列与卡片。" />
+            </span>
             <Select
               placeholder={tp('projectSelector.placeholder')}
               style={{ width: 300 }}

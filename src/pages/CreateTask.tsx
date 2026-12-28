@@ -12,7 +12,7 @@ import { taskLabelsApi } from '../api/taskLabels'
 import { projectsApi } from '../api/projects'
 import { projectContextApi } from '../api/projectContext'
 import { PageIntro } from '../components/common/PageIntro'
-import { HintIcon } from '../components/common/HintIcon'
+import { FieldTips, HintIcon } from '../components/common'
 
 const { Title, Paragraph } = Typography
 const { Option } = Select
@@ -244,7 +244,10 @@ const CreateTask: React.FC = () => {
             <Card className="flat-card" title={tp('form.settings.title')} size="small" style={{ marginBottom: '24px' }}>
               <Row gutter={16}>
                 <Col span={6}>
-                  <Form.Item label={tp('form.settings.status.label')} name="status">
+                  <Form.Item
+                    label={<FieldTips label={tp('form.settings.status.label')} tipId="task.status" template="{{term:taskStatus}}" />}
+                    name="status"
+                  >
                     <Select>
                       <Option value="todo">{tp('form.settings.status.todo')}</Option>
                       <Option value="in_progress">{tp('form.settings.status.inProgress')}</Option>
@@ -255,7 +258,10 @@ const CreateTask: React.FC = () => {
                   </Form.Item>
                 </Col>
                 <Col span={6}>
-                  <Form.Item label={tp('form.settings.priority.label')} name="priority">
+                  <Form.Item
+                    label={<FieldTips label={tp('form.settings.priority.label')} tipId="task.priority" template="{{term:taskPriority}}" />}
+                    name="priority"
+                  >
                     <Select>
                       <Option value="low">{tp('form.settings.priority.low')}</Option>
                       <Option value="medium">{tp('form.settings.priority.medium')}</Option>
@@ -265,12 +271,18 @@ const CreateTask: React.FC = () => {
                   </Form.Item>
                 </Col>
                 <Col span={6}>
-                  <Form.Item label={tp('form.settings.dueDate.label')} name="due_date">
+                  <Form.Item
+                    label={<FieldTips label={tp('form.settings.dueDate.label')} tipId="task.dueDate" template="{{term:taskDueDate}}" />}
+                    name="due_date"
+                  >
                     <DatePicker style={{ width: '100%' }} placeholder={tp('form.settings.dueDate.placeholder')} />
                   </Form.Item>
                 </Col>
                 <Col span={6}>
-                  <Form.Item label={tp('form.settings.tags.label')} name="tags">
+                  <Form.Item
+                    label={<FieldTips label={tp('form.settings.tags.label')} tipId="task.tags" template="{{term:label}} 输入即新建标签，回车确认；可用于过滤与分组。" />}
+                    name="tags"
+                  >
                     <Select
                       mode="tags"
                       placeholder={tp('form.settings.tags.placeholder')}

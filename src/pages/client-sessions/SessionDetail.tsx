@@ -18,6 +18,7 @@ import {
 } from './format'
 import BudgetPanel from './BudgetPanel'
 import SessionTakeover from './SessionTakeover'
+import { FieldTips, KeyTips } from '../../components/common'
 import Timeline from './Timeline'
 
 const { Text, Title } = Typography
@@ -109,21 +110,23 @@ const SessionDetail: React.FC<Props> = ({
             ) : null}
           </div>
           <Descriptions size="small" column={{ xs: 1, md: 2 }} colon={false}>
-            <Descriptions.Item label="Session Key">
-              <Text copyable style={{ fontSize: 12 }}>{detail.session_key}</Text>
+            <Descriptions.Item label={<FieldTips label="Session Key" tipId="clientSessions.sessionKey" content="客户端会话的唯一标识，用于服务端定位该会话进程与回放事件。" />}>
+              <KeyTips tipId="clientSessions.sessionKeyValue" content="会话标识：复制后可在会话看板或日志里定位同一个会话。">
+                <Text copyable style={{ fontSize: 12 }}>{detail.session_key}</Text>
+              </KeyTips>
             </Descriptions.Item>
-            <Descriptions.Item label="工作目录">
+            <Descriptions.Item label={<FieldTips label="工作目录" tipId="clientSessions.cwd" content="客户端进程启动时所在目录，也就是 Agent 改动代码的位置。" />}>
               <Text ellipsis style={{ maxWidth: 340 }} title={detail.cwd || ''}>
                 {detail.cwd || '-'}
               </Text>
             </Descriptions.Item>
-            <Descriptions.Item label="心跳">
+            <Descriptions.Item label={<FieldTips label="心跳" tipId="clientSessions.heartbeat" template="{{term:agentHeartbeat}}" />}>
               <ClockCircleOutlined /> {formatTime(detail.last_heartbeat_at, true)}
             </Descriptions.Item>
-            <Descriptions.Item label="启动时间">
+            <Descriptions.Item label={<FieldTips label="启动时间" tipId="clientSessions.startedAt" content="会话进程启动的时间点，用于判断已持续运行多久。" />}>
               {formatTime(detail.started_at, true)}
             </Descriptions.Item>
-            <Descriptions.Item label="进程">
+            <Descriptions.Item label={<FieldTips label="进程" tipId="clientSessions.process" content="会话对应的操作系统进程（PID/存活状态），进程消失即会话结束。" />}>
               {processSummary(detail)}
             </Descriptions.Item>
             {detail.parent_session_key ? (
@@ -132,27 +135,27 @@ const SessionDetail: React.FC<Props> = ({
               </Descriptions.Item>
             ) : null}
             {detail.ended_at ? (
-              <Descriptions.Item label="结束时间">
+              <Descriptions.Item label={<FieldTips label="结束时间" tipId="clientSessions.endedAt" content="会话进程退出的时间，结束后不再接收新消息。" />}>
                 {formatTime(detail.ended_at, true)}
               </Descriptions.Item>
             ) : null}
             {detail.metadata?.exit_code !== undefined ? (
-              <Descriptions.Item label="退出码">
+              <Descriptions.Item label={<FieldTips label="退出码" tipId="clientSessions.exitCode" content="进程退出状态；0 = 正常结束，非 0 多为报错或被中断。" />}>
                 {String(detail.metadata.exit_code)}
               </Descriptions.Item>
             ) : null}
             {detail.metadata?.duration_ms !== undefined ? (
-              <Descriptions.Item label="耗时">
+              <Descriptions.Item label={<FieldTips label="耗时" tipId="clientSessions.duration" content="从上一次轮次开始到结束的时长。" />}>
                 {formatDurationMs(detail.metadata.duration_ms)}
               </Descriptions.Item>
             ) : null}
             {detail.metadata?.num_turns !== undefined ? (
-              <Descriptions.Item label="轮次">
+              <Descriptions.Item label={<FieldTips label="轮次" tipId="clientSessions.numTurns" content="会话里模型交互的轮数，轮次多通常表示任务更复杂或反复修正。" />}>
                 {String(detail.metadata.num_turns)}
               </Descriptions.Item>
             ) : null}
             {formatUsageSummary(detail.metadata?.usage) ? (
-              <Descriptions.Item label="用量">
+              <Descriptions.Item label={<FieldTips label="用量" tipId="clientSessions.usage" template="{{term:budget}} 这里是该会话实际消耗的 token 与费用。" />}>
                 {formatUsageSummary(detail.metadata?.usage)}
               </Descriptions.Item>
             ) : null}
