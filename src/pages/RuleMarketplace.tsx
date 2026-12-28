@@ -6,7 +6,7 @@ import { useMarketplaceStore } from '../stores'
 import { RuleMarketplaceModal } from '../components/RuleMarketplaceModal'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
 import { getErrorMessage } from '../utils/errorUtils'
-import { PageIntro } from '../components/common/PageIntro'
+import { PageHeader } from '../components/common'
 
 const marketplaceApi = {
   install: async (_id: number) => Promise.resolve()
@@ -94,14 +94,15 @@ const RuleMarketplace: React.FC = () => {
 
   return (
     <div style={{ padding: '24px' }}>
-      <PageIntro
-        storageKey="page-intro:ruleMarketplace:v1"
-        title={tc('pageIntro.ruleMarketplace.title')}
-        description={tc('pageIntro.ruleMarketplace.desc')}
+      <PageHeader
+        title={tp('title')}
+        summary="浏览并安装团队共享的规则包；安装后的规则会在新建任务时作为可选项出现。"
+        intro={{
+          storageKey: 'page-intro:ruleMarketplace:v1',
+          title: tc('pageIntro.ruleMarketplace.title'),
+          description: tc('pageIntro.ruleMarketplace.desc'),
+        }}
       />
-      <div style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1>{tp('title')}</h1>
-      </div>
 
       <Card style={{ marginBottom: '16px' }}>
         <Input

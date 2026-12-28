@@ -223,6 +223,20 @@ a:active {
   border-bottom: 1px solid rgba(120, 130, 145, 0.2);
 }
 
+/* 看板工具栏（项目选择器行）：与页头分离，窄屏允许换行 */
+.kb-toolbar {
+  padding: 8px 24px 12px;
+  background: #fff;
+  border-bottom: 1px solid #f0f0f0;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 767.98px) {
+  .kb-toolbar {
+    padding: 8px 12px 12px;
+  }
+}
+
 .page-title {
   font-size: 20px;
   font-weight: 600;

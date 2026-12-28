@@ -8,9 +8,9 @@ import { agentsApi as workspaceAgentsApi } from '../../api/agents/agents'
 import { organizationsApi, type Organization } from '../../api/organizations'
 import { usePageTranslation } from '../../i18n/hooks/useTranslation'
 import { AgentDetailTabs, isAgentDetailTabKey, type AgentDetailTabKey } from './components/AgentDetailTabs'
-import { PageIntro } from '../../components/common/PageIntro'
+import { PageHeader } from '../../components/common'
 
-const { Title, Text } = Typography
+const { Text } = Typography
 const DEFAULT_TAB: AgentDetailTabKey = 'overview'
 const AGENT_RESOLVE_MAX_CONCURRENCY = 6
 
@@ -320,45 +320,38 @@ export default function AgentDetailPage() {
 
   return (
     <div className="page-container">
-      <PageIntro
-        storageKey="page-intro:agentDetail:v1"
-        title={tc('pageIntro.agentDetail.title')}
-        description={tc('pageIntro.agentDetail.desc')}
-      />
-      <div style={{ marginBottom: 16 }}>
-        <Space align="center" style={{ width: '100%', justifyContent: 'space-between' }}>
-          <div>
-            <Space align="center">
-              <Button
-                type="text"
-                icon={<ArrowLeftOutlined />}
-                onClick={backToList}
-                className="flat-btn flat-btn--secondary"
-              >
-                {tp('messages.backToAgents', { defaultValue: 'Back to Agents' })}
-              </Button>
-              <Tag className="flat-tag">{tp('detailPage.workspace', { defaultValue: 'Workspace' })}: {workspaceName}</Tag>
-            </Space>
-            <Title level={2} style={{ marginTop: 12, marginBottom: 0 }}>
-              {agent.display_name || agent.name}
-            </Title>
-            <Text type="secondary">
-              #{agent.id} · {tp('detail.title', { defaultValue: 'Agent Detail' })}
-            </Text>
-          </div>
-
-          <Space>
+      <PageHeader
+        title={agent.display_name || agent.name}
+        summary={<Text type="secondary">#{agent.id} · {tp('detail.title', { defaultValue: 'Agent Detail' })}</Text>}
+        intro={{
+          storageKey: 'page-intro:agentDetail:v1',
+          title: tc('pageIntro.agentDetail.title'),
+          description: tc('pageIntro.agentDetail.desc'),
+        }}
+        above={(
+          <Space align="center">
             <Button
               type="text"
-              icon={<EditOutlined />}
-              onClick={goToEdit}
-              className="flat-btn flat-btn--primary"
+              icon={<ArrowLeftOutlined />}
+              onClick={backToList}
+              className="flat-btn flat-btn--secondary"
             >
-              {tp('table.edit', { defaultValue: 'Edit' })}
+              {tp('messages.backToAgents', { defaultValue: 'Back to Agents' })}
             </Button>
+            <Tag className="flat-tag">{tp('detailPage.workspace', { defaultValue: 'Workspace' })}: {workspaceName}</Tag>
           </Space>
-        </Space>
-      </div>
+        )}
+        actions={(
+          <Button
+            type="text"
+            icon={<EditOutlined />}
+            onClick={goToEdit}
+            className="flat-btn flat-btn--primary"
+          >
+            {tp('table.edit', { defaultValue: 'Edit' })}
+          </Button>
+        )}
+      />
 
       <AgentDetailTabs
         workspaceId={workspaceId}

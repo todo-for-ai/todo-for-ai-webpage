@@ -46,7 +46,6 @@ import {
   translateStatusLabel,
 } from './organizations/components/organizationViewShared'
 import './OrganizationDetail.css'
-import { PageIntro } from '../components/common/PageIntro'
 import type { useOrganizationDetailData } from './OrganizationDetailData'
 
 // 派生层 hook：接收数据 hook 的返回包（仅类型级引用，无运行时循环依赖）。import 块整块复制自数据 hook。

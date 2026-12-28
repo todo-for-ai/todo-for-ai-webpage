@@ -28,8 +28,8 @@ import { MarkdownEditor } from '../components/MarkdownEditor'
 import { useTranslation, usePageTranslation } from '../i18n/hooks/useTranslation'
 import { getErrorMessage } from '../utils/errorUtils'
 import type { ContextRule } from '../api/contextRules'
-import { PageIntro } from '../components/common/PageIntro'
-const { Title, Paragraph } = Typography
+import { PageHeader } from '../components/common'
+const { Title } = Typography
 const ContextRules = () => {
   const { tc } = usePageTranslation('common')
   const navigate = useNavigate()
@@ -217,27 +217,17 @@ const ContextRules = () => {
   const filteredRules = contextRules
   return (
     <div className="page-container">
-      <PageIntro
-        storageKey="page-intro:contextRules:v1"
-        title={tc('pageIntro.contextRules.title')}
-        description={tc('pageIntro.contextRules.desc')}
-      />
-      <div className="page-header">
-        <div className="flex-between">
-          <div>
-            <Title level={2} className="page-title">
-              {t('title')}
-            </Title>
-            <Paragraph className="page-description">
-              {t('subtitle')}
-            </Paragraph>
-          </div>
+      <PageHeader
+        title={t('title')}
+        summary={t('subtitle')}
+        intro={{
+          storageKey: 'page-intro:contextRules:v1',
+          title: tc('pageIntro.contextRules.title'),
+          description: tc('pageIntro.contextRules.desc'),
+        }}
+        actions={(
           <Space>
-            <Button
-              icon={<ReloadOutlined />}
-              onClick={() => fetchContextRules()}
-              loading={loading}
-            >
+            <Button icon={<ReloadOutlined />} onClick={() => fetchContextRules()} loading={loading}>
               {t('buttons.refresh')}
             </Button>
             <Button
@@ -248,8 +238,8 @@ const ContextRules = () => {
               {t('buttons.createNew')}
             </Button>
           </Space>
-        </div>
-      </div>
+        )}
+      />
       <Table 
         columns={columns} 
         dataSource={filteredRules}

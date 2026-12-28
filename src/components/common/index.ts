@@ -50,4 +50,6 @@ export type {
 } from './Tips'
 export { HintIcon, withHint, TermHint } from './HintIcon'
 export { PageIntro } from './PageIntro'
+export { PageHeader } from './PageHeader'
+export type { PageHeaderProps } from './PageHeader'
 export { CodeBlock } from './CodeBlock'

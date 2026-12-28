@@ -46,7 +46,7 @@ import {
   translateStatusLabel,
 } from './organizations/components/organizationViewShared'
 import './OrganizationDetail.css'
-import { PageIntro } from '../components/common/PageIntro'
+import { PageHeader } from '../components/common'
 import { useOrganizationDetailData,
   ORG_STATUS_COLORS,
   PROJECT_STATUS_COLORS,
@@ -150,22 +150,20 @@ const OrganizationDetail = () => {
 
   return (
     <div className="page-container">
-      <PageIntro
-        storageKey="page-intro:organizationDetail:v1"
-        title={tc('pageIntro.organizationDetail.title')}
-        description={tc('pageIntro.organizationDetail.desc')}
-      />
-      <div className="page-header">
-        <div className="flex-between">
-          <div>
-            <Title level={2} className="page-title">{tp('detail.title')}</Title>
-            <Paragraph className="page-description">{tp('detail.subtitle')}</Paragraph>
-          </div>
+      <PageHeader
+        title={tp('detail.title')}
+        summary={tp('detail.subtitle')}
+        intro={{
+          storageKey: 'page-intro:organizationDetail:v1',
+          title: tc('pageIntro.organizationDetail.title'),
+          description: tc('pageIntro.organizationDetail.desc'),
+        }}
+        actions={(
           <Button className="flat-btn" icon={<ArrowLeftOutlined />} onClick={() => navigate('/todo-for-ai/pages/organizations')}>
             {tp('detail.back')}
           </Button>
-        </div>
-      </div>
+        )}
+      />
 
       <Card className="org-summary-card flat-card" style={{ marginBottom: 16 }}>
         <div className="org-summary">

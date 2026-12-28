@@ -19,6 +19,7 @@ import WorkflowRunsTriggers from './workflows/WorkflowRunsTriggers'
 import WorkflowAnalyticsCards from './workflows/WorkflowAnalyticsCards'
 import WorkflowTemplatesCard from './workflows/WorkflowTemplatesCard'
 
+import { PageHeader } from '../components/common'
 import { useWorkflowsData } from './workflows/useWorkflowsData'
 
 const Workflows: React.FC = () => {
@@ -114,11 +115,15 @@ const Workflows: React.FC = () => {
 
   return (
     <div style={{ padding: '24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 24 }}>
-        <h2 style={{ margin: 0 }}>
-          <ApartmentOutlined style={{ marginRight: 8 }} />
-          工作流编排
-        </h2>
+      <PageHeader
+        title="工作流编排"
+        summary="把多步 Agent 任务串成可复用流程：模板、定义、触发器、运行记录与耗时分析都在这里。"
+        intro={{
+          storageKey: 'page-intro:workflows:v1',
+          title: '工作流是干什么的？',
+          description: '工作流把多个步骤（每步由 Agent 执行）串成一条流水线，可按计划或手动触发。先看「模板」挑一个现成流程，再在「工作流定义」里调整步骤与并行度。',
+        }}
+        actions={(
         <Space>
           <Upload
             accept=".yaml,.yml,.json"
@@ -161,7 +166,8 @@ const Workflows: React.FC = () => {
             </Button>
           </Dropdown>
         </Space>
-      </div>
+        )}
+      />
 
       {/* Template marketplace */}
       <WorkflowTemplatesCard

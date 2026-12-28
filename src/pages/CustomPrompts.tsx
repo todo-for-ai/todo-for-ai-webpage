@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react'
-import { Card, Tabs, Typography, Space } from 'antd'
+import { Card, Tabs, Space } from 'antd'
 import { EditOutlined } from '@ant-design/icons'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
 import { ProjectPromptEditor, TaskPromptButtons } from '../components/CustomPrompts'
-import { PageIntro } from '../components/common/PageIntro'
+import { PageHeader } from '../components/common'
 
-const { Title, Paragraph } = Typography
 
 const CustomPrompts: React.FC = () => {
   const { tp, tc } = usePageTranslation('customPrompts')
@@ -53,22 +52,16 @@ const CustomPrompts: React.FC = () => {
 
   return (
     <div style={{ padding: '24px' }}>
-      <PageIntro
-        storageKey="page-intro:customPrompts:v1"
-        title={tc('pageIntro.customPrompts.title')}
-        description={tc('pageIntro.customPrompts.desc')}
+      <PageHeader
+        title={tp('title')}
+        summary={tp('description')}
+        intro={{
+          storageKey: 'page-intro:customPrompts:v1',
+          title: tc('pageIntro.customPrompts.title'),
+          description: tc('pageIntro.customPrompts.desc'),
+        }}
       />
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
-        {/* 页面标题 */}
-        <div>
-          <Title level={2}>
-            <EditOutlined style={{ marginRight: '8px' }} />
-            {tp('title')}
-          </Title>
-          <Paragraph type="secondary">
-            {tp('description')}
-          </Paragraph>
-        </div>
 
         {/* 主要内容 */}
         <Card>

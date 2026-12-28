@@ -1,6 +1,6 @@
 import React, { useEffect, useCallback, useState } from 'react'
-import { Form, Input, InputNumber, DatePicker, Select, Button, Space, Card, Row, Col, Checkbox, Breadcrumb, message, Typography, Upload } from 'antd'
-import { SaveOutlined, ArrowLeftOutlined, HomeOutlined, PlusOutlined } from '@ant-design/icons'
+import { Form, Input, InputNumber, DatePicker, Select, Button, Space, Card, Row, Col, Checkbox, Breadcrumb, message, Upload } from 'antd'
+import { SaveOutlined, ArrowLeftOutlined, HomeOutlined } from '@ant-design/icons'
 import type { UploadFile } from 'antd'
 import { useNavigate } from 'react-router-dom'
 import MilkdownEditor from '../components/MilkdownEditor'
@@ -11,10 +11,9 @@ import { usePageTranslation } from '../i18n/hooks/useTranslation'
 import { taskLabelsApi } from '../api/taskLabels'
 import { projectsApi } from '../api/projects'
 import { projectContextApi } from '../api/projectContext'
-import { PageIntro } from '../components/common/PageIntro'
+import { PageHeader } from '../components/common'
 import { FieldTips, HintIcon } from '../components/common'
 
-const { Title, Paragraph } = Typography
 const { Option } = Select
 
 const CreateTask: React.FC = () => {
@@ -134,49 +133,43 @@ const CreateTask: React.FC = () => {
 
   return (
     <div style={{ padding: '24px', width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
-      <PageIntro
-        storageKey="page-intro:createTask:v1"
-        title={tc('pageIntro.createTask.title')}
-        description={tc('pageIntro.createTask.desc')}
-      />
-      <Breadcrumb style={{ marginBottom: '24px' }}>
-        <Breadcrumb.Item>
-          <HomeOutlined />
-          <span onClick={() => navigate('/todo-for-ai/pages')} style={{ cursor: 'pointer', marginLeft: '8px' }}>
-            {tp('navigation.home')}
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <span onClick={() => {
-            const projectId = form.getFieldValue('project_id') || defaultProjectId
-            if (projectId) {
-              navigate(`/todo-for-ai/pages/projects/${projectId}?tab=tasks`)
-            } else {
-              navigate('/todo-for-ai/pages/projects')
-            }
-          }} style={{ cursor: 'pointer' }}>
-            {tp('navigation.projectTaskList')}
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>{isEditMode ? tp('title.edit') : tp('title.create')}</Breadcrumb.Item>
-      </Breadcrumb>
-
-      <Card className="flat-card" style={{ marginBottom: '16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+      <PageHeader
+        title={isEditMode ? tp('title.edit') : tp('title.create')}
+        summary={isEditMode ? tp('description.edit') : tp('description.create')}
+        intro={{
+          storageKey: 'page-intro:createTask:v1',
+          title: tc('pageIntro.createTask.title'),
+          description: tc('pageIntro.createTask.desc'),
+        }}
+        above={(
+          <Breadcrumb>
+            <Breadcrumb.Item>
+              <HomeOutlined />
+              <span onClick={() => navigate('/todo-for-ai/pages')} style={{ cursor: 'pointer', marginLeft: '8px' }}>
+                {tp('navigation.home')}
+              </span>
+            </Breadcrumb.Item>
+            <Breadcrumb.Item>
+              <span onClick={() => {
+                const projectId = form.getFieldValue('project_id') || defaultProjectId
+                if (projectId) {
+                  navigate(`/todo-for-ai/pages/projects/${projectId}?tab=tasks`)
+                } else {
+                  navigate('/todo-for-ai/pages/projects')
+                }
+              }} style={{ cursor: 'pointer' }}>
+                {tp('navigation.projectTaskList')}
+              </span>
+            </Breadcrumb.Item>
+            <Breadcrumb.Item>{isEditMode ? tp('title.edit') : tp('title.create')}</Breadcrumb.Item>
+          </Breadcrumb>
+        )}
+        actions={(
           <Button type="text" className="flat-btn flat-btn--secondary" icon={<ArrowLeftOutlined />} onClick={handleCancel}>
             {tp('navigation.returnToProjectTaskList')}
           </Button>
-          <div style={{ flex: 1 }}>
-            <Title level={2} style={{ margin: 0 }}>
-              <PlusOutlined style={{ marginRight: '12px' }} />
-              {isEditMode ? tp('title.edit') : tp('title.create')}
-            </Title>
-            <Paragraph type="secondary" style={{ margin: '4px 0 0 0' }}>
-              {isEditMode ? tp('description.edit') : tp('description.create')}
-            </Paragraph>
-          </div>
-        </div>
-      </Card>
+        )}
+      />
 
       <TaskEditStatus
         currentContent={editorContent}

@@ -46,7 +46,6 @@ import {
   translateStatusLabel,
 } from './organizations/components/organizationViewShared'
 import './OrganizationDetail.css'
-import { PageIntro } from '../components/common/PageIntro'
 
 const { Title, Paragraph, Text } = Typography
 
