@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Button, Card, Col, Empty, Popconfirm, Row, Space, Spin, Tag, Tooltip } from 'antd'
 import { ApartmentOutlined, ClockCircleOutlined, DeleteOutlined, DownloadOutlined, HistoryOutlined, PartitionOutlined, PlayCircleOutlined } from '@ant-design/icons'
 import WorkflowDagViewer from '../../components/Workflow/WorkflowDagViewer'
+import { Tips } from '../../components/common'
 
 interface Props {
   workflows: any
@@ -43,9 +44,9 @@ export default function WorkflowDefinitionsCard(props: Props) {
                       <Space>
                         <ApartmentOutlined />
                         {wf.name}
-                        <Tag color={wf.is_active ? 'green' : 'default'}>{wf.is_active ? '活跃' : '停用'}</Tag>
-                        {wf.max_parallel_steps > 0 && <Tag color="purple">最多 {wf.max_parallel_steps} 并行</Tag>}
-                        {wf.version > 1 && <Tag color="blue">v{wf.version}</Tag>}
+                        <Tips tipId="workflow.isActive" content="启用状态：活跃 = 可被启动与触发器唤起；停用 = 保留定义但不执行。"><Tag color={wf.is_active ? 'green' : 'default'}>{wf.is_active ? '活跃' : '停用'}</Tag></Tips>
+                        {wf.max_parallel_steps > 0 && <Tips tipId="workflow.maxParallel" template="{{term:workflowStep}} 这里限制同时运行的步骤数，0 表示不限制。"><Tag color="cyan">最多 {wf.max_parallel_steps} 并行</Tag></Tips>}
+                        {wf.version > 1 && <Tips tipId="workflow.version" content="版本号：每次保存结构或步骤变更会递增；可在版本历史里对比与回滚。"><Tag color="blue">v{wf.version}</Tag></Tips>}
                       </Space>
                     }
                     extra={

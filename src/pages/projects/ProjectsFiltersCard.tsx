@@ -1,5 +1,6 @@
 import { FilterOutlined } from '@ant-design/icons'
 import { Button, Card, Col, Row, Select, Space } from 'antd'
+import { FieldTips } from '../../components/common'
 import type { ProjectFilters, ProjectTranslate } from './types'
 
 interface ProjectsFiltersCardProps {
@@ -27,7 +28,7 @@ export const ProjectsFiltersCard = ({
         <Col span={4}>
           <div>
             <div style={{ marginBottom: 4, fontSize: '12px', color: '#666', fontWeight: 500 }}>
-              {t('filters.projectStatus')}
+              <FieldTips label={t('filters.projectStatus')} tipId="filter.projectStatus" template="{{term:projectStatus}}" />
             </div>
             <Select
               placeholder={t('filters.projectStatus')}
@@ -44,7 +45,7 @@ export const ProjectsFiltersCard = ({
         <Col span={4}>
           <div>
             <div style={{ marginBottom: 4, fontSize: '12px', color: '#666', fontWeight: 500 }}>
-              {t('filters.taskSituation')}
+              <FieldTips label={t('filters.taskSituation')} tipId="filter.taskSituation" template="按任务情况筛项目：有待办任务 = 还有未完成的工作；无待办任务 = 当前没有要做的。用于快速找「哪些项目还有活」。" />
             </div>
             <Select
               placeholder={t('filters.taskSituation')}
@@ -61,7 +62,7 @@ export const ProjectsFiltersCard = ({
         <Col span={4}>
           <div>
             <div style={{ marginBottom: 4, fontSize: '12px', color: '#666', fontWeight: 500 }}>
-              {t('filters.activityTime')}
+              <FieldTips label={t('filters.activityTime')} tipId="filter.activityTime" template="按最近活动时间筛项目（今天 / 最近一周 / 最近一个月）。活动 = 项目内任务被创建或状态变化。" />
             </div>
             <Select
               placeholder={t('filters.activityTime')}
@@ -79,7 +80,7 @@ export const ProjectsFiltersCard = ({
         <Col span={4}>
           <div>
             <div style={{ marginBottom: 4, fontSize: '12px', color: '#666', fontWeight: 500 }}>
-              {t('filters.sortBy')}
+              <FieldTips label={t('filters.sortBy')} tipId="filter.sortBy" content="选择列表按哪个字段排序：最后活动时间看最近动静，任务数看规模，名称看字母序。" />
             </div>
             <Select
               placeholder={t('filters.sortBy')}
@@ -100,7 +101,7 @@ export const ProjectsFiltersCard = ({
         <Col span={4}>
           <div>
             <div style={{ marginBottom: 4, fontSize: '12px', color: '#666', fontWeight: 500 }}>
-              {t('filters.sortOrder')}
+              <FieldTips label={t('filters.sortOrder')} tipId="filter.sortOrder" content="降序（新→旧/大→小）或升序（旧→新/小→大）。与「排序方式」组合生效。" />
             </div>
             <Select
               placeholder={t('filters.sortOrder')}

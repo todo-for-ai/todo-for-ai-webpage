@@ -1,6 +1,7 @@
 import { Alert, Button, Input } from 'antd'
 import { SendOutlined } from '@ant-design/icons'
 import type { ActivePeer } from './types'
+import { Tips } from '../../components/common'
 
 interface InboxComposerProps {
   activePeer: ActivePeer | null
@@ -48,14 +49,19 @@ export function InboxComposer({
         }}
       />
       <div className="inbox-composer-actions">
-        <Input
-          value={taskIdInput}
-          onChange={(e) => onChangeTaskId(e.target.value.replace(/[^\d]/g, '').slice(0, 10))}
-          placeholder="关联任务 ID（可选）"
-          style={{ width: 180 }}
-          disabled={sending || !activePeer}
-          data-testid="inbox-task-input"
-        />
+        <Tips
+          tipId="inbox.taskIdInput"
+          template="{{term:task}} 填上任务 ID 后，这条消息会挂到该任务的会话线，对方（人/Agent）在任务详情里也能看到上下文。"
+        >
+          <Input
+            value={taskIdInput}
+            onChange={(e) => onChangeTaskId(e.target.value.replace(/[^\d]/g, '').slice(0, 10))}
+            placeholder="关联任务 ID（可选）"
+            style={{ width: 180 }}
+            disabled={sending || !activePeer}
+            data-testid="inbox-task-input"
+          />
+        </Tips>
         <Button
           type="primary"
           icon={<SendOutlined />}

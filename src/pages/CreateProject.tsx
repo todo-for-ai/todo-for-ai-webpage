@@ -24,6 +24,7 @@ import {
   type ProjectUrlEnvironment,
 } from '../api/projects'
 import { getErrorMessage } from '../utils/errorUtils'
+import { FieldTips } from '../components/common'
 
 const TECH_STACK_OPTIONS = [
   'Python', 'Flask', 'FastAPI', 'Django',
@@ -202,7 +203,7 @@ const CreateProject: React.FC = () => {
           <Divider orientation="left" plain>{tp('sections.basicInfo')}</Divider>
 
           <Form.Item
-            label={tp('form.name.label')}
+            label={<FieldTips label={tp('form.name.label')} tipId="project.form.name" template="{{term:project}} 名称显示在列表、看板与通知里。" />}
             name="name"
             rules={[{ required: true, message: tp('form.name.required') }]}
             extra={tp('form.name.hint')}
@@ -211,7 +212,7 @@ const CreateProject: React.FC = () => {
           </Form.Item>
 
           <Form.Item
-            label={tp('form.organization.label')}
+            label={<FieldTips label={tp('form.organization.label')} tipId="project.form.organization" template="{{term:organization}} 项目归属的组织，决定成员可见范围。" />}
             name="organization_id"
             extra={tp('form.organization.hint')}
           >
@@ -226,7 +227,7 @@ const CreateProject: React.FC = () => {
           </Form.Item>
 
           <Form.Item
-            label={tp('form.description.label')}
+            label={<FieldTips label={tp('form.description.label')} tipId="project.form.description" content="项目简介：说明目标与范围，Agent 读取任务时会参考。" />}
             name="description"
             extra={tp('form.description.hint')}
           >
@@ -234,7 +235,7 @@ const CreateProject: React.FC = () => {
           </Form.Item>
 
           <Form.Item
-            label={tp('form.color.label')}
+            label={<FieldTips label={tp('form.color.label')} tipId="project.form.color" template="{{term:projectColor}}" />}
             name="color"
             extra={tp('form.color.hint')}
           >
@@ -244,7 +245,7 @@ const CreateProject: React.FC = () => {
           <Divider orientation="left" plain>{tp('sections.linkConfig')}</Divider>
 
           <Form.Item
-            label={tp('form.githubUrl.label')}
+            label={<FieldTips label={tp('form.githubUrl.label')} tipId="project.form.githubUrl" content="代码仓库地址：Agent 完成任务后会从这里拉代码、提交分支与开 PR。" />}
             name="github_url"
             extra={tp('form.githubUrl.hint')}
           >
@@ -252,7 +253,7 @@ const CreateProject: React.FC = () => {
           </Form.Item>
 
           <Form.Item
-            label={tp('form.defaultBranch.label')}
+            label={<FieldTips label={tp('form.defaultBranch.label')} tipId="project.form.defaultBranch" content="默认分支：Agent 提交改动时基于该分支创建任务分支。" />}
             name="default_branch"
             extra={tp('form.defaultBranch.hint')}
             rules={[

@@ -370,6 +370,8 @@
     "lease": "Task lease: the \"lock\" an agent holds while executing a task. An active lease = this agent is working on the task right now; expired leases are released automatically.",
     "attempt": "Attempt: one independent execution of a task. Retries create new attempts; every attempt's input and output is traceable.",
     "aiTask": "AI task: a task flagged so agents can claim and execute it automatically. Regular tasks are handled by humans or assigned manually.",
+    "taskDelegation": "Task delegation: handing a task to a personal assistant or another agent to execute. The initiator is the delegator; the recipient accepts, runs it and reports the result back.",
+    "task": "Task: the smallest unit of work, with title, description, status, priority, assignee and due date. It can be handled by a person or claimed and executed by an agent.",
     "sandbox": "Sandbox: the isolated working environment (separate directory, dependencies, permissions) where an agent executes a task, so parallel tasks never pollute each other.",
     "worktree": "Git worktree: an independent checkout of the same repository, letting multiple tasks/agents make changes in parallel without interference.",
     "autonomy": "Autonomy level: how much human approval an agent's output needs. L0 = approve every step; L1 = auto PR, human merge; L2 = auto-merge when all verification evidence passes.",

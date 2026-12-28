@@ -6,6 +6,7 @@
 import { Button, Card, Empty, Popconfirm, Space, Spin, Table, Tag, Tooltip } from 'antd'
 import { ClockCircleOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import type { FC } from 'react'
+import { ColumnTips } from '../../components/common'
 
 interface TriggerItem {
   id: number
@@ -69,7 +70,7 @@ const ScheduledTriggersCard: FC<ScheduledTriggersCardProps> = ({
           pagination={false}
           columns={[
             {
-              title: '名称',
+              title: <ColumnTips label="名称" tipId="workflow.trigger.name" template="{{term:trigger}} 给这条自动触发规则起的名字，便于识别用途。" />,
               dataIndex: 'name',
               render: (name: string, r: TriggerItem) => (
                 <Space>
@@ -79,7 +80,7 @@ const ScheduledTriggersCard: FC<ScheduledTriggersCardProps> = ({
               ),
             },
             {
-              title: '工作流',
+              title: <ColumnTips label="工作流" tipId="workflow.trigger.workflow" template="{{term:workflow}} 触发器在命中时启动哪一个流程定义。" />,
               dataIndex: 'workflow_id',
               render: (id: number) => {
                 const wf = workflows.find(w => w.id === id)
@@ -87,7 +88,7 @@ const ScheduledTriggersCard: FC<ScheduledTriggersCardProps> = ({
               },
             },
             {
-              title: '调度',
+              title: <ColumnTips label="调度" tipId="workflow.trigger.schedule" template="{{term:triggerCron}} 这里显示 cron 表达式或一次性触发时间。" />,
               render: (_: unknown, r: TriggerItem) => (
                 r.cron_expr
                   ? <Tooltip title="Cron 表达式"><Tag color="blue">{r.cron_expr}</Tag></Tooltip>
@@ -97,12 +98,12 @@ const ScheduledTriggersCard: FC<ScheduledTriggersCardProps> = ({
               ),
             },
             {
-              title: '下次触发',
+              title: <ColumnTips label="下次触发" tipId="workflow.trigger.nextFire" content="系统按调度计算出的下一次自动唤起时间；停用的触发器不会再触发。" />,
               dataIndex: 'next_fire_at',
               render: (v: string) => v ? new Date(v).toLocaleString() : '-',
             },
             {
-              title: '已触发',
+              title: <ColumnTips label="已触发" tipId="workflow.trigger.fireCount" content="该触发器累计自动唤起运行的次数，用来核对调度是否按预期生效。" />,
               dataIndex: 'fire_count',
               render: (v: number) => v ?? 0,
             },

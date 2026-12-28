@@ -31,6 +31,7 @@ import { useCollaborationSSE } from '../hooks/useCollaborationSSE'
 import { useTranslation } from '../i18n/hooks/useTranslation'
 import { CommandCenterStatsRow, SecurityEventTrendAlert, QuickActionsCard, AgentMonitorCard, SecurityEventsCard, OrchestratorStatusCard, PRApprovalsCard } from './command-center'
 import { PageIntro } from '../components/common/PageIntro'
+import { FieldTips } from '../components/common'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
 
 const { Title, Text, Paragraph } = Typography
@@ -301,9 +302,9 @@ const CommandCenter: React.FC = () => {
               {conflictData ? (
                 <>
                   <Row gutter={16}>
-                    <Col span={8}><Statistic title="冲突总数" value={conflictTotal} valueStyle={{ fontSize: 16 }} /></Col>
-                    <Col span={8}><Statistic title="活跃" value={conflictActive} valueStyle={{ fontSize: 16, color: conflictActive > 0 ? '#ff4d4f' : undefined }} /></Col>
-                    <Col span={8}><Statistic title="已解决" value={conflictData.resolved || 0} valueStyle={{ fontSize: 16, color: '#52c41a' }} /></Col>
+                    <Col span={8}><Statistic title={<FieldTips label="冲突总数" tipId="commandCenter.conflict.total" content="统计窗口内检测到的协作冲突累计条数（含已解决），用于观察冲突发生频率。" />} value={conflictTotal} valueStyle={{ fontSize: 16 }} /></Col>
+                    <Col span={8}><Statistic title={<FieldTips label="活跃" tipId="commandCenter.conflict.active" content="仍需处理的冲突条数。> 0 时新任务派发可能继续撞车，建议先自动解决或人工仲裁。" />} value={conflictActive} valueStyle={{ fontSize: 16, color: conflictActive > 0 ? '#ff4d4f' : undefined }} /></Col>
+                    <Col span={8}><Statistic title={<FieldTips label="已解决" tipId="commandCenter.conflict.resolved" content="已经仲裁或自动化解的冲突条数，与活跃数之和约等于冲突总数。" />} value={conflictData.resolved || 0} valueStyle={{ fontSize: 16, color: '#52c41a' }} /></Col>
                   </Row>
                   <div style={{ marginTop: 12 }}>
                     <Text type="secondary" style={{ fontSize: 12 }}>按严重度：</Text>
