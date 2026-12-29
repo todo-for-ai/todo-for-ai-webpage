@@ -47,7 +47,6 @@ import {
   translateStatusLabel,
 } from './organizations/components/organizationViewShared'
 import './OrganizationDetail.css'
-import { PageIntro } from '../components/common/PageIntro'
 import type { useOrganizationDetailData } from './OrganizationDetailData'
 import { ORG_STATUS_COLORS, PROJECT_STATUS_COLORS, getProjectTaskCount } from './OrganizationDetailData'
 import type { useOrganizationDetailDerived } from './OrganizationDetailDerived'

@@ -25,6 +25,7 @@ import { LinkButton } from '../components/SmartLink'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
 import { resolveUserAvatarSrc } from '../utils/defaultAvatars'
 import { formatFullDateTime, formatRelativeTimeI18n } from '../utils/dateUtils'
+import { PageHeader } from '../components/common'
 import {
   roleColorMap,
   translateRoleLabel,
@@ -126,17 +127,15 @@ const UserProfilePage = () => {
 
   return (
     <div className="page-container">
-      <div className="page-header">
-        <div className="flex-between">
-          <div>
-            <Title level={2} className="page-title">{tp('title')}</Title>
-            <Paragraph className="page-description">{tp('subtitle')}</Paragraph>
-          </div>
+      <PageHeader
+        title={tp('title')}
+        summary={tp('subtitle')}
+        actions={(
           <Button icon={<ArrowLeftOutlined />} onClick={goBack}>
             {tp('actions.back')}
           </Button>
-        </div>
-      </div>
+        )}
+      />
 
       <Card style={{ marginBottom: 16 }}>
         <Space align="start" size={16} wrap style={{ width: '100%' }}>

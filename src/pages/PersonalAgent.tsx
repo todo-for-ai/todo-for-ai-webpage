@@ -30,6 +30,7 @@ import PeersCard from './personal-agent/PeersCard'
 import MessagesCard from './personal-agent/MessagesCard'
 import DelegationsCard from './personal-agent/DelegationsCard'
 import PeerActionModal, { type PeerActionMode } from './personal-agent/PeerActionModal'
+import { FieldTips } from '../components/common'
 
 const { Title, Paragraph, Text } = Typography
 
@@ -98,7 +99,7 @@ export default function PersonalAgentPage() {
           <Col xs={24} sm={12} lg={6}>
             <Card style={{ borderRadius: 8 }}>
               <Statistic
-                title="待我处理的委托"
+                title={<FieldTips label="待我处理的委托" tipId="personalAgent.pendingIncoming" template="{{term:taskDelegation}} 这里是别人/AI 委托给我、我还没处理的条数。" />}
                 value={pendingIncoming}
                 prefix={<ClockCircleOutlined style={{ color: '#fa8c16' }} />}
                 valueStyle={{ color: '#fa8c16' }}
@@ -108,7 +109,7 @@ export default function PersonalAgentPage() {
           <Col xs={24} sm={12} lg={6}>
             <Card style={{ borderRadius: 8 }}>
               <Statistic
-                title="等待对方确认"
+                title={<FieldTips label="等待对方确认" tipId="personalAgent.pendingOutgoing" template="{{term:taskDelegation}} 我发起、等对方接收或确认的委托条数。" />}
                 value={pendingOutgoing}
                 prefix={<ClockCircleOutlined style={{ color: '#1677ff' }} />}
                 valueStyle={{ color: '#1677ff' }}
@@ -118,7 +119,7 @@ export default function PersonalAgentPage() {
           <Col xs={24} sm={12} lg={6}>
             <Card style={{ borderRadius: 8 }}>
               <Statistic
-                title="活跃任务分配"
+                title={<FieldTips label="活跃任务分配" tipId="personalAgent.activeAssignments" template="{{term:task}} 已分配给我、尚未完成的活跃任务数。" />}
                 value={activeAssignments.length}
                 prefix={<ThunderboltOutlined style={{ color: '#13c2c2' }} />}
                 valueStyle={{ color: '#13c2c2' }}
@@ -128,7 +129,7 @@ export default function PersonalAgentPage() {
           <Col xs={24} sm={12} lg={6}>
             <Card style={{ borderRadius: 8 }}>
               <Statistic
-                title="未读私信"
+                title={<FieldTips label="未读私信" tipId="personalAgent.unreadMessages" template="{{term:inboxUnread}}" />}
                 value={pa.unreadCount}
                 prefix={<MailOutlined style={{ color: '#52c41a' }} />}
                 valueStyle={{ color: '#52c41a' }}

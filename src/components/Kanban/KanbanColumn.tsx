@@ -1,9 +1,19 @@
 import { useDroppable } from '@dnd-kit/core'
+import { Tips } from '../common'
 import { Card, Typography, Badge, Button, Spin } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { useTranslation } from '../../i18n/hooks/useTranslation'
 
 const { Title } = Typography
+
+/** 看板列的悬停说明：讲清这个状态「意味着谁该动手」 */
+const COLUMN_TIP: Record<string, string> = {
+  todo: '待办：还没开始，等负责人或 Agent 领取。',
+  in_progress: '进行中：有人或 Agent 正在执行，拖到别的列会改变任务状态。',
+  blocked: '阻塞：被外部条件卡住（等他人、等审批、等依赖），解除后才能继续。',
+  review: '待审核：Agent 已交付产出，等人工核对证据后通过或驳回。',
+  done: '已完成：产出确认无误，任务关闭。',
+}
 
 interface KanbanColumnProps {
   id: string
@@ -49,7 +59,7 @@ const KanbanColumn: React.FC<KanbanColumnProps> = ({
         }}
         bodyStyle={{ padding: '12px' }}
       >
-        {/* 列标题 */}
+        {/* 列标题（悬停/聚焦列名可看该状态的解释，术语来自 glossary.taskStatus 系列） */}
         <div style={{ 
           display: 'flex', 
           justifyContent: 'space-between', 
@@ -59,9 +69,11 @@ const KanbanColumn: React.FC<KanbanColumnProps> = ({
           borderBottom: '1px solid #f0f0f0'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Title level={5} style={{ margin: 0, fontSize: '14px', fontWeight: 600 }}>
-              {title}
-            </Title>
+            <Tips tipId={`kanban.column.${id}`} content={COLUMN_TIP[id]}>
+              <Title level={5} style={{ margin: 0, fontSize: '14px', fontWeight: 600 }}>
+                {title}
+              </Title>
+            </Tips>
             <Badge 
               count={count} 
               style={{ 

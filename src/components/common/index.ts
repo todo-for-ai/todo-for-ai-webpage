@@ -2,6 +2,10 @@ export {
   default,
   Tips,
   TipsLabel,
+  FieldTips,
+  ColumnTips,
+  KeyTips,
+  resolveTipsId,
   TipsTitle,
   TipsText,
   TipsSection,
@@ -42,7 +46,10 @@ export type {
   TipsLinkProps,
   TipsTemplateProps,
   TipsTemplateVars,
+  TipsIdSource,
 } from './Tips'
 export { HintIcon, withHint, TermHint } from './HintIcon'
 export { PageIntro } from './PageIntro'
+export { PageHeader } from './PageHeader'
+export type { PageHeaderProps } from './PageHeader'
 export { CodeBlock } from './CodeBlock'

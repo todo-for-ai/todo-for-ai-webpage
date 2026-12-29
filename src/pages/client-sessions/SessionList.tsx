@@ -11,6 +11,7 @@ import {
   isTerminalState,
   stateMeta,
 } from './format'
+import { Tips } from '../../components/common'
 
 const { Text, Title } = Typography
 
@@ -66,7 +67,9 @@ const SessionList: React.FC<Props> = ({
           <Alert type="error" showIcon message="会话数据加载失败" description={error} />
         ) : null}
         <Space wrap size={[4, 4]}>
-          <Tag color="blue">活跃 {activeCount}</Tag>
+          <Tips tipId="clientSessions.activeCount" template="{{term:agentSession}} 这里统计仍在线的会话数；按状态汇总的标签显示各状态的会话数。">
+            <Tag color="blue">活跃 {activeCount}</Tag>
+          </Tips>
           {Object.entries(summary || {}).map(([state, count]) => {
             const meta = stateMeta(state)
             return count > 0 ? (
@@ -82,17 +85,19 @@ const SessionList: React.FC<Props> = ({
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
         />
-        <Segmented
-          block
-          size="small"
-          value={filter}
-          onChange={(v) => setFilter(String(v))}
-          options={[
-            { value: 'all', label: `全部 ${sessions.length}` },
-            { value: 'active', label: `活跃 ${activeCount}` },
-            { value: 'ended', label: `已结束 ${sessions.length - activeCount}` },
-          ]}
-        />
+        <Tips tipId="clientSessions.filterState" template="{{term:agentSession}} 活跃 = 会话进程仍在线可接收消息；已结束 = 进程已退出。">
+          <Segmented
+            block
+            size="small"
+            value={filter}
+            onChange={(v) => setFilter(String(v))}
+            options={[
+              { value: 'all', label: `全部 ${sessions.length}` },
+              { value: 'active', label: `活跃 ${activeCount}` },
+              { value: 'ended', label: `已结束 ${sessions.length - activeCount}` },
+            ]}
+          />
+        </Tips>
         {!loading && visible.length === 0 ? (
           <Empty
             image={Empty.PRESENTED_IMAGE_SIMPLE}

@@ -1,0 +1,49 @@
+/* PageHeader —— 统一页头（标题 / 常驻说明 / 操作区 / 可折叠引导条） */
+
+.ui-page-header {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(120, 130, 145, 0.2);
+}
+
+.ui-page-header__above {
+  margin-bottom: 8px;
+}
+
+.ui-page-header__row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ui-page-header__titles {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ui-page-header__titles .page-title {
+  overflow-wrap: anywhere;
+}
+
+.ui-page-header__actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+/* 窄屏：操作区换行到标题下方，整行改为纵向排列，避免按钮把页面撑宽 */
+@media (max-width: 767.98px) {
+  .ui-page-header__row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ui-page-header__actions {
+    justify-content: flex-start;
+  }
+}

@@ -63,8 +63,9 @@ import SecurityEventsCard from './dashboard/SecurityEventsCard'
 import CollaborationGraphCard from './dashboard/CollaborationGraphCard'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
 import { useCollaborationSSE } from '../hooks/useCollaborationSSE'
+import { PageHeader } from '../components/common'
 
-const { Title, Paragraph, Text } = Typography
+const { Title, Text } = Typography
 
 const _formatDuration = (seconds: number): string => {
   if (seconds < 60) return `${Math.round(seconds)}秒`
@@ -457,14 +458,7 @@ const Dashboard = () => {
 
   return (
     <div className="page-container">
-      <div className="page-header">
-        <Title level={2} className="page-title">
-          {pageTitle}
-        </Title>
-        <Paragraph className="page-description">
-          {tp('subtitle')}
-        </Paragraph>
-      </div>
+      <PageHeader title={pageTitle} summary={tp('subtitle')} />
 
       {/* 第一屏：今天要做的事。指标墙下移到折叠区，行动优先于观测。 */}
       <WorkbenchShell />

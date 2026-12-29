@@ -1,11 +1,10 @@
 import React, { useEffect } from 'react'
 import { Card, Typography } from 'antd'
-import { ApiOutlined } from '@ant-design/icons'
 import { CodeBlock } from '../components/common/CodeBlock'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
-import { PageIntro } from '../components/common/PageIntro'
+import { PageHeader } from '../components/common'
 
-const { Title, Paragraph } = Typography
+const { Paragraph } = Typography
 
 const APIDocumentation: React.FC = () => {
   const { tp, tc } = usePageTranslation('apiDocumentation')
@@ -17,15 +16,15 @@ const APIDocumentation: React.FC = () => {
 
   return (
     <div style={{ padding: '24px' }}>
-      <PageIntro
-        storageKey="page-intro:apiDocumentation:v1"
-        title={tc('pageIntro.apiDocumentation.title')}
-        description={tc('pageIntro.apiDocumentation.desc')}
+      <PageHeader
+        title={tp('title')}
+        summary="REST API 接入指南：认证方式、核心资源端点与可直接复制的示例请求；Agent 与脚本都通过这套接口读写任务。"
+        intro={{
+          storageKey: 'page-intro:apiDocumentation:v1',
+          title: tc('pageIntro.apiDocumentation.title'),
+          description: tc('pageIntro.apiDocumentation.desc'),
+        }}
       />
-      <Title level={2}>
-        <ApiOutlined style={{ marginRight: '8px', color: 'var(--mario-green, #349439)' }} />
-        {tp('title')}
-      </Title>
 
       <Card title={tp('sections.overview.title')} style={{ marginBottom: '16px' }}>
         <Paragraph>

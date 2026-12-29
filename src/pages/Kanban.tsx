@@ -7,7 +7,7 @@ import type { KanbanBoardRef } from '../components/Kanban/KanbanBoard'
 import { MarkdownEditor } from '../components/MarkdownEditor'
 import type { Task } from '../api/tasks'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
-import { PageIntro } from '../components/common/PageIntro'
+import { FieldTips, PageHeader } from '../components/common'
 
 const { Title, Paragraph } = Typography
 const { Option } = Select
@@ -68,47 +68,33 @@ const Kanban = () => {
 
   return (
     <div className="page-container" style={{ padding: 0 }}>
-      <PageIntro
-        storageKey="page-intro:kanban:v1"
-        title={tc('pageIntro.kanban.title')}
-        description={tc('pageIntro.kanban.desc')}
-      />
-      {/* 页面头部 */}
-      <div style={{ 
-        padding: '24px 24px 16px 24px',
-        borderBottom: '1px solid #f0f0f0',
-        backgroundColor: '#fff'
-      }}>
-        <div className="flex-between">
-          <div>
-            <Title level={2} className="page-title" style={{ margin: 0 }}>
-              {tp('title')}
-            </Title>
-            <Paragraph className="page-description" style={{ margin: '8px 0 0 0' }}>
-              {tp('subtitle')}
-            </Paragraph>
-          </div>
+      <PageHeader
+        title={tp('title')}
+        summary={tp('subtitle')}
+        intro={{
+          storageKey: 'page-intro:kanban:v1',
+          title: tc('pageIntro.kanban.title'),
+          description: tc('pageIntro.kanban.desc'),
+        }}
+        actions={(
           <Space>
-            <Button
-              icon={<ReloadOutlined />}
-              onClick={handleRefresh}
-            >
+            <Button icon={<ReloadOutlined />} onClick={handleRefresh}>
               {tp('actions.refresh')}
             </Button>
-            <Button 
-              type="primary" 
-              icon={<PlusOutlined />}
-              disabled={!selectedProjectId}
-            >
+            <Button type="primary" icon={<PlusOutlined />} disabled={!selectedProjectId}>
               {tp('actions.createTask')}
             </Button>
           </Space>
-        </div>
+        )}
+      />
 
+      <div className="kb-toolbar">
         {/* 项目选择器 */}
         <div style={{ marginTop: '16px' }}>
           <Space>
-            <span style={{ fontWeight: 500 }}>{tp('projectSelector.label')}</span>
+            <span style={{ fontWeight: 500 }}>
+              <FieldTips label={tp('projectSelector.label')} tipId="kanban.projectSelector" template="{{term:kanban}} 先选择项目，看板只展示该项目下的任务；切换项目会重新加载列与卡片。" />
+            </span>
             <Select
               placeholder={tp('projectSelector.placeholder')}
               style={{ width: 300 }}

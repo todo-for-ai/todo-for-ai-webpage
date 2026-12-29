@@ -9,7 +9,7 @@ import { TaskDetailHeader } from './components/TaskDetail/TaskDetailHeader'
 import { TaskDetailContent } from './components/TaskDetail/TaskDetailContent'
 import { TaskDetailNavigation } from './components/TaskDetail/TaskDetailNavigation'
 import { TaskEvidenceCard } from './components/TaskDetail/TaskEvidenceCard'
-import { PageIntro } from '../components/common/PageIntro'
+
 
 const TaskDetail: React.FC = () => {
   const { message } = App.useApp()
@@ -94,11 +94,6 @@ const TaskDetail: React.FC = () => {
 
   return (
     <div style={{ padding: '24px', width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
-      <PageIntro
-        storageKey="page-intro:taskDetail:v1"
-        title={tc('pageIntro.taskDetail.title')}
-        description={tc('pageIntro.taskDetail.desc')}
-      />
       <TaskDetailHeader
         task={task}
         projects={projects}
@@ -107,6 +102,11 @@ const TaskDetail: React.FC = () => {
         onDelete={handleDelete}
         onRefresh={() => {}}
         tp={tp}
+        intro={{
+          storageKey: 'page-intro:taskDetail:v1',
+          title: tc('pageIntro.taskDetail.title'),
+          description: tc('pageIntro.taskDetail.desc'),
+        }}
       />
 
       <TaskDetailNavigation

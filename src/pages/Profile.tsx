@@ -37,9 +37,9 @@ import {
   setStoredAvatarToken,
 } from '../utils/defaultAvatars'
 import { useProfileAvatar } from './useProfileAvatar'
-import { PageIntro } from '../components/common/PageIntro'
+import { PageHeader } from '../components/common'
 
-const { Title, Text, Paragraph } = Typography
+const { Title, Text } = Typography
 const { TabPane } = Tabs
 const AVATAR_PAGE_SIZE = 60
 const AVATAR_BORDER_STYLE = {
@@ -153,15 +153,15 @@ const Profile = () => {
 
   return (
     <div className="page-container">
-      <PageIntro
-        storageKey="page-intro:profile:v1"
-        title={tc('pageIntro.profile.title')}
-        description={tc('pageIntro.profile.desc')}
+      <PageHeader
+        title={tp('title')}
+        summary={tp('subtitle')}
+        intro={{
+          storageKey: 'page-intro:profile:v1',
+          title: tc('pageIntro.profile.title'),
+          description: tc('pageIntro.profile.desc'),
+        }}
       />
-      <div className="page-header">
-        <Title level={2}>{tp('title')}</Title>
-        <Paragraph>{tp('subtitle')}</Paragraph>
-      </div>
 
       <Row gutter={[24, 24]}>
         <Col xs={24} lg={8}>

@@ -7,6 +7,7 @@ import TaskIdBadge from '../../../components/TaskIdBadge'
 import { LinkButton } from '../../../components/SmartLink'
 import { TaskContentSummary } from '../../../components/TaskContentPreview'
 import { useTaskOperations } from './useTaskOperations'
+import { ColumnTips } from '../../../components/common'
 
 const { Option } = Select
 
@@ -17,7 +18,7 @@ export const useTaskTableConfig = () => {
   const getTaskColumns = useCallback(() => {
     const columns = [
       {
-        title: tp('tasks.table.columns.title'),
+        title: <ColumnTips label={tp('tasks.table.columns.title')} tipId="task.table.title" content="任务标题：一句话说清要做什么；点标题进入任务详情。" />,
         dataIndex: 'title',
         key: 'title',
         width: 200,
@@ -63,7 +64,7 @@ export const useTaskTableConfig = () => {
         ),
       },
       {
-        title: tp('tasks.table.columns.status'),
+        title: <ColumnTips label={tp('tasks.table.columns.status')} tipId="task.table.status" template="{{term:taskStatus}} 可在行内直接切换，切换会记录到活动时间线。" />,
         dataIndex: 'status',
         key: 'status',
         width: 120,

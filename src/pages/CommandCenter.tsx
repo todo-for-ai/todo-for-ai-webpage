@@ -7,7 +7,6 @@ import {
   SafetyOutlined,
   ThunderboltOutlined,
   WarningOutlined,
-  ControlOutlined,
   ClockCircleOutlined,
   DownloadOutlined,
   CheckCircleOutlined,
@@ -30,7 +29,7 @@ import ConflictsTrendChart from '../components/ConflictsTrendChart'
 import { useCollaborationSSE } from '../hooks/useCollaborationSSE'
 import { useTranslation } from '../i18n/hooks/useTranslation'
 import { CommandCenterStatsRow, SecurityEventTrendAlert, QuickActionsCard, AgentMonitorCard, SecurityEventsCard, OrchestratorStatusCard, PRApprovalsCard } from './command-center'
-import { PageIntro } from '../components/common/PageIntro'
+import { FieldTips, PageHeader } from '../components/common'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
 
 const { Title, Text, Paragraph } = Typography
@@ -165,21 +164,15 @@ const CommandCenter: React.FC = () => {
 
   return (
     <div>
-      <PageIntro
-        storageKey="page-intro:commandCenter:v1"
-        title={tc('pageIntro.commandCenter.title')}
-        description={tc('pageIntro.commandCenter.desc')}
-      />
-      <Card
-        style={{ marginBottom: 16 }}
-        variant="borderless"
-        title={
-          <Space>
-            <ControlOutlined style={{ fontSize: 20, color: '#1890ff' }} />
-            <Title level={4} style={{ margin: 0 }}>Agent 协作指挥中心</Title>
-          </Space>
-        }
-        extra={
+      <PageHeader
+        title="Agent 协作指挥中心"
+        summary="聚合 Agent 监控、安全审计事件、协作冲突与全局编排状态四大数据源；数据每 60 秒自动刷新，协作事件实时推送。"
+        intro={{
+          storageKey: 'page-intro:commandCenter:v1',
+          title: tc('pageIntro.commandCenter.title'),
+          description: tc('pageIntro.commandCenter.desc'),
+        }}
+        actions={(
           <Space>
             {lastRefresh && (
               <Text type="secondary" style={{ fontSize: 12 }}>
@@ -188,15 +181,8 @@ const CommandCenter: React.FC = () => {
             )}
             <Button icon={<ReloadOutlined />} onClick={() => loadAll()} loading={loading}>刷新</Button>
           </Space>
-        }
-      >
-        <Alert
-          type="info"
-          showIcon
-          message="统一指挥视图"
-          description="聚合 Agent 监控、安全审计事件、协作冲突、全局编排状态四大数据源，提供单一指挥入口。数据每 60 秒自动刷新，协作事件实时推送。"
-        />
-      </Card>
+        )}
+      />
 
       {/* 快捷操作 */}
       <QuickActionsCard
@@ -301,9 +287,9 @@ const CommandCenter: React.FC = () => {
               {conflictData ? (
                 <>
                   <Row gutter={16}>
-                    <Col span={8}><Statistic title="冲突总数" value={conflictTotal} valueStyle={{ fontSize: 16 }} /></Col>
-                    <Col span={8}><Statistic title="活跃" value={conflictActive} valueStyle={{ fontSize: 16, color: conflictActive > 0 ? '#ff4d4f' : undefined }} /></Col>
-                    <Col span={8}><Statistic title="已解决" value={conflictData.resolved || 0} valueStyle={{ fontSize: 16, color: '#52c41a' }} /></Col>
+                    <Col span={8}><Statistic title={<FieldTips label="冲突总数" tipId="commandCenter.conflict.total" content="统计窗口内检测到的协作冲突累计条数（含已解决），用于观察冲突发生频率。" />} value={conflictTotal} valueStyle={{ fontSize: 16 }} /></Col>
+                    <Col span={8}><Statistic title={<FieldTips label="活跃" tipId="commandCenter.conflict.active" content="仍需处理的冲突条数。> 0 时新任务派发可能继续撞车，建议先自动解决或人工仲裁。" />} value={conflictActive} valueStyle={{ fontSize: 16, color: conflictActive > 0 ? '#ff4d4f' : undefined }} /></Col>
+                    <Col span={8}><Statistic title={<FieldTips label="已解决" tipId="commandCenter.conflict.resolved" content="已经仲裁或自动化解的冲突条数，与活跃数之和约等于冲突总数。" />} value={conflictData.resolved || 0} valueStyle={{ fontSize: 16, color: '#52c41a' }} /></Col>
                   </Row>
                   <div style={{ marginTop: 12 }}>
                     <Text type="secondary" style={{ fontSize: 12 }}>按严重度：</Text>

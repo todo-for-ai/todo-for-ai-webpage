@@ -16,22 +16,25 @@ interface HintIconProps {
   title?: ReactNode
   /** 全站术语表键名（common.json → glossary.<term>） */
   term?: string
+  /** 稳定锚点 id（浏览器覆盖率门禁据此统计 [data-tip]），缺省时退化为 term. 前缀 */
+  tipId?: string
   placement?: 'top' | 'bottom' | 'left' | 'right' | 'topLeft' | 'topRight' | 'bottomLeft' | 'bottomRight'
 }
 
-export function HintIcon({ title, term, placement = 'top' }: HintIconProps) {
-  return <Tips content={title} term={term} placement={placement} size="small" />
+export function HintIcon({ title, term, tipId, placement = 'top' }: HintIconProps) {
+  const anchor = tipId || (term ? `hint.${term}` : undefined)
+  return <Tips content={title} term={term} tipId={anchor} placement={placement} size="small" />
 }
 
 /**
  * 在卡片标题等行内元素后附加 HintIcon 的便捷写法：
  *   title={withHint('代码仓库绑定', '仓库绑定让…')}
  */
-export function withHint(label: ReactNode, hint: ReactNode): ReactNode {
+export function withHint(label: ReactNode, hint: ReactNode, tipId?: string): ReactNode {
   return (
     <span>
       {label}
-      <HintIcon title={hint} />
+      <HintIcon title={hint} tipId={tipId} />
     </span>
   )
 }

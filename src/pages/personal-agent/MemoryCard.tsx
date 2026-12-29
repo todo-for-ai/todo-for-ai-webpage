@@ -20,6 +20,7 @@ import {
   BulbOutlined,
 } from '@ant-design/icons'
 import type { PersonalAgentMemory } from '../../api/personalAgent'
+import { FieldTips } from '../../components/common'
 
 const { Text } = Typography
 
@@ -230,7 +231,12 @@ export default function MemoryCard({ memories, onAdd, onForget, onEdit, onSearch
         <Form.Item name="title" rules={[{ required: true, message: '请填写标题' }]} style={{ flex: 1, minWidth: 160 }}>
           <Input placeholder="偏好标题，如：周报格式" maxLength={200} />
         </Form.Item>
-        <Form.Item name="kind" initialValue="preference" style={{ width: 120 }}>
+        <Form.Item
+          name="kind"
+          initialValue="preference"
+          label={<FieldTips label="类型" tipId="personalAgent.memoryKind" template="{{term:memoryEntry}} 类型区分偏好、事实、待办，便于召回时按场景筛。" />}
+          style={{ width: 120 }}
+        >
           <Select options={KIND_OPTIONS.map(({ value, label }) => ({ value, label }))} />
         </Form.Item>
         <Form.Item name="content" rules={[{ required: true, message: '请填写内容' }]} style={{ flex: 2, minWidth: 240 }}>

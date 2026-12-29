@@ -31,12 +31,12 @@ import {
   notificationLevelLabelMap,
   useNotifications,
 } from '../modules/notifications'
-import { PageIntro } from '../components/common/PageIntro'
+import { Tips, PageHeader } from '../components/common'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
 import { wsService } from '../services/websocketService'
 import { getErrorMessage } from '../utils/errorUtils'
 
-const { Title, Paragraph, Text } = Typography
+const { Text } = Typography
 
 const PER_PAGE = 20
 
@@ -213,9 +213,11 @@ const Notifications = () => {
                 }}
               />
               <Text strong={!item.is_read}>{item.title}</Text>
-              <Tag color={notificationLevelColorMap[item.level] || 'blue'} style={{ marginInlineEnd: 0 }}>
-                {levelLabel}
-              </Tag>
+              <Tips tipId="notification.level" template="{{term:notificationLevel}}">
+                <Tag color={notificationLevelColorMap[item.level] || 'blue'} style={{ marginInlineEnd: 0 }}>
+                  {levelLabel}
+                </Tag>
+              </Tips>
               <Tag color="default" style={{ marginInlineEnd: 0 }}>{categoryLabel}</Tag>
               {!item.is_read && <Tag color="gold" style={{ marginInlineEnd: 0 }}>未读</Tag>}
             </Space>
@@ -235,48 +237,50 @@ const Notifications = () => {
 
   return (
     <div className="page-container" data-testid="notifications-page">
-      <PageIntro
-        storageKey="page-intro:notifications:v2"
-        title={tc('pageIntro.notifications.title')}
-        description={tc('pageIntro.notifications.desc')}
+      <PageHeader
+        title="通知中心"
+        summary="查看任务创建、完成、被分配和被提及等站内消息，并管理未读与归档状态。"
+        intro={{
+          storageKey: 'page-intro:notifications:v2',
+          title: tc('pageIntro.notifications.title'),
+          description: tc('pageIntro.notifications.desc'),
+        }}
       />
-      <div className="page-header">
-        <Title level={2} className="page-title">通知中心</Title>
-        <Paragraph className="page-description">
-          查看任务创建、完成、被分配和被提及等站内消息，并管理未读与归档状态。
-        </Paragraph>
-      </div>
 
       <Card
         extra={(
           <Space wrap>
-            <Segmented
-              value={onlyUnread ? 'unread' : 'all'}
-              onChange={(value) => {
-                setPage(1)
-                setOnlyUnread(value === 'unread')
-              }}
-              options={[
-                { label: '全部', value: 'all' },
-                { label: `仅未读${unreadCount > 0 ? ` (${unreadCount})` : ''}`, value: 'unread' },
-              ]}
-            />
-            <Select
-              value={category}
-              style={{ width: 130 }}
-              onChange={(value) => {
-                setPage(1)
-                setCategory(value)
-              }}
-              options={notificationCategoryOptions.map((option) => (
-                option.value === 'all'
-                  ? option
-                  : {
-                      ...option,
-                      label: `${option.label}${unreadByCategory[option.value] ? ` (${unreadByCategory[option.value]})` : ''}`,
-                    }
-              ))}
-            />
+            <Tips tipId="notification.onlyUnread" template="{{term:inboxUnread}} 切换后列表只显示未读通知。">
+              <Segmented
+                value={onlyUnread ? 'unread' : 'all'}
+                onChange={(value) => {
+                  setPage(1)
+                  setOnlyUnread(value === 'unread')
+                }}
+                options={[
+                  { label: '全部', value: 'all' },
+                  { label: `仅未读${unreadCount > 0 ? ` (${unreadCount})` : ''}`, value: 'unread' },
+                ]}
+              />
+            </Tips>
+            <Tips tipId="notification.category" content="按通知类别筛选，例如任务、审批、Agent 运行结果；括号里是该类别下的未读数。">
+              <Select
+                value={category}
+                style={{ width: 130 }}
+                onChange={(value) => {
+                  setPage(1)
+                  setCategory(value)
+                }}
+                options={notificationCategoryOptions.map((option) => (
+                  option.value === 'all'
+                    ? option
+                    : {
+                        ...option,
+                        label: `${option.label}${unreadByCategory[option.value] ? ` (${unreadByCategory[option.value]})` : ''}`,
+                      }
+                ))}
+              />
+            </Tips>
             <Button icon={<ReloadOutlined />} onClick={refresh} loading={loading && items.length === 0}>
               刷新
             </Button>

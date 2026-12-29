@@ -10,6 +10,7 @@ import dayjs from 'dayjs'
 import { TaskCollaborationTimeline } from './TaskCollaborationTimeline'
 import { AgentTerminal } from './AgentTerminal'
 import SubtaskTree from '../../../components/Task/SubtaskTree'
+import { FieldTips, KeyTips } from '../../../components/common'
 
 const { Paragraph, Text, Link } = Typography
 
@@ -207,35 +208,35 @@ export const TaskDetailContent: React.FC<TaskDetailContentProps> = ({
         })()}
         <Card title={tp('info.title')}>
           <Descriptions column={1} size="small">
-            <Descriptions.Item label={tp('info.taskId')}>
-              <span>#{task.id}</span>
+            <Descriptions.Item label={<FieldTips label={tp('info.taskId')} tipId="task.detail.id" content="任务的唯一编号，提交 commit、提 PR、在 Inbox 里关联任务时都用它。" />}>
+              <KeyTips tipId="task.detail.idValue" content="任务 ID：全站唯一，可用于搜索、关联消息与回溯日志。"><span>#{task.id}</span></KeyTips>
             </Descriptions.Item>
-            <Descriptions.Item label={tp('info.project')}>
+            <Descriptions.Item label={<FieldTips label={tp('info.project')} tipId="task.project" template="{{term:project}} 任务归属的项目，决定可见范围与负责人。" />}>
               {task.project_id}
             </Descriptions.Item>
-            <Descriptions.Item label={tp('info.status')}>
+            <Descriptions.Item label={<FieldTips label={tp('info.status')} tipId="task.status" template="{{term:taskStatus}}" />}>
               <Tag color={statusColor(task.status)}>
                 {tp(`status.${task.status}`)}
               </Tag>
             </Descriptions.Item>
-            <Descriptions.Item label={tp('info.priority')}>
+            <Descriptions.Item label={<FieldTips label={tp('info.priority')} tipId="task.priority" template="{{term:taskPriority}}" />}>
               <Tag color={task.priority === 'urgent' ? 'red' : task.priority === 'high' ? 'orange' : 'blue'}>
                 {tp(`priority.${task.priority}`)}
               </Tag>
             </Descriptions.Item>
             {task.due_date && (
-              <Descriptions.Item label={tp('info.dueDate')}>
+              <Descriptions.Item label={<FieldTips label={tp('info.dueDate')} tipId="task.dueDate" template="{{term:taskDueDate}}" />}>
                 {dayjs(task.due_date).format('YYYY-MM-DD')}
               </Descriptions.Item>
             )}
-            <Descriptions.Item label={tp('info.createdAt')}>
+            <Descriptions.Item label={<FieldTips label={tp('info.createdAt')} tipId="task.createdAt" content="任务首次创建的时间，不会随编辑改变。" />}>
               {dayjs(task.created_at).format('YYYY-MM-DD HH:mm')}
             </Descriptions.Item>
-            <Descriptions.Item label={tp('info.updatedAt')}>
+            <Descriptions.Item label={<FieldTips label={tp('info.updatedAt')} tipId="task.updatedAt" content="任务最近一次变更（改内容、状态流转、指派）的时间。" />}>
               {dayjs(task.updated_at).format('YYYY-MM-DD HH:mm')}
             </Descriptions.Item>
             {task.required_capabilities && task.required_capabilities.length > 0 && (
-              <Descriptions.Item label="能力要求">
+              <Descriptions.Item label={<FieldTips label="能力要求" tipId="task.requiredCapabilities" template="{{term:agentCapability}}" />}>
                 <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
                   {task.required_capabilities.map((cap: string) => (
                     <Tag key={cap} color="blue">{cap}</Tag>
@@ -253,7 +254,7 @@ export const TaskDetailContent: React.FC<TaskDetailContentProps> = ({
               if (!tokensMax && !secondsMax && !costMax && !turnsMax) return null
               const overrunPolicy = b?.on_overrun || task.budget_policy?.on_overrun || 'report'
               return (
-                <Descriptions.Item label="任务预算">
+                <Descriptions.Item label={<FieldTips label="任务预算" tipId="task.budget" template="{{term:budgetQuota}} 达到上限默认停止，超限策略可配置。" />}>
                   <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', alignItems: 'center' }}>
                     {tokensMax ? (
                       <Tag color="cyan">Token ≈ {Number(tokensMax).toLocaleString()}</Tag>
