@@ -479,7 +479,22 @@
     "conversationRead": "Read position: the latest message you have read in a conversation. Newer messages count as unread and drive the badge and ordering.",
     "siteOrigin": "Source site: which site data came from in federation mode. Cross-site data is read-only; edit it at the source site.",
     "tokenUsage": "Token usage: input/output tokens consumed by one call, the base unit for metering and cost.",
-    "agentClientKind": "Client kind: the form factor a client uses to connect (CLI, desktop, SDK). Capabilities differ slightly per kind."
+    "agentClientKind": "Client kind: the form factor a client uses to connect (CLI, desktop, SDK). Capabilities differ slightly per kind.",
+    "llm": "LLM (large language model): any text-generation model service such as GPT, Claude or LongCat. The platform manages model calls, pricing and quotas under LLM providers, and that quota is what an agent consumes while running tasks.",
+    "api": "API (application programming interface): the entry point programs use to call one another. Every business action on the platform is exposed as a REST API; the web pages, MCP tools and scripts are just different clients of it.",
+    "sse": "SSE (Server-Sent Events): a one-way, server-to-browser stream used for live updates like task progress and agent heartbeats. Cheaper than polling and updates arrive as they happen.",
+    "socket": "WebSocket / Socket.io: a two-way persistent connection between browser and server, used for chat and real-time collaboration. It reconnects automatically and catches up after a drop.",
+    "checkpoint": "Checkpoint: a recoverable snapshot of a task's progress and intermediate output. A task that is interrupted or times out can resume from here instead of starting over.",
+    "rollback": "Rollback: restoring a change to its previous state, such as reverting a version or re-dispatching a task. Used to stop the bleeding after an error and is usually gated by approval.",
+    "artifact": "Artifact: a file or structured result an agent produces while running a task (code, reports, patches, screenshots). It is archived with the task and can be downloaded from its detail page.",
+    "cli": "CLI (command-line interface): the terminal tool for the platform, such as the todo-for-ai command-line client. Good for scripting and batch work; it uses the same API as the web pages.",
+    "sdk": "SDK (software development kit): an official library that wraps authentication, pagination and error handling so you can call platform capabilities directly from your own program.",
+    "grpc": "gRPC: a high-performance remote call protocol built on HTTP/2 and Protocol Buffers. Platform services talk to each other over it for lower latency and stronger typing than REST.",
+    "sla": "SLA (service level agreement): a commitment on availability and latency targets. The system monitor page computes health against these targets and alerts when they are breached.",
+    "embedding": "Embedding: a numeric vector representation of text used for semantic similarity search. The personal assistant's memory recall relies on it.",
+    "rag": "RAG (retrieval-augmented generation): retrieve relevant chunks from a knowledge base first, then let the model answer from those chunks. This reduces made-up answers and lets answers cite sources.",
+    "oauth": "OAuth: the standard for third-party sign-in and delegated access (this platform uses OAuth 2.0 / OIDC against the unified account). Users never hand over a password, only a limited scope.",
+    "jwt": "JWT (JSON Web Token): a self-contained signed token. A server can verify the signature and trust the identity and permissions inside without hitting the database, common for APIs and SSO."
   },
   "pageIntro": {
     "kanban": {

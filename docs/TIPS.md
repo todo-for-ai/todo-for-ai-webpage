@@ -443,3 +443,30 @@ import { FieldTips, ColumnTips, KeyTips } from '@/components/common'
 缺口集中在 `src/pages/agents/*`（agentsTableColumns 8 处）、`Integrations.tsx`（7 处）、
 `dashboard/*`、`OrganizationDetail/*`、`workflows/TriggerCreationModal`、`SystemMonitor`。
 收口目标是把该数字压到 0，之后每次 CI 都跑这条门禁。
+
+### 11.5 术语表条目（glossary）与门禁术语表的对应
+
+门禁脚本 `TERMS` 里的每个词都要能在 `src/i18n/resources/{zh-CN,en}/common.json`
+的 `glossary` 里查到对应条目，否则页面挂 `<ColumnTips term="…">` 也拿不到文案，
+只能降级成裸 label。2026-12-30 批次补齐了此前缺失的 15 个通用技术名词
+（glossary 115 → 130 条，中英键集合一致）：
+
+| 门禁术语 | glossary 键 | 门禁术语 | glossary 键 |
+| --- | --- | --- | --- |
+| LLM | `llm` | CLI | `cli` |
+| API | `api` | SDK | `sdk` |
+| SSE | `sse` | gRPC | `grpc` |
+| Socket | `socket` | SLA | `sla` |
+| Checkpoint | `checkpoint` | Embedding | `embedding` |
+| Rollback | `rollback` | RAG | `rag` |
+| Artifact | `artifact` | OAuth | `oauth` |
+| | | JWT | `jwt` |
+
+其余术语（Agent / MCP / Token / Worktree / Sandbox / Lease / Attempt / Autonomy / DoD /
+Budget / Runner / PR / Trigger / Orchestration / Kanban / Webhook / Heartbeat /
+Secret / Prompt / Context Rule / Rule Marketplace / Co-Author / Cron / Endpoint）
+映射到已有键（`agent`、`mcp`、`tokenUsage`、`worktree`、`sandbox`、`lease`、…），
+中文同义词同走这些键。
+
+解析链路已由 `tests/unit/i18n/glossaryNewTerms.test.tsx` 逐条断言（term 模式与
+`{{term:key}}` 模板模式都要拿到文案，含一个「不存在的键必须解析失败」的反例）。
