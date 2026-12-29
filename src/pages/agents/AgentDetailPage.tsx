@@ -8,7 +8,7 @@ import { agentsApi as workspaceAgentsApi } from '../../api/agents/agents'
 import { organizationsApi, type Organization } from '../../api/organizations'
 import { usePageTranslation } from '../../i18n/hooks/useTranslation'
 import { AgentDetailTabs, isAgentDetailTabKey, type AgentDetailTabKey } from './components/AgentDetailTabs'
-import { PageHeader } from '../../components/common'
+import { ColumnTips, PageHeader } from '../../components/common'
 
 const { Text } = Typography
 const DEFAULT_TAB: AgentDetailTabKey = 'overview'
@@ -302,7 +302,7 @@ export default function AgentDetailPage() {
       <div className="page-container">
         <Result
           status="404"
-          title={tp('messages.agentNotFound', { defaultValue: 'Agent not found' })}
+          title=<ColumnTips label={tp('messages.agentNotFound', { defaultValue: 'Agent not found' })} term="agent" />
           subTitle={tp('messages.agentNotFoundDesc', {
             defaultValue: 'The agent does not exist in your accessible workspaces.',
           })}

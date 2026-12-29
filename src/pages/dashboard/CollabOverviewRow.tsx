@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { Card, Col, Row, Typography, Statistic, Table, Tag, Tooltip, Empty, Space, Button, Segmented, Select, DatePicker, Checkbox, Badge, Alert, Spin, List, Modal, Input, InputNumber, Dropdown, Progress } from 'antd'
 import { ExclamationCircleOutlined, FieldTimeOutlined, RobotOutlined, SafetyCertificateOutlined, TeamOutlined } from '@ant-design/icons'
 import { usePageTranslation } from '../../i18n/hooks/useTranslation'
+import { ColumnTips } from '../../components/common'
 
 const { Text } = Typography
 
@@ -27,7 +28,7 @@ export default function CollabOverviewRow(props: Props) {
         <Col xs={24} sm={12} md={6}>
           <Card>
             <Statistic
-              title={tp('agentCollaboration.activeAgents')}
+              title=<ColumnTips label={tp('agentCollaboration.activeAgents')} term="agent" />
               value={agentCollaboration?.agents.active || 0}
               prefix={<TeamOutlined />}
               suffix={`/ ${agentCollaboration?.agents.total || 0}`}

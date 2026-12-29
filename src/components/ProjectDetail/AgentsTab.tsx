@@ -10,6 +10,7 @@ import { LinkButton } from '../SmartLink'
 import type { ProjectAgentOverview, ProjectOverview } from '../../api/projectContext'
 import { usePageTranslation } from '../../i18n/hooks/useTranslation'
 import { withHint } from '../common/HintIcon'
+import { ColumnTips } from '../../components/common'
 
 interface AgentsTabProps {
   overview?: ProjectOverview | null
@@ -51,7 +52,7 @@ export function AgentsTab({ overview }: AgentsTabProps) {
 
   const columns: ColumnsType<ProjectAgentOverview> = [
     {
-      title: tp('agentsTab.colAgent'),
+      title: <ColumnTips label={tp('agentsTab.colAgent')} term="agent" />,
       key: 'name',
       render: (_, record) => (
         <span>
@@ -83,7 +84,7 @@ export function AgentsTab({ overview }: AgentsTabProps) {
       render: (mode: string | undefined) => mode ?? '-',
     },
     {
-      title: tp('agentsTab.colSandbox'),
+      title: <ColumnTips label={tp('agentsTab.colSandbox')} term="sandbox" />,
       dataIndex: 'sandbox_profile',
       width: 120,
       render: (profile: string | undefined) => profile ?? '-',
@@ -156,7 +157,7 @@ export function AgentsTab({ overview }: AgentsTabProps) {
 
   return (
     <Card
-      title={tp('agentsTab.title')}
+      title=<ColumnTips label={tp('agentsTab.title')} term="agent" />
       extra={<span style={{ color: '#999', fontSize: 12 }}>{summary}</span>}
     >
       {!overview?.organization && agents.length === 0 ? (

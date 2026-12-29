@@ -38,6 +38,7 @@ import { OrgBudgetsTab } from './OrganizationDetail/components/OrgBudgetsTab'
 import { OrgRuntimeSettingsTab } from './OrganizationDetail/components/OrgRuntimeSettingsTab'
 import { OrgLlmMetricsTab } from './OrganizationDetail/components/OrgLlmMetricsTab'
 import { LinkButton } from '../components/SmartLink'
+import { ColumnTips } from '../components/common'
 import { formatFullDateTime, formatRelativeTimeI18n } from '../utils/dateUtils'
 import {
   getRoleKeys,
@@ -194,7 +195,7 @@ export function OrganizationDetailTabsSection(props: Bundle) {
             },
             {
               key: 'budgets',
-              label: tp('detail.tabs.budgets'),
+              label: <ColumnTips label={tp('detail.tabs.budgets')} term="budget" />,
               children: (
                 <OrgBudgetsTab organizationId={parsedOrganizationId} canManage={!!canManageMembers} />
               ),

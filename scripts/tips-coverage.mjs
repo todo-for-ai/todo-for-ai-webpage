@@ -15,13 +15,17 @@
  *      `document.title = ...`（前面是 `.`）不算标签位置，已用 lookbehind 排除。
  *   3. 同一行或上下 3 行内出现 <ColumnTips> / <FieldTips> / <KeyTips> / <Tips /
  *      data-tip= / <HintIcon 视为已覆盖。
- *   4. 豁免：行级 `// tips-coverage-ignore: 原因`；文件级见 ALLOW_FILES
+ *   4. **i18n 标签位置**：`title: tc('key')` / `label={tp('key')}` 这类值来自翻译表的
+ *      标签，源码里看不到文案。脚本按 `src/i18n/resources/zh-CN` 把 key 解析成中文再
+ *      做术语匹配（只看 zh-CN：英文文案里 api/token 这类小写词会大量误报）。
+ *      解析不到的 key 不判缺口（避免翻译表缺键时误伤）。
+ *   5. 豁免：行级 `// tips-coverage-ignore: 原因`；文件级见 ALLOW_FILES
  *      （i18n 资源是术语定义本体，测试文件不是用户可见界面）。模板字符串
  *      （含 `${...}`）不当作文案判定，避免动态拼接误报。
  *
  * 用法：
  *   node scripts/tips-coverage.mjs             # 文本报告
- *   node scripts/tips-coverage.mjs --json      # 机器可读
+ *   node scripts/tips-coverage.mjs --json      # 机器可读（hits/gaps + i18nHits/i18nGaps）
  *   node scripts/tips-coverage.mjs --baseline  # 只打印汇总数字
  *
  * 退出码：0 = 无缺口；1 = 有缺口（CI 门禁）。
@@ -183,6 +187,7 @@ const files = walk(SRC).filter((f) => !isAllowed(f))
 const gaps = []
 let hits = 0
 
+// ---- 1) 字面量标签位置 ----
 for (const file of files) {
   const lines = readFileSync(file, 'utf8').split('\n')
   for (let i = 0; i < lines.length; i++) {
@@ -207,16 +212,92 @@ for (const file of files) {
   }
 }
 
+/**
+ * i18n 标签位置：值来自翻译表的标签（源码里看不到文案，只看 zh-CN）。
+ *   title: tc('apiTokenManager.table.token')   → common.json 的 apiTokenManager.table.token
+ *   label: {tp('table.columns.type')}          → 页面命名空间的 table.columns.type
+ * 解析不到的 key 直接跳过（不计 hits，也不报缺口）。
+ */
+const I18N_LOOKUP_RE = /(?<![.\w])(?:title|label)\s*(?::|=)\s*\{?[\w?]*?\b(?:tc|tp)\s*\(\s*['"]([^'"]+)['"]/g
+
+/** 递归展开 zh-CN 全部 json 资源：key 路径 → 中文文案（同名 key 取首个） */
+function loadZhMessages() {
+  const RES = join(SRC, 'i18n/resources/zh-CN')
+  const map = new Map()
+  if (!existsSync(RES)) return map
+  const flatten = (obj, prefix) => {
+    for (const [k, v] of Object.entries(obj)) {
+      if (v && typeof v === 'object' && !Array.isArray(v)) flatten(v, `${prefix}${k}.`)
+      else if (typeof v === 'string') {
+        const full = `${prefix}${k}`
+        if (!map.has(full)) map.set(full, v)
+      }
+    }
+  }
+  for (const f of walkJson(RES)) {
+    try { flatten(JSON.parse(readFileSync(f, 'utf8')), '') } catch { /* 坏 json 跳过 */ }
+  }
+  return map
+}
+function walkJson(dir) {
+  const out = []
+  for (const e of readdirSync(dir)) {
+    const p = join(dir, e)
+    if (statSync(p).isDirectory()) out.push(...walkJson(p))
+    else if (e.endsWith('.json')) out.push(p)
+  }
+  return out
+}
+
+const zhMessages = loadZhMessages()
+
+/**
+ * 翻译表文案是不是「标签」（表格列头、表单字段名这类短名词短语），而不是整句文案。
+ * 整句（「确定要删除这个 Token 吗？」「未找到 Agent」）不要求挂问号 —— 句子里已经
+ * 说清了它是什么，再挂 Tips 只是噪音。判定：≤ 12 字、无句读、不以问号结尾。
+ */
+const SENTENCE_PUNCT_RE = /[？?。！!，,、；;：:…「」《》()（）]/
+function looksLikeLabel(zh) {
+  const t = zh.trim()
+  return t.length > 0 && t.length <= 12 && !SENTENCE_PUNCT_RE.test(t)
+}
+const i18nFiles = []
+const i18nGaps = []
+let i18nHits = 0
+
+for (const file of files) {
+  const lines = readFileSync(file, 'utf8').split('\n')
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    if (isCommentLine(line) || line.includes('tips-coverage-ignore')) continue
+    I18N_LOOKUP_RE.lastIndex = 0
+    let m
+    while ((m = I18N_LOOKUP_RE.exec(line)) !== null) {
+      const key = m[1]
+      const zh = zhMessages.get(key)
+      if (!zh || !looksLikeLabel(zh)) continue
+      const terms = matchTerms(zh)
+      if (!terms.length) continue
+      i18nHits++
+      i18nFiles.push({ file: relOf(file), line: i + 1, key, zh: zh.slice(0, 48), terms })
+      if (windowCovered(lines, i)) continue
+      i18nGaps.push({ file: relOf(file), line: i + 1, key, zh: zh.slice(0, 48), terms })
+    }
+  }
+}
+
 const byFile = new Map()
-for (const g of gaps) {
+for (const g of [...gaps, ...i18nGaps]) {
   const cur = byFile.get(g.file) || { count: 0, terms: new Set(), samples: [] }
   cur.count++
   for (const t of g.terms) cur.terms.add(t)
-  if (cur.samples.length < 2) cur.samples.push(`L${g.line} ${g.text.slice(0, 32)}`)
+  if (cur.samples.length < 2) cur.samples.push(`L${g.line} ${g.text ? g.text.slice(0, 32) : `${g.key} → ${g.zh.slice(0, 24)}`}`)
   byFile.set(g.file, cur)
 }
+const totalGaps = gaps.length + i18nGaps.length
+const totalHits = hits + i18nHits
 
-const allTerms = [...new Set(gaps.flatMap((g) => g.terms))].sort()
+const allTerms = [...new Set([...gaps, ...i18nGaps].flatMap((g) => g.terms))].sort()
 
 if (AS_JSON) {
   console.log(JSON.stringify({
@@ -225,20 +306,26 @@ if (AS_JSON) {
     gaps: gaps.length,
     terms: allTerms,
     gapList: gaps,
+    i18nHits,
+    i18nGaps: i18nGaps.length,
+    i18nGapList: i18nGaps,
+    totalHits,
+    totalGaps,
     byFile: Object.fromEntries(
       [...byFile].map(([f, v]) => [f, { count: v.count, terms: [...v.terms], samples: v.samples }]),
     ),
   }, null, 2))
 } else {
   console.log(`扫描 ${files.length} 个 tsx/jsx 文件（已排除 i18n 资源与测试），术语标签位置 ${hits} 处`)
-  console.log(gaps.length
-    ? `其中缺 Tips 的 ${gaps.length} 处，涉及 ${byFile.size} 个文件、${allTerms.length} 个术语：${allTerms.join(' ')}`
+  console.log(`  其中字面量标签 ${hits} 处、翻译表标签 ${i18nHits} 处（按 zh-CN 文案解析）`)
+  console.log(totalGaps
+    ? `缺 Tips 的共 ${totalGaps} 处（字面量 ${gaps.length} + 翻译表 ${i18nGaps.length}），涉及 ${byFile.size} 个文件、${allTerms.length} 个术语：${allTerms.join(' ')}`
     : '所有术语标签位置都有 Tips 覆盖')
-  if (!BASELINE_ONLY && gaps.length) {
+  if (!BASELINE_ONLY && totalGaps) {
     const top = [...byFile.entries()].sort((a, b) => b[1].count - a[1].count).slice(0, 20)
     console.log('\n缺口最多的 20 个文件（样本）：')
     for (const [f, v] of top) console.log(`  ${String(v.count).padStart(4)}  ${f}  ${v.samples.join(' | ')}`)
   }
 }
 
-process.exitCode = gaps.length ? 1 : 0
+process.exitCode = totalGaps ? 1 : 0

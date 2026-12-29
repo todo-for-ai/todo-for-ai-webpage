@@ -22,6 +22,7 @@ import { agentAutomationApi, type AgentTrigger, type CreateAgentTriggerRequest }
 import { projectsApi } from '../../../../api/projects'
 import { usePageTranslation } from '../../../../i18n/hooks/useTranslation'
 import './AgentTriggersTab.css'
+import { ColumnTips } from '../../../../components/common'
 
 const { Text, Paragraph } = Typography
 const { TextArea } = Input
@@ -227,12 +228,12 @@ export function AgentTriggersTab({ workspaceId, agentId, active }: AgentTriggers
       },
     },
     {
-      title: tp('detail.triggers.table.match', { defaultValue: '触发条件' }),
+      title: <ColumnTips label={tp('detail.triggers.table.match', { defaultValue: '触发条件' })} term="trigger" />,
       key: 'match',
       render: (_: any, record: AgentTrigger) => renderMatchRule(record),
     },
     {
-      title: tp('detail.triggers.table.nextFire', { defaultValue: '下次触发' }),
+      title: <ColumnTips label={tp('detail.triggers.table.nextFire', { defaultValue: '下次触发' })} term="trigger" />,
       dataIndex: 'next_fire_at',
       width: 170,
       render: (value: string | undefined) => (value ? formatTime(value) : '-'),
@@ -302,7 +303,7 @@ export function AgentTriggersTab({ workspaceId, agentId, active }: AgentTriggers
       />
 
       <Modal
-        title={tp('detail.triggers.createModal.title', { defaultValue: '新建触发器' })}
+        title=<ColumnTips label={tp('detail.triggers.createModal.title', { defaultValue: '新建触发器' })} term="trigger" />
         open={createOpen}
         onCancel={() => setCreateOpen(false)}
         onOk={() => void handleCreate()}
@@ -326,7 +327,7 @@ export function AgentTriggersTab({ workspaceId, agentId, active }: AgentTriggers
 
           <Form.Item
             name="trigger_type"
-            label={tp('detail.triggers.createModal.type', { defaultValue: '触发类型' })}
+            label=<ColumnTips label={tp('detail.triggers.createModal.type', { defaultValue: '触发类型' })} term="trigger" />
             rules={[{ required: true }]}
           >
             <Select
@@ -366,12 +367,12 @@ export function AgentTriggersTab({ workspaceId, agentId, active }: AgentTriggers
 
               <Form.Item
                 name="action"
-                label={tp('detail.triggers.createModal.action', { defaultValue: '触发动作' })}
+                label=<ColumnTips label={tp('detail.triggers.createModal.action', { defaultValue: '触发动作' })} term="trigger" />
                 initialValue="run_agent"
               >
                 <Select
                   options={[
-                    { value: 'run_agent', label: tp('detail.triggers.actions.run_agent', { defaultValue: '运行 Agent' }) },
+                    { value: 'run_agent', label: <ColumnTips label={tp('detail.triggers.actions.run_agent', { defaultValue: '运行 Agent' })} term="agent" /> },
                     { value: 'create_task', label: tp('detail.triggers.actions.create_task', { defaultValue: '定时创建任务' }) },
                   ]}
                 />

@@ -7,7 +7,8 @@ const { useDashboardData, workbenchRender } = vi.hoisted(() => ({
 }))
 
 vi.mock('../../../src/i18n/hooks/useTranslation', () => ({
-  usePageTranslation: () => ({ pageTitle: '仪表板', tp: (k: string) => k }),
+  // Dashboard 的区块标题挂了 <Tips term="agent">，Tips 内部会解构 tc，mock 必须一并提供
+  usePageTranslation: () => ({ pageTitle: '仪表板', tp: (k: string) => k, tc: (k: string) => `glossary:${k}` }),
 }))
 vi.mock('../../../src/pages/dashboard/WorkbenchShell', () => ({
   default: () => { workbenchRender(); return null },

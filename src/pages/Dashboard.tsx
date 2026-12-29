@@ -63,7 +63,7 @@ import SecurityEventsCard from './dashboard/SecurityEventsCard'
 import CollaborationGraphCard from './dashboard/CollaborationGraphCard'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
 import { useCollaborationSSE } from '../hooks/useCollaborationSSE'
-import { PageHeader } from '../components/common'
+import { PageHeader, Tips } from '../components/common'
 
 const { Title, Text } = Typography
 
@@ -280,7 +280,7 @@ agentCollaboration,
         reviewOrExpiredAssignments={ reviewOrExpiredAssignments }
       />
 
-      <Title level={4}>{tp('sections.organizationAgentStats')}</Title>
+      <Title level={4}>{tp('sections.organizationAgentStats')} <Tips term="agent" /></Title>
       <OrgAgentStatsRow
         loading={ loading }
         orgSummary={ orgSummary }

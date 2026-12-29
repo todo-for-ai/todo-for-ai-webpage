@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { Card, Col, Row, Typography, Statistic, Table, Tag, Tooltip, Empty, Space, Button, Segmented, Select, DatePicker, Checkbox, Badge, Alert, Spin, List, Modal, Input, InputNumber, Dropdown, Progress } from 'antd'
 import { ClockCircleOutlined, RobotOutlined, TeamOutlined } from '@ant-design/icons'
 import { usePageTranslation } from '../../i18n/hooks/useTranslation'
+import { ColumnTips } from '../../components/common'
 
 const { Text } = Typography
 
@@ -37,7 +38,7 @@ export default function OrgAgentStatsRow(props: Props) {
         <Col xs={24} sm={8}>
           <Card loading={loading}>
             <Statistic
-              title={tp('stats.totalAgents')}
+              title=<ColumnTips label={tp('stats.totalAgents')} term="agent" />
               value={orgSummary.total_agents || 0}
               prefix={<RobotOutlined />}
               valueStyle={{ color: '#531dab' }}
@@ -47,7 +48,7 @@ export default function OrgAgentStatsRow(props: Props) {
         <Col xs={24} sm={8}>
           <Card loading={loading}>
             <Statistic
-              title={tp('stats.activeAgents7d')}
+              title=<ColumnTips label={tp('stats.activeAgents7d')} term="agent" />
               value={orgSummary.active_agents_7d || 0}
               prefix={<ClockCircleOutlined />}
               valueStyle={{ color: '#389e0d' }}

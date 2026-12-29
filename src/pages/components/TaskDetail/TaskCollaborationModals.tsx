@@ -27,6 +27,7 @@ import EventPayloadRenderer from './EventPayloadRenderer'
 
 import type { useTaskCollaborationData } from './useTaskCollaborationData'
 import type { useTaskAssignmentActions } from './useTaskAssignmentActions'
+import { ColumnTips } from '../../../components/common'
 
 const { Text } = Typography
 
@@ -66,7 +67,7 @@ export function TaskCollaborationModals(props: Props) {
   return (
     <>
       <Modal
-        title={tp('collaboration.dispatch.title')}
+        title=<ColumnTips label={tp('collaboration.dispatch.title')} term="agent" />
         open={dispatchOpen}
         onOk={submitDispatch}
         onCancel={() => {
@@ -80,7 +81,7 @@ export function TaskCollaborationModals(props: Props) {
         <Form form={dispatchForm} layout="vertical">
           <Form.Item
             name="agent_id"
-            label={tp('collaboration.dispatch.agent')}
+            label=<ColumnTips label={tp('collaboration.dispatch.agent')} term="agent" />
             rules={[{ required: true, message: tp('collaboration.dispatch.agentRequired') }]}
           >
             <Select
@@ -97,7 +98,7 @@ export function TaskCollaborationModals(props: Props) {
           </Form.Item>
           <Form.Item
             name="lease_minutes"
-            label={tp('collaboration.dispatch.leaseMinutes')}
+            label=<ColumnTips label={tp('collaboration.dispatch.leaseMinutes')} term="lease" />
             rules={[{ required: true, message: tp('collaboration.dispatch.leaseRequired') }]}
           >
             <InputNumber min={1} max={1440} style={{ width: '100%' }} />

@@ -5,6 +5,7 @@ import { apiTokensApi } from '../api/apiTokens'
 import type { ApiToken } from '../api/apiTokens'
 import { useTranslation } from '../i18n/hooks/useTranslation'
 import { getErrorMessage } from '../utils/errorUtils'
+import { ColumnTips } from '../components/common'
 
 const APITokenManager: React.FC = () => {
   const { tc } = useTranslation()
@@ -113,7 +114,7 @@ const APITokenManager: React.FC = () => {
       key: 'name',
     },
     {
-      title: tc('apiTokenManager.table.token'),
+      title: <ColumnTips label={tc('apiTokenManager.table.token')} term="tokenUsage" />,
       dataIndex: 'token',
       key: 'token',
       render: (token: string, record: ApiToken) => (
@@ -202,7 +203,7 @@ const APITokenManager: React.FC = () => {
       </Card>
 
       <Modal
-        title={tc('apiTokenManager.modalTitle')}
+        title=<ColumnTips label={tc('apiTokenManager.modalTitle')} term="apiToken" />
         open={modalVisible}
         onCancel={() => {
           setModalVisible(false)

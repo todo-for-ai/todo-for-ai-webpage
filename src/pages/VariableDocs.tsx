@@ -3,6 +3,7 @@ import { Card, Typography, Table, Space, Tag, Button, message, Anchor } from 'an
 import { BookOutlined, CopyOutlined, ArrowLeftOutlined } from '@ant-design/icons'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
 import { useNavigate } from 'react-router-dom'
+import { ColumnTips } from '../components/common'
 
 const { Title, Paragraph, Text } = Typography
 
@@ -167,7 +168,7 @@ const VariableDocs: React.FC = () => {
               { key: 'task', href: '#task', title: tp('sections.task.title') },
               { key: 'system', href: '#system', title: tp('sections.system.title') },
               { key: 'tasks', href: '#tasks', title: tp('sections.tasks.title') },
-              { key: 'context_rules', href: '#context_rules', title: tp('sections.contextRules.title') },
+              { key: 'context_rules', href: '#context_rules', title: <ColumnTips label={tp('sections.contextRules.title')} term="contextRule" /> },
             ]}
           />
         </Card>

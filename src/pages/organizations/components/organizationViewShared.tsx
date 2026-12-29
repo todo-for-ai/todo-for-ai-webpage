@@ -6,6 +6,7 @@ import {
 } from '@ant-design/icons'
 import type { ReactNode } from 'react'
 import type { Organization } from '../../../api/organizations'
+import { ColumnTips } from '../../../components/common'
 
 export const roleColorMap: Record<string, string> = {
   owner: 'green',
@@ -22,7 +23,7 @@ export const statusColorMap: Record<string, string> = {
 export interface OrganizationStatItem {
   key: string
   icon: ReactNode
-  label: string
+  label: ReactNode
   value: number
   tint: string
 }
@@ -79,7 +80,7 @@ export function getOrganizationStatItems(
     {
       key: 'agents',
       icon: <RobotOutlined style={{ color: '#13c2c2' }} />,
-      label: tp('table.agents'),
+      label: <ColumnTips label={tp('table.agents')} term="agent" />,
       value: org.agent_count ?? 0,
       tint: 'rgba(19, 194, 194, 0.06)',
     },

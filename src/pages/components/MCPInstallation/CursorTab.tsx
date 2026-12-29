@@ -9,6 +9,7 @@ import {
   InfoCircleOutlined,
 } from '@ant-design/icons'
 import { usePageTranslation } from '../../../i18n/hooks/useTranslation'
+import { ColumnTips } from '../../../components/common'
 
 const { Title, Paragraph, Text } = Typography
 
@@ -34,7 +35,7 @@ export const CursorTab: React.FC = () => {
 
       <Steps direction="vertical" size="small" current={-1}>
         <Steps.Step
-          title={tp('cursor.steps.openSettings.title')}
+          title=<ColumnTips label={tp('cursor.steps.openSettings.title')} term="mcp" />
           icon={<SettingOutlined />}
           description={
             <>

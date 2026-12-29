@@ -26,6 +26,7 @@ import { LinkButton } from '../components/SmartLink'
 import { useProjectPin } from '../hooks/useProjectPin'
 import NotificationChannelManager from '../components/NotificationChannelManager'
 import { PageIntro } from '../components/common/PageIntro'
+import { ColumnTips } from '../components/common'
 
 const ProjectDetail = () => {
   const { id } = useParams<{ id: string }>()
@@ -218,7 +219,7 @@ const ProjectDetail = () => {
             },
             {
               key: 'agents',
-              label: tp('overview.tabs.agents'),
+              label: <ColumnTips label={tp('overview.tabs.agents')} term="agent" />,
               children: (
                 <AgentsTab overview={projectOverview} />
               )
@@ -236,7 +237,7 @@ const ProjectDetail = () => {
             },
             {
               key: 'context-rules',
-              label: tp('overview.tabs.contextRules'),
+              label: <ColumnTips label={tp('overview.tabs.contextRules')} term="contextRule" />,
               children: (
                 <ContextRulesTab projectId={parseInt(id || '0')} />
               )

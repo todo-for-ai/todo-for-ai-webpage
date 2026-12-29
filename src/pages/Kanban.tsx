@@ -7,7 +7,7 @@ import type { KanbanBoardRef } from '../components/Kanban/KanbanBoard'
 import { MarkdownEditor } from '../components/MarkdownEditor'
 import type { Task } from '../api/tasks'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
-import { FieldTips, PageHeader } from '../components/common'
+import { ColumnTips, FieldTips, PageHeader } from '../components/common'
 
 const { Title, Paragraph } = Typography
 const { Option } = Select
@@ -173,7 +173,7 @@ const Kanban = () => {
 
       {/* 任务详情抽屉 */}
       <Drawer
-        title={tp('drawer.title')}
+        title=<ColumnTips label={tp('drawer.title')} term="contextRule" />
         placement="right"
         width={800}
         open={isDetailVisible}

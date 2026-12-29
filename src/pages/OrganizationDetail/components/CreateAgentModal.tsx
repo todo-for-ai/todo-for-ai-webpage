@@ -3,6 +3,7 @@
  */
 
 import { Form, Input, Modal } from 'antd'
+import { ColumnTips } from '../../../components/common'
 
 interface CreateAgentModalProps {
   visible: boolean
@@ -23,7 +24,7 @@ export const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
 }) => {
   return (
     <Modal
-      title={tp('createAgentModal.title')}
+      title=<ColumnTips label={tp('createAgentModal.title')} term="agent" />
       open={visible}
       onOk={onOk}
       onCancel={onCancel}
@@ -34,7 +35,7 @@ export const CreateAgentModal: React.FC<CreateAgentModalProps> = ({
       <Form layout="vertical" form={form}>
         <Form.Item
           name="name"
-          label={tp('createAgentModal.name')}
+          label=<ColumnTips label={tp('createAgentModal.name')} term="agent" />
           rules={[{ required: true, message: tp('createAgentModal.nameRequired') }]}
         >
           <Input />

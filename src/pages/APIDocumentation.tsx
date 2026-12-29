@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 import { Card, Typography } from 'antd'
 import { CodeBlock } from '../components/common/CodeBlock'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
-import { PageHeader } from '../components/common'
+import { PageHeader, Tips } from '../components/common'
 
 const { Paragraph } = Typography
 
@@ -18,7 +18,12 @@ const APIDocumentation: React.FC = () => {
     <div style={{ padding: '24px' }}>
       <PageHeader
         title={tp('title')}
-        summary="REST API 接入指南：认证方式、核心资源端点与可直接复制的示例请求；Agent 与脚本都通过这套接口读写任务。"
+        summary={
+          <>
+            REST API<Tips term="api" /> 接入指南：认证方式、核心资源端点与可直接复制的示例请求；Agent<Tips term="agent" />
+            与脚本都通过这套接口读写任务。
+          </>
+        }
         intro={{
           storageKey: 'page-intro:apiDocumentation:v1',
           title: tc('pageIntro.apiDocumentation.title'),
