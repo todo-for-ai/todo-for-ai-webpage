@@ -395,3 +395,51 @@ import { FieldTips, ColumnTips, KeyTips } from '@/components/common'
 - 统一导出：`src/components/common/index.ts`
 - 单元测试：`tests/unit/components/Tips.test.tsx`、`tests/unit/components/tipsAnchors.test.tsx`
 - 样式：`src/components/common/Tips.css`
+
+## 11. 覆盖率门禁（`npm run tips:coverage`）
+
+前面各节讲「怎么写 Tips」，这一节讲「怎么保证该写的地方没漏」。
+
+- 脚本：`scripts/tips-coverage.mjs`；自测：`scripts/tips-coverage.selftest.mjs`
+- 命令：`npm run tips:coverage`（文本报告）、`node scripts/tips-coverage.mjs --json`（机器可读）、
+  `npm run tips:coverage:selftest`（门禁自身正反两向断言）
+- 退出码：`0` = 无缺口，`1` = 有缺口（可直接用作 CI 门禁）
+
+### 11.1 扫描口径
+
+不是全文 grep —— 只扫「读者会当成标签来读」的三类位置，避免注释和代码里的小写
+标识符刷屏：
+
+| 位置 | 形态 | 说明 |
+| --- | --- | --- |
+| 列头 / 卡片标题 | `title: 'Agent'`、`title="Token 预算"` | 前置 `.` 的 `document.title =` 已排除 |
+| 表单标签 | `label: 'Webhook 地址'`、`label="编排"` | |
+| 短文案节点 | `<Tag>MCP</Tag>`、`<th>审计</th>` | |
+
+术语表在脚本顶部 `TERMS` 中是**显式专有词**（Agent/MCP/Token/Webhook/租约/编排/触发/
+审计……），不从 glossary 键自动拆词 —— 拆词会把 `rate`、`step`、`member` 这类泛词
+当术语，实测会多出 14 处误报。
+
+### 11.2 什么算「已覆盖」
+
+命中位置同一行或上下 3 行内出现以下任一即视为已覆盖：
+
+`<ColumnTips>` · `<FieldTips>` · `<KeyTips>` · `<Tips>` · `data-tip=` · `<HintIcon>` ·
+`tooltip=`（antd `Form.Item` 自带的问号也算）
+
+### 11.3 豁免
+
+- 行级：`// tips-coverage-ignore: <原因>`
+- 文件级：`src/i18n/`（术语定义本体）、`*.test.ts(x)`（不是用户可见界面）
+- 含 `${...}` 的模板拼接不当作文案判定，避免动态文案误报
+
+### 11.4 2026-12-30 基线
+
+```
+扫描 410 个 tsx/jsx 文件（已排除 i18n 资源与测试），术语标签位置 137 处
+其中缺 Tips 的 121 处，涉及 56 个文件、16 个术语
+```
+
+缺口集中在 `src/pages/agents/*`（agentsTableColumns 8 处）、`Integrations.tsx`（7 处）、
+`dashboard/*`、`OrganizationDetail/*`、`workflows/TriggerCreationModal`、`SystemMonitor`。
+收口目标是把该数字压到 0，之后每次 CI 都跑这条门禁。

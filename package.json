@@ -23,7 +23,9 @@
     "ui:audit:mobile": "node scripts/ui-audit.mjs --assert-mobile",
     "test:coverage": "vitest run --coverage",
     "test:ui": "vitest --ui",
-    "arch:audit": "node scripts/arch-audit.mjs && node scripts/check-jsx-imports.mjs",
+    "tips:coverage": "node scripts/tips-coverage.mjs",
+  "tips:coverage:selftest": "node scripts/tips-coverage.selftest.mjs",
+  "arch:audit": "node scripts/arch-audit.mjs && node scripts/check-jsx-imports.mjs",
     "check:jsx": "node scripts/check-jsx-imports.mjs"
   },
   "dependencies": {
