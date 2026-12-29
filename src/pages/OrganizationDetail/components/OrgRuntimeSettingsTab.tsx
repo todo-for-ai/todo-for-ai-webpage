@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Alert, Button, Card, Col, Form, InputNumber, message, Progress, Row, Statistic, Typography } from 'antd'
 import { runtimeSettingsApi } from '../../../api/runtimeSettings'
 import type { WorkspaceRuntimeSettings } from '../../../api/runtimeSettings'
+import { FieldTips } from '../../../components/common'
 
 const { Text } = Typography
 
@@ -62,7 +63,7 @@ export const OrgRuntimeSettingsTab = ({ organizationId, canManage = false }: Org
 
   return (
     <div style={{ width: '100%', minWidth: 0 }}>
-      <Card loading={loading} title='多 Agent 编排与运行时配额' extra={
+      <Card loading={loading} title={<FieldTips label="多 Agent 编排与运行时配额" term="orchestration" />} extra={
         canManage ? (
           <Button type='primary' loading={saving} onClick={handleSave}>保存设置</Button>
         ) : null
@@ -73,7 +74,7 @@ export const OrgRuntimeSettingsTab = ({ organizationId, canManage = false }: Org
 
         <Row gutter={16} style={{ marginBottom: 16 }}>
           <Col span={8}>
-            <Statistic title='正在干活的 Agent' value={activeAgents} suffix={limit > 0 ? `/ ${limit}` : '（不限）'} />
+            <Statistic title={<FieldTips label="正在干活的 Agent" term="agent" />} value={activeAgents} suffix={limit > 0 ? `/ ${limit}` : '（不限）'} />
           </Col>
           <Col span={16} style={{ display: 'flex', alignItems: 'center' }}>
             {limit > 0 ? (
@@ -91,7 +92,7 @@ export const OrgRuntimeSettingsTab = ({ organizationId, canManage = false }: Org
         <Form form={form} layout='vertical' disabled={!canManage}>
           <Form.Item
             name='max_concurrent_agents'
-            label='同时干活的 Agent 数上限'
+            label={<FieldTips label="同时干活的 Agent 数上限" term="agentCapacity" />}
             extra='0 = 不限制。按正在执行任务的 Agent 去重计数；超出上限后新任务排队等待，已在干活的 Agent 不受影响。云端资源与用户 token 有限时建议设置。'
             rules={[{ required: true, message: '请填写并发 Agent 上限' }]}
           >
@@ -100,7 +101,7 @@ export const OrgRuntimeSettingsTab = ({ organizationId, canManage = false }: Org
 
           <Form.Item
             name='max_pods'
-            label='在岗 Agent Pod 上限'
+            label={<FieldTips label="在岗 Agent Pod 上限" term="agentCapacity" />}
             extra='0 = 使用系统默认。云端托管 Runner 同时运行的 Pod 数量上限。'
             rules={[{ required: true, message: '请填写 Pod 上限' }]}
           >

@@ -24,6 +24,7 @@ import type { Budget, BudgetPeriod, BudgetResource, BudgetScopeType } from '../.
 import { approvalsApi, type PendingApproval } from '../../../api/approvals'
 import { organizationAgentsApi } from '../../../api/organizationAgents'
 import { projectsApi } from '../../../api/projects'
+import { FieldTips } from '../../../components/common'
 
 const { Text } = Typography
 
@@ -34,12 +35,12 @@ interface OrgBudgetsTabProps {
 
 const SCOPE_OPTIONS: { value: BudgetScopeType; label: string }[] = [
   { value: 'workspace', label: '整个工作区' },
-  { value: 'agent', label: '单个 Agent' },
+  { value: 'agent', label: '单个 Agent' },  // tips-coverage-ignore: 预算范围枚举值，选项含义由下拉标签解释
   { value: 'project', label: '单个项目' },
 ]
 
 const RESOURCE_OPTIONS: { value: BudgetResource; label: string; unit: string }[] = [
-  { value: 'tokens', label: 'Token 用量', unit: 'tokens' },
+  { value: 'tokens', label: 'Token 用量', unit: 'tokens' },  // tips-coverage-ignore: 预算指标枚举值，选项含义由下拉标签解释
   { value: 'cost_usd', label: '成本（美元）', unit: '美元' },
   { value: 'num_turns', label: '回合数', unit: '回合' },
   { value: 'duration_minutes', label: '执行时长', unit: '分钟' },
@@ -318,7 +319,7 @@ export const OrgBudgetsTab = ({ organizationId, canManage = false }: OrgBudgetsT
             onClick={() => openEditModal(record)}
           />
           <Popconfirm
-            title="确定删除该预算？"
+            title={<FieldTips label="确定删除该预算？" term="budget" />}
             onConfirm={() => void remove(record)}
             disabled={!canManage}
           >
@@ -332,7 +333,7 @@ export const OrgBudgetsTab = ({ organizationId, canManage = false }: OrgBudgetsT
   return (
     <Card
       type="inner"
-      title="预算与配额"
+      title={<FieldTips label="预算与配额" term="budget" />}
       extra={
         canManage ? (
           <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal}>
@@ -415,7 +416,7 @@ export const OrgBudgetsTab = ({ organizationId, canManage = false }: OrgBudgetsT
             />
           </Form.Item>
           {scopeType === 'agent' && (
-            <Form.Item label="Agent" name="agent_id" rules={[{ required: true, message: '请选择 Agent' }]}>
+            <Form.Item label={<FieldTips label="Agent" term="agent" />} name="agent_id" rules={[{ required: true, message: '请选择 Agent' }]}>
               <Select options={agentOptions} placeholder="选择 Agent" disabled={!!editing} showSearch optionFilterProp="label" />
             </Form.Item>
           )}

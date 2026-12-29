@@ -29,6 +29,7 @@ import {
   TeamOutlined,
 } from '@ant-design/icons'
 import { apiClient } from '../api'
+import { ColumnTips, FieldTips } from '../components/common'
 
 interface ServerMetrics {
   available_psutil: boolean
@@ -339,7 +340,7 @@ function SystemMonitor() {
                 marginBottom: 16,
               }}
             >
-              <Statistic title="Agent 总量" value={agents?.agents.total ?? '-'} />
+              <Statistic title={<FieldTips label="Agent 总量" term="agent" />} value={agents?.agents.total ?? '-'} />
               <Statistic title="活跃" value={agents?.agents.active ?? '-'} />
               <Statistic
                 title="反连在线"
@@ -355,7 +356,7 @@ function SystemMonitor() {
                 value={agents?.runtimes.managed_occupying ?? '-'}
               />
               <Statistic
-                title="活跃租约"
+                title={<FieldTips label="活跃租约" term="lease" />}
                 value={agents?.tasks.active_leases ?? '-'}
               />
             </div>
@@ -416,7 +417,7 @@ function SystemMonitor() {
                   render: (phase: string | null) => phaseTag(phase),
                 },
                 {
-                  title: '最近心跳',
+                  title: <ColumnTips label="最近心跳" term="agentHeartbeat" />,
                   dataIndex: 'last_seen_at',
                   width: 170,
                   render: (v: string | null) => formatTime(v),

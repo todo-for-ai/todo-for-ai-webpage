@@ -49,6 +49,7 @@ import type {
   FederationPeerHealth,
   FederationSite,
 } from '../api/federation'
+import { FieldTips } from '../components/common'
 
 const { Title, Text } = Typography
 
@@ -549,7 +550,7 @@ export default function SiteFederation() {
           </Form.Item>
           <Form.Item
             name="remote_inbound_key"
-            label="对端给我的密钥（可选）"
+            label={<FieldTips label="对端给我的密钥（可选）" term="orgFederation" />}
             extra="填了立即激活；不填则等待对端 handshake。"
           >
             <Input placeholder="fsite_…" />
@@ -561,7 +562,7 @@ export default function SiteFederation() {
       </Modal>
 
       <Modal
-        title="把委托密钥交给对端（只显示这一次）"
+        title={<FieldTips label="把委托密钥交给对端（只显示这一次）" term="orgFederation" />}
         open={!!createdKey}
         onCancel={() => setCreatedKey(null)}
         footer={<Button type="primary" onClick={() => setCreatedKey(null)}>我已保存</Button>}

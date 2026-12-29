@@ -8,6 +8,7 @@ import { Card, Row, Col, Statistic, Spin, Select, Table, Tag, Space, Empty, Butt
 import { DashboardOutlined, ReloadOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import type { FC } from 'react'
 import ReputationTrendPopover from '../../components/ReputationTrendPopover'
+import { ColumnTips, FieldTips } from '../../components/common'
 
 const _KIND_LABELS: Record<string, string> = {
   assistant: '助手',
@@ -58,7 +59,7 @@ const AgentMonitorCard: FC<AgentMonitorCardProps> = ({
           <>
             <Row gutter={[8, 8]} style={{ marginBottom: 12 }}>
               <Col span={6}>
-                <Statistic title="总 Agent" value={monitorData.summary?.total_agents || 0} valueStyle={{ fontSize: 16 }} />
+                <Statistic title={<FieldTips label="总 Agent" term="agent" />} value={monitorData.summary?.total_agents || 0} valueStyle={{ fontSize: 16 }} />
               </Col>
               <Col span={6}>
                 <Statistic title="活跃" value={monitorData.summary?.active || 0} valueStyle={{ fontSize: 16, color: '#52c41a' }} prefix={<ThunderboltOutlined />} />
@@ -78,7 +79,7 @@ const AgentMonitorCard: FC<AgentMonitorCardProps> = ({
               scroll={{ x: 800 }}
               columns={[
                 {
-                  title: 'Agent',
+                  title: <ColumnTips label="Agent" term="agent" />,
                   width: 160,
                   render: (_: any, r: any) => (
                     <Space>

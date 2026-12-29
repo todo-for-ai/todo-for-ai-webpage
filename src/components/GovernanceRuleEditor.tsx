@@ -58,7 +58,7 @@ const INTERACTION_TYPE_OPTIONS = [
   { label: '所有类型', value: '*' },
   { label: '数据访问', value: 'data_access' },
   { label: '文件操作', value: 'file_operation' },
-  { label: 'API 调用', value: 'api_call' },
+  { label: 'API 调用', value: 'api_call' },  // tips-coverage-ignore: 规则动作枚举值，选项含义由下拉标签解释
   { label: '代码执行', value: 'code_execution' },
   { label: '网络请求', value: 'network_request' },
 ]

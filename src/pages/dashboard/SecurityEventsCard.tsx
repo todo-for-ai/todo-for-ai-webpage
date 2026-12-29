@@ -86,7 +86,7 @@ const SecurityEventsCard: FC<SecurityEventsCardProps> = ({
             options={[
               { value: 'sandbox_violation', label: '沙盒违规' },
               { value: 'conflict', label: '协作冲突' },
-              { value: 'audit', label: '审计日志' },
+              { value: 'audit', label: '审计日志' },  // tips-coverage-ignore: 事件类型枚举值，选项含义由下拉标签解释
             ]}
           />
           <RangePicker

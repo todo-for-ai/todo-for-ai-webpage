@@ -16,6 +16,7 @@ import type {
 } from '../../api/agents'
 import CapabilityRadar from '../../components/Agent/CapabilityRadar'
 import { statusColor, stateColor, formatDateTime, renderCapabilities } from './utils'
+import { ColumnTips } from '../../components/common'
 
 const { Text } = Typography
 
@@ -48,7 +49,7 @@ export function buildAgentsTableColumns(ctx: AgentsTableColumnsCtx) {
 
   const columns = [
     {
-      title: 'Agent',
+      title: <ColumnTips label="Agent" term="agent" />,
       dataIndex: 'name',
       key: 'name',
       render: (_: string, record: Agent) => (
@@ -222,7 +223,7 @@ export function buildAgentsTableColumns(ctx: AgentsTableColumnsCtx) {
       render: (progress: number) => <Progress percent={progress || 0} size="small" />,
     },
     {
-      title: '租约到期',
+      title: <ColumnTips label="租约到期" term="lease" />,
       dataIndex: 'lease_expires_at',
       key: 'lease_expires_at',
       width: 190,

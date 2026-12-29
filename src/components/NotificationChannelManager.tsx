@@ -18,6 +18,7 @@ import {
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons'
 import type { NotificationChannel } from '../api/agents/automationTypes'
 import { useNotificationCatalog, useNotificationChannels, notificationChannelTypeOptions } from '../modules/notifications'
+import { FieldTips } from './common'
 
 const { Paragraph, Text } = Typography
 
@@ -263,7 +264,7 @@ export const NotificationChannelManager = ({
           </Form.Item>
 
           <Form.Item
-            label="Webhook 地址"
+            label={<FieldTips label="Webhook 地址" term="webhook" />}
             name="webhook_url"
             rules={[{ required: true, message: '请输入 Webhook 地址' }]}
           >
@@ -281,7 +282,7 @@ export const NotificationChannelManager = ({
           )}
 
           {(channelType === 'feishu' || channelType === 'dingtalk') && (
-            <Form.Item label="签名密钥（可选）" name="secret">
+            <Form.Item label={<FieldTips label="签名密钥（可选）" term="webhook" />} name="secret">
               <Input.Password placeholder="如平台启用了签名校验，可在此填写" />
             </Form.Item>
           )}

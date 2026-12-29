@@ -12,6 +12,7 @@ import {
 import type { BuiltinAvatarOption } from '../../../utils/defaultAvatars'
 import { useTranslation } from '../../../i18n/hooks/useTranslation'
 import './AgentAvatarUpload.css'
+import { ColumnTips } from '../../../components/common'
 
 interface AgentAvatarUploadProps {
   value?: string
@@ -244,7 +245,7 @@ const AgentAvatarUpload: React.FC<AgentAvatarUploadProps> = ({
 
       {/* 形象库选择弹窗 */}
       <Modal
-        title="选择 Agent 形象"
+        title={<ColumnTips label="选择 Agent 形象" term="agent" />}
         open={libraryOpen}
         onCancel={() => setLibraryOpen(false)}
         footer={null}

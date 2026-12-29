@@ -19,6 +19,7 @@ import {
   TeamOutlined,
 } from '@ant-design/icons'
 import type { Agent } from '../../../api/agents'
+import { FieldTips } from '../../../components/common'
 
 const { Text } = Typography
 
@@ -168,7 +169,7 @@ const ChannelsDrawer: React.FC<ChannelsDrawerProps> = ({
           <Form.Item label="描述">
             <Input.TextArea value={createForm.description} onChange={e => onCreateFormChange({ ...createForm, description: e.target.value })} placeholder="频道用途说明" rows={2} />
           </Form.Item>
-          <Form.Item label="初始成员（Agent）">
+          <Form.Item label={<FieldTips label="初始成员（Agent）" term="agent" />}>
             <Select
               mode="multiple"
               value={createForm.agent_ids}

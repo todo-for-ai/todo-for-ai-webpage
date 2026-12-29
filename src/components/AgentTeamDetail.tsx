@@ -4,6 +4,7 @@ import { PlusOutlined, EditOutlined, DeleteOutlined, UserOutlined } from '@ant-d
 import { agentTeamsApi } from '../api/agentTeams'
 import type { AgentTeam, AgentTeamMember } from '../api/agentTeams'
 import { getErrorMessage } from '../utils/errorUtils'
+import { ColumnTips, FieldTips } from './common'
 
 interface AgentTeamDetailProps {
   workspaceId: number
@@ -108,7 +109,7 @@ const AgentTeamDetail: React.FC<AgentTeamDetailProps> = ({ workspaceId, teamId, 
 
   const memberColumns = [
     {
-      title: 'Agent名称',
+      title: <ColumnTips label="Agent名称" term="agent" />,
       dataIndex: 'agent_name',
       key: 'agent_name',
       render: (text: string) => (
@@ -244,7 +245,7 @@ const AgentTeamDetail: React.FC<AgentTeamDetailProps> = ({ workspaceId, teamId, 
         cancelText='取消'
       >
         <Form form={memberForm} onFinish={handleAddMember} layout='vertical'>
-          <Form.Item name='agent_id' label='Agent ID' rules={[{ required: true, message: '请输入Agent ID' }]}>
+          <Form.Item name='agent_id' label={<FieldTips label="Agent ID" term="agent" />} rules={[{ required: true, message: '请输入Agent ID' }]}>
             <Input type='number' />
           </Form.Item>
           <Form.Item name='role' label='角色'>

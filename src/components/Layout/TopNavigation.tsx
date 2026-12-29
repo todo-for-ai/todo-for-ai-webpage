@@ -29,6 +29,7 @@ import { useTranslation } from '../../i18n/hooks/useTranslation'
 import { useAuthStore } from '../../stores/useAuthStore'
 import { apiClient } from '../../api'
 import './TopNavigation.css'
+import { ColumnTips } from '../common'
 const { Header } = Layout
 const { Title } = Typography
 const TopNavigation: React.FC = () => {
@@ -166,12 +167,12 @@ const TopNavigation: React.FC = () => {
     {
       key: '/todo-for-ai/pages/agents',
       icon: <ApiOutlined />,
-      label: 'Agent',
+      label: <ColumnTips label="Agent" term="agent" />,
     },
     {
       key: '/todo-for-ai/pages/client-sessions',
       icon: <DesktopOutlined />,
-      label: '会话看板',
+      label: <ColumnTips label="会话看板" term="kanban" />,
     },
     {
       key: '/todo-for-ai/pages/workflows',

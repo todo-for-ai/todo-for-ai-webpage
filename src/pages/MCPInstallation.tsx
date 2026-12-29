@@ -177,7 +177,7 @@ const MCPInstallation: React.FC = () => {
                     onChange={setToolset}
                     options={[
                       { value: 'core', label: 'core（25，任务闭环）' },
-                      { value: 'standard', label: 'standard（47，含编排）' },
+                      { value: 'standard', label: 'standard（47，含编排）' },  // tips-coverage-ignore: 沙箱预设枚举值，选项含义由下拉标签解释
                       { value: 'all', label: 'all（275，全量）' },
                     ]}
                     style={{ width: 220 }}

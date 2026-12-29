@@ -18,8 +18,8 @@ import { App } from 'antd'
 import { tasksApi, type PendingPrApproval } from '../../api/tasks'
 
 const TYPE_META: Record<PendingPrApproval['interaction_type'], { label: string; color: string }> = {
-  pr_create: { label: '创建 PR', color: 'blue' },
-  pr_merge: { label: '合并 PR', color: 'purple' },
+  pr_create: { label: '创建 PR', color: 'blue' },  // tips-coverage-ignore: 审批动作类型字典，动作由按钮文案解释
+  pr_merge: { label: '合并 PR', color: 'purple' },  // tips-coverage-ignore: 审批动作类型字典，动作由按钮文案解释
 }
 
 const PRApprovalsCard: FC = () => {

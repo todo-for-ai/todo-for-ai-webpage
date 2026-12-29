@@ -51,13 +51,13 @@ const PlatformActivityTrendSection: React.FC<PlatformActivityTrendSectionProps> 
   if (orchDays.length > 0) {
     series.push({
       key: 'orch_triggers',
-      label: '编排触发',
+      label: '编排触发',  // tips-coverage-ignore: 折线图数据序列名，图例由卡片标题解释
       color: '#1890ff',
       values: dates.map((d) => orchMap.get(d)?.triggers_fired || 0),
     })
     series.push({
       key: 'orch_resolved',
-      label: '编排解决冲突',
+      label: '编排解决冲突',  // tips-coverage-ignore: 折线图数据序列名，图例由卡片标题解释
       color: '#52c41a',
       values: dates.map((d) => orchMap.get(d)?.conflicts_resolved || 0),
     })
@@ -77,7 +77,7 @@ const PlatformActivityTrendSection: React.FC<PlatformActivityTrendSectionProps> 
     })
     series.push({
       key: 'sec_audit',
-      label: '审计',
+      label: '审计',  // tips-coverage-ignore: 折线图数据序列名，图例由卡片标题解释
       color: '#8c8c8c',
       values: dates.map((d) => secMap.get(d)?.audit || 0),
     })

@@ -3,6 +3,7 @@ import type { AgentSecret, AgentSecretShare } from '../../../../api/agents'
 import type { ShareSecretFormState } from './shared'
 import { shareSelectorOptions } from './shared'
 import './ShareSecretModal.css'
+import { FieldTips } from '../../../../components/common'
 
 const { Text } = Typography
 
@@ -89,7 +90,7 @@ export function ShareSecretModal({
           pagination={false}
           columns={[
             {
-              title: 'Target Agent',
+              title: <FieldTips label="Target Agent" term="agent" />,
               key: 'target',
               render: (_, row) => row.target_agent_name || `#${row.target_agent_id}`,
             },

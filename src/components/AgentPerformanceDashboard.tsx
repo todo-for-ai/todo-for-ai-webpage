@@ -10,6 +10,7 @@ import { agentPerformanceApi } from '../api/agentPerformance'
 import type { AgentPerformance } from '../api/agentPerformance'
 import { getErrorMessage } from '../utils/errorUtils'
 import { message } from 'antd'
+import { FieldTips } from './common'
 
 interface AgentPerformanceDashboardProps {
   workspaceId: number
@@ -82,7 +83,7 @@ const AgentPerformanceDashboard: React.FC<AgentPerformanceDashboardProps> = ({
   return (
     <Card
       className="flat-card"
-      title="Agent Performance"
+      title={<FieldTips label="Agent Performance" term="agent" />}
       extra={
         <Select
           value={days}

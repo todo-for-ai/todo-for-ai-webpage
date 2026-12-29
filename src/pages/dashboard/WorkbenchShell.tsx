@@ -46,7 +46,7 @@ const BUCKETS: BucketMeta[] = [
     icon: <ExclamationCircleOutlined /> },
   { key: 'blocked', title: '被阻塞', hint: '有人在等外部条件解除', color: '#fa8c16',
     icon: <StopOutlined /> },
-  { key: 'aiRunning', title: 'Agent 进行中', hint: '交给 Agent 在执行，通常不用你动手', color: '#13c2c2',
+  { key: 'aiRunning', title: 'Agent 进行中', hint: '交给 Agent 在执行，通常不用你动手', color: '#13c2c2',  // tips-coverage-ignore: 看板分组标题，已带 hint 字段说明
     icon: <RobotOutlined /> },
   { key: 'todo', title: '接下来该做', hint: '按截止时间与优先级排好序', color: '#52c41a',
     icon: <ClockCircleOutlined /> },

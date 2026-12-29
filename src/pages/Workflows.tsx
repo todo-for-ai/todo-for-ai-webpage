@@ -19,7 +19,7 @@ import WorkflowRunsTriggers from './workflows/WorkflowRunsTriggers'
 import WorkflowAnalyticsCards from './workflows/WorkflowAnalyticsCards'
 import WorkflowTemplatesCard from './workflows/WorkflowTemplatesCard'
 
-import { PageHeader } from '../components/common'
+import { FieldTips, PageHeader } from '../components/common'
 import { useWorkflowsData } from './workflows/useWorkflowsData'
 
 const Workflows: React.FC = () => {
@@ -116,7 +116,7 @@ const Workflows: React.FC = () => {
   return (
     <div style={{ padding: '24px' }}>
       <PageHeader
-        title="工作流编排"
+        title={<FieldTips label="工作流编排" term="orchestration" />}
         summary="把多步 Agent 任务串成可复用流程：模板、定义、触发器、运行记录与耗时分析都在这里。"
         intro={{
           storageKey: 'page-intro:workflows:v1',

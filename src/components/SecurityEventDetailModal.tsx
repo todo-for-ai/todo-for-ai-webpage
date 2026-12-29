@@ -1,6 +1,7 @@
 import React from 'react'
 import { Modal, Descriptions, Button } from 'antd'
 import type { SecurityEventItem } from '../api/agents'
+import { FieldTips } from './common'
 
 interface SecurityEventDetailModalProps {
   /** 当前查看的事件，null 时 Modal 关闭 */
@@ -55,7 +56,7 @@ const SecurityEventDetailModal: React.FC<SecurityEventDetailModalProps> = ({
           <Descriptions.Item label="标题">{e.title || '-'}</Descriptions.Item>
           <Descriptions.Item label="详情">{e.detail || '-'}</Descriptions.Item>
           <Descriptions.Item label="来源">{e.source ? `${e.source}#${e.source_id}` : '-'}</Descriptions.Item>
-          <Descriptions.Item label="Agent">{e.agent_id ? `Agent #${e.agent_id}` : '-'}</Descriptions.Item>
+          <Descriptions.Item label={<FieldTips label="Agent" term="agent" />}>{e.agent_id ? `Agent #${e.agent_id}` : '-'}</Descriptions.Item>
           <Descriptions.Item label="工作流运行">{e.workflow_run_id ? `Run #${e.workflow_run_id}` : '-'}</Descriptions.Item>
           <Descriptions.Item label="发生时间">{e.occurred_at ? new Date(e.occurred_at).toLocaleString('zh-CN') : '-'}</Descriptions.Item>
         </Descriptions>

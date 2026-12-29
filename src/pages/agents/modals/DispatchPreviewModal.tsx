@@ -22,6 +22,7 @@ import {
 import { SearchOutlined, SettingOutlined } from '@ant-design/icons'
 import type { Agent, DispatchPreviewResult, DispatchTasksData } from '../../../api/agents'
 import { matchStrategyLabel, renderCapabilities } from '../utils'
+import { FieldTips } from '../../../components/common'
 
 const { Text } = Typography
 
@@ -202,7 +203,7 @@ const DispatchPreviewModal: React.FC<DispatchPreviewModalProps> = ({
           <Space direction="vertical" size="middle" style={{ width: '100%' }}>
             <Row gutter={12}>
               <Col span={6}><Statistic title="可派任务" value={preview.summary.claimable_tasks} /></Col>
-              <Col span={6}><Statistic title="空闲 Agent" value={preview.summary.available_agents} /></Col>
+              <Col span={6}><Statistic title={<FieldTips label="空闲 Agent" term="agentStatus" />} value={preview.summary.available_agents} /></Col>
               <Col span={6}><Statistic title="本轮计划" value={preview.summary.planned} /></Col>
               <Col span={6}><Statistic title="未派发" value={preview.unmatched_tasks.length} /></Col>
             </Row>
@@ -225,7 +226,7 @@ const DispatchPreviewModal: React.FC<DispatchPreviewModalProps> = ({
                   ),
                 },
                 {
-                  title: '推荐 Agent',
+                  title: <FieldTips label="推荐 Agent" term="agent" />,
                   dataIndex: ['agent', 'name'],
                   width: 180,
                   render: (_: unknown, record) => (

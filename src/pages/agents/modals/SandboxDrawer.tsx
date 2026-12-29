@@ -1,3 +1,4 @@
+import { FieldTips } from '../../../components/common'
 import React from 'react'
 import {
   Alert,
@@ -267,7 +268,7 @@ const SandboxDrawer: React.FC<SandboxDrawerProps> = ({
           <Form.Item label="描述">
             <Input value={formData.description} onChange={e => setFormData({ ...formData, description: e.target.value })} placeholder="沙盒用途说明" />
           </Form.Item>
-          <Form.Item label="绑定 Agent">
+          <Form.Item label={<FieldTips label="绑定 Agent" term="agent" />}>
             <Select value={formData.agent_id} onChange={v => setFormData({ ...formData, agent_id: v })} allowClear placeholder="不绑定 (可复用模板)" style={{ width: '100%' }}>
               {agents.map(a => <Option key={a.id} value={a.id}>{a.name}</Option>)}
             </Select>
@@ -310,7 +311,7 @@ const SandboxDrawer: React.FC<SandboxDrawerProps> = ({
             <Col span={6}><Form.Item label="超时(秒)"><InputNumber value={formData.timeout_seconds} onChange={v => setFormData({ ...formData, timeout_seconds: v || 0 })} min={0} style={{ width: '100%' }} /></Form.Item></Col>
             <Col span={6}><Form.Item label="内存(MB)"><InputNumber value={formData.max_memory_mb} onChange={v => setFormData({ ...formData, max_memory_mb: v || 0 })} min={0} style={{ width: '100%' }} /></Form.Item></Col>
             <Col span={6}><Form.Item label="CPU(秒)"><InputNumber value={formData.max_cpu_seconds} onChange={v => setFormData({ ...formData, max_cpu_seconds: v || 0 })} min={0} style={{ width: '100%' }} /></Form.Item></Col>
-            <Col span={6}><Form.Item label="输出Token"><InputNumber value={formData.max_output_tokens} onChange={v => setFormData({ ...formData, max_output_tokens: v || 0 })} min={0} style={{ width: '100%' }} /></Form.Item></Col>
+            <Col span={6}><Form.Item label={<FieldTips label="输出Token" term="tokenUsage" />}><InputNumber value={formData.max_output_tokens} onChange={v => setFormData({ ...formData, max_output_tokens: v || 0 })} min={0} style={{ width: '100%' }} /></Form.Item></Col>
           </Row>
         </Form>
       </Modal>
@@ -330,7 +331,7 @@ const SandboxDrawer: React.FC<SandboxDrawerProps> = ({
           pagination={{ pageSize: 10 }}
           columns={[
             { title: 'ID', dataIndex: 'id', width: 60 },
-            { title: 'Agent', dataIndex: 'agent_id', width: 70, render: (v: number) => `#${v}` },
+            { title: <FieldTips label="Agent" term="agent" />, dataIndex: 'agent_id', width: 70, render: (v: number) => `#${v}` },
             { title: '状态', dataIndex: 'status', width: 90, render: (s: string) => <Tag color={s === 'completed' ? 'green' : s === 'running' ? 'blue' : s === 'violated' ? 'red' : s === 'revoked' ? 'orange' : 'default'}>{s}</Tag> },
             { title: '工具调用', dataIndex: 'tool_calls', width: 80 },
             { title: '网络调用', dataIndex: 'network_calls', width: 80 },
@@ -363,7 +364,7 @@ const SandboxDrawer: React.FC<SandboxDrawerProps> = ({
           <>
             <Descriptions column={2} size="small" bordered style={{ marginBottom: 16 }}>
               <Descriptions.Item label="状态"><Tag color={execDetail.status === 'completed' ? 'green' : execDetail.status === 'violated' ? 'red' : 'blue'}>{execDetail.status}</Tag></Descriptions.Item>
-              <Descriptions.Item label="Agent">#{execDetail.agent_id}</Descriptions.Item>
+              <Descriptions.Item label={<FieldTips label="Agent" term="agent" />}>#{execDetail.agent_id}</Descriptions.Item>
               <Descriptions.Item label="开始">{execDetail.started_at || '-'}</Descriptions.Item>
               <Descriptions.Item label="结束">{execDetail.ended_at || '-'}</Descriptions.Item>
               <Descriptions.Item label="工具调用">{execDetail.tool_calls || 0}</Descriptions.Item>
@@ -432,7 +433,7 @@ const SandboxDrawer: React.FC<SandboxDrawerProps> = ({
         okText="启动"
       >
         <Form layout="vertical">
-          <Form.Item label="Agent" required>
+          <Form.Item label={<FieldTips label="Agent" term="agent" />} required>
             <Select value={startForm.agent_id} onChange={v => setStartForm({ ...startForm, agent_id: v })} placeholder="选择执行 Agent" style={{ width: '100%' }}>
               {agents.map(a => <Option key={a.id} value={a.id}>{a.name}</Option>)}
             </Select>

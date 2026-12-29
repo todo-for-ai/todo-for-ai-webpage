@@ -12,6 +12,7 @@ import {
   type ConsoleTaskLike,
 } from './consoleData'
 import { CONSOLE_TOKENS as T, CONSOLE_MONO } from './consoleTheme'
+import { FieldTips } from '../../components/common'
 
 interface ConsoleSidebarProps {
   tasks: ConsoleTaskLike[]
@@ -166,7 +167,7 @@ export const ConsoleSidebar: React.FC<ConsoleSidebarProps> = ({
       </div>
 
       <Modal
-        title="新建 AI 任务"
+        title={<FieldTips label="新建 AI 任务" term="aiTask" />}
         open={creating}
         onCancel={() => setCreating(false)}
         onOk={handleCreate}

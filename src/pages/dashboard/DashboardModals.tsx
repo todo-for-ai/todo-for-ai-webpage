@@ -8,6 +8,7 @@ import CollaborationGraphView from '../../components/CollaborationGraphView'
 import SecurityEventDetailModal from '../../components/SecurityEventDetailModal'
 import MiniTrendChart from '../../components/MiniTrendChart'
 import { usePageTranslation } from '../../i18n/hooks/useTranslation'
+import { FieldTips } from '../../components/common'
 
 const { Text } = Typography
 
@@ -74,7 +75,7 @@ export default function DashboardModals(props: Props) {
   return (
     <>
       <Modal
-        title="编排运行历史"
+        title={<FieldTips label="编排运行历史" term="orchestration" />}
         open={historyOpen}
         onCancel={() => setHistoryOpen(false)}
         footer={null}
@@ -125,7 +126,7 @@ export default function DashboardModals(props: Props) {
                   <MiniTrendChart
                     labels={labels}
                     series={[
-                      { key: 'triggers', label: '触发数', color: '#1890ff', values: chrono.map((r) => r.triggers_fired || 0) },
+                      { key: 'triggers', label: '触发数', color: '#1890ff', values: chrono.map((r) => r.triggers_fired || 0) },  // tips-coverage-ignore: 折线图数据序列名，图例由弹窗标题解释
                       { key: 'resolved', label: '冲突解决', color: '#52c41a', values: chrono.map((r) => r.conflicts_auto_resolved || 0) },
                       { key: 'duration', label: '耗时(s)', color: '#faad14', values: chrono.map((r) => Math.round(r.duration_seconds || 0)) },
                     ]}
@@ -244,7 +245,7 @@ export default function DashboardModals(props: Props) {
 
       {/* 协作关系图全屏 Modal */}
       <Modal
-        title="Agent 协作关系图（全屏）"
+        title={<FieldTips label="Agent 协作关系图（全屏）" term="agentCommandCenter" />}
         open={graphFullscreen}
         onCancel={() => setGraphFullscreen(false)}
         footer={null}

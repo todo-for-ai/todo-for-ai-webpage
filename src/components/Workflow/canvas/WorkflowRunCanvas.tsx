@@ -4,6 +4,7 @@ import { ReloadOutlined } from '@ant-design/icons'
 import { agentsApi, type WorkflowRunItem, type WorkflowStepRunItem } from '../../../api/agents'
 import { useCollaborationSSE } from '../../../hooks/useCollaborationSSE'
 import { runStatusStyle } from './RunCanvasModel'
+import { FieldTips } from '../../common'
 
 const { Text } = Typography
 
@@ -322,7 +323,7 @@ const WorkflowRunCanvas: React.FC<WorkflowRunCanvasProps> = ({ runId, onOpenCons
             </Descriptions.Item>
             <Descriptions.Item label="尝试次数">{selected.attempt ?? 1}</Descriptions.Item>
             {selected.agent_id != null && (
-              <Descriptions.Item label="Agent">#{selected.agent_id}</Descriptions.Item>
+              <Descriptions.Item label={<FieldTips label="Agent" term="agent" />}>#{selected.agent_id}</Descriptions.Item>
             )}
             {selected.task_id != null && (
               <Descriptions.Item label="任务 ID">#{selected.task_id}</Descriptions.Item>

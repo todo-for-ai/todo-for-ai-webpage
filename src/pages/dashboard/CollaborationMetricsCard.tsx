@@ -15,6 +15,7 @@ import {
   ThunderboltOutlined,
 } from '@ant-design/icons'
 import type { FC } from 'react'
+import { ColumnTips, FieldTips } from '../../components/common'
 
 const _formatDuration = (seconds: number): string => {
   if (seconds < 60) return `${Math.round(seconds)}秒`
@@ -89,7 +90,7 @@ const CollaborationMetricsCard: FC<CollaborationMetricsCardProps> = ({
               </Col>
               <Col xs={12} sm={6}>
                 <Statistic
-                  title="Agent 利用率"
+                  title={<FieldTips label="Agent 利用率" term="agent" />}
                   value={collabMetrics.agents?.utilization_pct ?? 0}
                   suffix="%"
                   prefix={<TeamOutlined style={{ color: '#1890ff' }} />}
@@ -130,7 +131,7 @@ const CollaborationMetricsCard: FC<CollaborationMetricsCardProps> = ({
                 </Card>
               </Col>
               <Col xs={24} sm={12}>
-                <Card size="small" title="Agent 状态" extra={<Tag>共 {collabMetrics.agents?.total ?? 0} 个</Tag>}>
+                <Card size="small" title={<FieldTips label="Agent 状态" term="agentStatus" />} extra={<Tag>共 {collabMetrics.agents?.total ?? 0} 个</Tag>}>
                   <Row gutter={8}>
                     <Col span={8}><Statistic title="活跃" value={collabMetrics.agents?.active ?? 0} valueStyle={{ fontSize: 16, color: '#52c41a' }} prefix={<ThunderboltOutlined />} /></Col>
                     <Col span={8}><Statistic title="暂停" value={collabMetrics.agents?.paused ?? 0} valueStyle={{ fontSize: 16, color: '#faad14' }} /></Col>
@@ -171,7 +172,7 @@ const CollaborationMetricsCard: FC<CollaborationMetricsCardProps> = ({
 
             {/* Top agents */}
             {collabMetrics.top_agents?.length > 0 && (
-              <Card size="small" title="Top Agent（完成任务数）">
+              <Card size="small" title={<FieldTips label="Top Agent（完成任务数）" term="agent" />}>
                 <Table
                   size="small"
                   dataSource={collabMetrics.top_agents}
@@ -179,7 +180,7 @@ const CollaborationMetricsCard: FC<CollaborationMetricsCardProps> = ({
                   pagination={false}
                   columns={[
                     { title: '排名', width: 60, render: (_: any, __: any, i: number) => <Tag color={i < 3 ? 'gold' : 'default'}>{i + 1}</Tag> },
-                    { title: 'Agent', dataIndex: 'name', render: (name: string, r: any) => <>{name} <Tag>{_KIND_LABELS[r.kind] || r.kind}</Tag></> },
+                    { title: <ColumnTips label="Agent" term="agent" />, dataIndex: 'name', render: (name: string, r: any) => <>{name} <Tag>{_KIND_LABELS[r.kind] || r.kind}</Tag></> },
                     { title: '完成任务', dataIndex: 'completed_count', sorter: (a: any, b: any) => a.completed_count - b.completed_count },
                   ]}
                 />
@@ -188,14 +189,14 @@ const CollaborationMetricsCard: FC<CollaborationMetricsCardProps> = ({
 
             {/* Agent performance analysis */}
             {collabMetrics.agent_performance?.length > 0 && (
-              <Card size="small" title="Agent 性能分析" style={{ marginTop: 16 }}>
+              <Card size="small" title={<FieldTips label="Agent 性能分析" term="agent" />} style={{ marginTop: 16 }}>
                 <Table
                   size="small"
                   dataSource={collabMetrics.agent_performance}
                   rowKey="id"
                   pagination={false}
                   columns={[
-                    { title: 'Agent', dataIndex: 'name' },
+                    { title: <ColumnTips label="Agent" term="agent" />, dataIndex: 'name' },
                     { title: '总分配', dataIndex: 'total_assignments', width: 80 },
                     { title: '完成', dataIndex: 'done', width: 60 },
                     { title: '失败', dataIndex: 'failed', width: 60, render: (v: number) => v > 0 ? <span style={{ color: '#ff4d4f' }}>{v}</span> : v },

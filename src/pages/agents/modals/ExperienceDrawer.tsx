@@ -17,6 +17,7 @@ import {
   BulbOutlined,
 } from '@ant-design/icons'
 import type { Agent } from '../../../api/agents'
+import { ColumnTips, FieldTips } from '../../../components/common'
 
 const { Text } = Typography
 const { Option } = Select
@@ -122,7 +123,7 @@ const ExperienceDrawer: React.FC<ExperienceDrawerProps> = ({
           <Form.Item label="置信度">
             <InputNumber value={createForm.confidence} onChange={v => onCreateFormChange({ ...createForm, confidence: v ?? 0.7 })} min={0} max={1} step={0.1} style={{ width: 120 }} />
           </Form.Item>
-          <Form.Item label="分享给其他 Agent">
+          <Form.Item label={<FieldTips label="分享给其他 Agent" term="agent" />}>
             <Select value={createForm.is_shared ? 'true' : 'false'} onChange={v => onCreateFormChange({ ...createForm, is_shared: v === 'true' })}>
               <Option value="false">否</Option>
               <Option value="true">是</Option>
@@ -162,7 +163,7 @@ const ExperienceDrawer: React.FC<ExperienceDrawerProps> = ({
 
       {/* Shared Experiences (Collective Learning) Modal */}
       <Modal
-        title="群体学习 — 从其他 Agent 的共享经验中学习"
+        title={<ColumnTips label="群体学习 — 从其他 Agent 的共享经验中学习" term="agent" />}
         open={sharedOpen}
         onCancel={() => onSharedOpenChange(false)}
         footer={null}

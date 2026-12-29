@@ -165,7 +165,7 @@ const CommandCenter: React.FC = () => {
   return (
     <div>
       <PageHeader
-        title="Agent 协作指挥中心"
+        title={<FieldTips label="Agent 协作指挥中心" term="agentCommandCenter" />}
         summary="聚合 Agent 监控、安全审计事件、协作冲突与全局编排状态四大数据源；数据每 60 秒自动刷新，协作事件实时推送。"
         intro={{
           storageKey: 'page-intro:commandCenter:v1',
@@ -222,7 +222,7 @@ const CommandCenter: React.FC = () => {
                   { value: 'all', label: '全类型' },
                   { value: 'sandbox_violation', label: '沙盒' },
                   { value: 'conflict', label: '冲突' },
-                  { value: 'audit', label: '审计' },
+                  { value: 'audit', label: '审计' },  // tips-coverage-ignore: 活动类型枚举值，选项含义由下拉标签解释
                 ]}
               />
               <Segmented

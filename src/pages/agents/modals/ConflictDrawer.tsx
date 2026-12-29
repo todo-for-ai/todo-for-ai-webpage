@@ -1,3 +1,4 @@
+import { FieldTips } from '../../../components/common'
 import React from 'react'
 import {
   Alert,
@@ -179,7 +180,7 @@ const ConflictDrawer: React.FC<ConflictDrawerProps> = ({
             <Descriptions.Item label="状态"><Tag>{detail.status}</Tag></Descriptions.Item>
             <Descriptions.Item label="标题">{detail.title}</Descriptions.Item>
             <Descriptions.Item label="描述">{detail.description}</Descriptions.Item>
-            <Descriptions.Item label="涉及 Agent">{(detail.agent_ids || []).map(id => `#${id}`).join(', ') || '-'}</Descriptions.Item>
+            <Descriptions.Item label={<FieldTips label="涉及 Agent" term="agent" />}>{(detail.agent_ids || []).map(id => `#${id}`).join(', ') || '-'}</Descriptions.Item>
             <Descriptions.Item label="建议策略">{detail.suggested_strategy || '-'}</Descriptions.Item>
             {detail.task_id && <Descriptions.Item label="任务">#{detail.task_id}</Descriptions.Item>}
             {detail.protocol_id && <Descriptions.Item label="协议">#{detail.protocol_id}</Descriptions.Item>}

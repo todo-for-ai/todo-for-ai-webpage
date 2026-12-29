@@ -40,6 +40,7 @@ const { Title, Text, Paragraph } = Typography
 
 import type { useCommandCenterData } from './useCommandCenterData'
 import type { useCollabGraphPanel } from '../dashboard/hooks/useCollabGraphPanel'
+import { FieldTips } from '../../components/common'
 
 interface Props {
   data: ReturnType<typeof useCommandCenterData>
@@ -166,7 +167,7 @@ export function CommandCenterModals({ data, graph, tc, tn, navigate }: Props) {
 
       {/* 协作关系图全屏 Modal */}
       <Modal
-        title="Agent 协作关系图（全屏）"
+        title={<FieldTips label="Agent 协作关系图（全屏）" term="agentCommandCenter" />}
         open={graphFullscreen}
         onCancel={() => setGraphFullscreen(false)}
         footer={null}

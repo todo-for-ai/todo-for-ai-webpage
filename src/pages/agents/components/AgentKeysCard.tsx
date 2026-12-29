@@ -16,6 +16,7 @@ import { CopyOutlined, EyeOutlined, KeyOutlined, LinkOutlined, StopOutlined } fr
 import type { AgentKey } from '../../../api/agents'
 import { useAgentKeys } from '../hooks/useAgentKeys'
 import './AgentKeysCard.css'
+import { ColumnTips } from '../../../components/common'
 
 const { Paragraph, Text } = Typography
 
@@ -177,7 +178,7 @@ export function AgentKeysCard({ workspaceId, agentId, agentName }: AgentKeysCard
       </Modal>
 
       <Modal
-        title='New Key Token'
+        title={<ColumnTips label="New Key Token" term="apiToken" />}
         open={!!createdToken}
         onCancel={() => setCreatedToken(null)}
         onOk={() => setCreatedToken(null)}
@@ -197,7 +198,7 @@ export function AgentKeysCard({ workspaceId, agentId, agentName }: AgentKeysCard
       </Modal>
 
       <Modal
-        title='Revealed Token'
+        title={<ColumnTips label="Revealed Token" term="apiToken" />}
         open={!!revealedToken}
         onCancel={() => setRevealedToken(null)}
         onOk={() => setRevealedToken(null)}

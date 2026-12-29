@@ -9,6 +9,7 @@ import {
 } from '@ant-design/icons'
 import { integrationsApi, WEBHOOK_EVENT_OPTIONS } from '../api/integrations'
 import type { ConnectorConfig, ConnectorProvider, WebhookDelivery, WebhookSubscription } from '../api/integrations'
+import { ColumnTips, FieldTips } from '../components/common'
 
 const { Text, Title } = Typography
 
@@ -29,7 +30,7 @@ const CONNECTOR_META: Record<string, { title: string; ingestPath: (wsId: number)
     desc: '企业微信自建应用接收消息回调（GET 验证 + 加密消息）；用户发文本即自动建任务并应用消息回执。',
   },
   generic: {
-    title: '通用 Webhook',
+    title: '通用 Webhook',  // tips-coverage-ignore: 连接器字典项，标题在卡片与弹窗里由 FieldTips 解释
     ingestPath: (wsId) => `/todo-for-ai/api/v1/connectors/generic/${wsId}/ingest`,
     secretLabel: 'X-Todo4AI-Token',
     secretPlaceholder: '自定义调用令牌',
@@ -181,7 +182,7 @@ const IntegrationsPage: React.FC<IntegrationsPageProps> = ({ workspaceId: propWs
   const removeWebhook = (sub: WebhookSubscription) => {
     if (!wsId) return
     Modal.confirm({
-      title: '删除该 Webhook 订阅？',
+      title: <ColumnTips label="删除该 Webhook 订阅？" term="webhook" />,
       content: sub.url,
       okText: '删除',
       okType: 'danger',
@@ -297,7 +298,7 @@ const IntegrationsPage: React.FC<IntegrationsPageProps> = ({ workspaceId: propWs
 
       {/* 连接器配置抽屉 */}
       <Drawer
-        title={editing ? `配置 ${CONNECTOR_META[editing].title}` : ''}
+        title={editing ? <>配置 <FieldTips label={String(CONNECTOR_META[editing].title)} /></> : ''}
         open={!!editing}
         onClose={() => setEditing(null)}
         width={480}
@@ -315,7 +316,7 @@ const IntegrationsPage: React.FC<IntegrationsPageProps> = ({ workspaceId: propWs
           </Form.Item>
           {editing === 'lark' && (
             <>
-              <Form.Item name="api_base" label="API Base（私有化/测试可覆盖，默认 https://open.feishu.cn）">
+              <Form.Item name="api_base" label={<FieldTips label="API Base（私有化/测试可覆盖，默认 https://open.feishu.cn）" term="apiEndpoint" />}>
                 <Input placeholder="https://open.feishu.cn" />
               </Form.Item>
               <Form.Item name="chats_json" label="群路由 {群chat_id: 项目id}" extra="命中群路由的任务落到指定项目，未命中走默认项目">
@@ -331,7 +332,7 @@ const IntegrationsPage: React.FC<IntegrationsPageProps> = ({ workspaceId: propWs
               <Form.Item name="agent_id" label="应用 AgentID">
                 <InputNumber style={{ width: '100%' }} min={1} />
               </Form.Item>
-              <Form.Item name="api_base" label="API Base（默认 https://qyapi.weixin.qq.com）">
+              <Form.Item name="api_base" label={<FieldTips label="API Base（默认 https://qyapi.weixin.qq.com）" term="apiEndpoint" />}>
                 <Input placeholder="https://qyapi.weixin.qq.com" />
               </Form.Item>
               <Form.Item name="chats_json" label="用户路由 {用户userid: 项目id}">
@@ -349,7 +350,7 @@ const IntegrationsPage: React.FC<IntegrationsPageProps> = ({ workspaceId: propWs
 
       {/* 新建 Webhook */}
       <Modal
-        title="新建出站 Webhook 订阅"
+        title={<FieldTips label="新建出站 Webhook 订阅" term="webhook" />}
         open={webhookModal}
         onOk={handleCreateWebhook}
         onCancel={() => setWebhookModal(false)}
@@ -366,7 +367,7 @@ const IntegrationsPage: React.FC<IntegrationsPageProps> = ({ workspaceId: propWs
           <Form.Item name="events" label="订阅事件" rules={[{ required: true, message: '至少选择一个事件' }]}>
             <Select mode="multiple" options={WEBHOOK_EVENT_OPTIONS} placeholder="选择要接收的事件" />
           </Form.Item>
-          <Form.Item name="secret" label="签名密钥" extra="留空自动生成；创建后仅显示一次">
+          <Form.Item name="secret" label={<FieldTips label="签名密钥" term="webhook" />} extra="留空自动生成；创建后仅显示一次">
             <Input.Password placeholder="自动生成强密钥" />
           </Form.Item>
           <Form.Item name="description" label="描述">
@@ -377,7 +378,7 @@ const IntegrationsPage: React.FC<IntegrationsPageProps> = ({ workspaceId: propWs
 
       {/* secret 一次性展示 */}
       <Modal
-        title="订阅已创建 — 请立即保存签名密钥"
+        title={<FieldTips label="订阅已创建 — 请立即保存签名密钥" term="webhook" />}
         open={!!createdSecret}
         onCancel={() => setCreatedSecret(null)}
         footer={<Button type="primary" onClick={() => setCreatedSecret(null)}>我已保存</Button>}

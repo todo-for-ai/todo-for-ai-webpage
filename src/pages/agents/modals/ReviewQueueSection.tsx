@@ -3,6 +3,7 @@ import { Button, Card, Progress, Select, Space, Table, Tag, Typography } from 'a
 import { CheckCircleOutlined, EyeOutlined, ReloadOutlined } from '@ant-design/icons'
 import type { ReviewQueueAction, ReviewQueueItem } from '../../../api/agents'
 import { reviewActionOptions, reviewActionLabel, reviewActionColor, stateColor, formatDateTime } from '../utils'
+import { ColumnTips } from '../../../components/common'
 
 const { Text } = Typography
 
@@ -35,7 +36,7 @@ const ReviewQueueSection: React.FC<ReviewQueueSectionProps> = ({
       ),
     },
     {
-      title: 'Agent',
+      title: <ColumnTips label="Agent" term="agent" />,
       key: 'agent',
       width: 180,
       render: (_: unknown, record: ReviewQueueItem) => (

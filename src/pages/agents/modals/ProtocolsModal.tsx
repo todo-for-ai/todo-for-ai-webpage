@@ -20,6 +20,7 @@ import {
   PlusOutlined,
 } from '@ant-design/icons'
 import type { Agent } from '../../../api/agents'
+import { FieldTips } from '../../../components/common'
 
 const { Text } = Typography
 const { Option } = Select
@@ -196,7 +197,7 @@ const ProtocolsModal: React.FC<ProtocolsModalProps> = ({
           <Form.Item label="描述">
             <Input.TextArea value={createForm.description} onChange={e => onCreateFormChange({ ...createForm, description: e.target.value })} placeholder="详细描述" rows={3} />
           </Form.Item>
-          <Form.Item label="发起 Agent" required>
+          <Form.Item label={<FieldTips label="发起 Agent" term="agent" />} required>
             <Select value={createForm.initiator_agent_id} onChange={v => onCreateFormChange({ ...createForm, initiator_agent_id: v })} placeholder="选择发起 Agent" style={{ width: '100%' }}>
               {agents.map(a => <Select.Option key={a.id} value={a.id}>{a.name} ({a.kind})</Select.Option>)}
             </Select>
@@ -296,7 +297,7 @@ const ProtocolsModal: React.FC<ProtocolsModalProps> = ({
         okText="提交"
       >
         <Form layout="vertical">
-          <Form.Item label="Agent" required>
+          <Form.Item label={<FieldTips label="Agent" term="agent" />} required>
             <Select value={deliberationForm.agent_id} onChange={v => onDeliberationFormChange({ ...deliberationForm, agent_id: v })} placeholder="选择发言 Agent" style={{ width: '100%' }}>
               {agents.map(a => <Select.Option key={a.id} value={a.id}>{a.name}</Select.Option>)}
             </Select>
@@ -323,7 +324,7 @@ const ProtocolsModal: React.FC<ProtocolsModalProps> = ({
         okText="提交"
       >
         <Form layout="vertical">
-          <Form.Item label="Agent" required>
+          <Form.Item label={<FieldTips label="Agent" term="agent" />} required>
             <Select value={respondForm.agent_id} onChange={v => onRespondFormChange({ ...respondForm, agent_id: v })} placeholder="选择响应 Agent" style={{ width: '100%' }}>
               {agents.map(a => <Select.Option key={a.id} value={a.id}>{a.name}</Select.Option>)}
             </Select>

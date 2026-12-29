@@ -2,6 +2,7 @@ import { Input, InputNumber, Modal, Select, Space } from 'antd'
 import type { CreateSecretFormState } from './shared'
 import { scopeTypeOptions, secretTypeOptions } from './shared'
 import './CreateSecretModal.css'
+import { ColumnTips } from '../../../../components/common'
 
 interface CreateSecretModalProps {
   open: boolean
@@ -15,7 +16,7 @@ interface CreateSecretModalProps {
 export function CreateSecretModal({ open, loading, form, onFormChange, onCancel, onConfirm }: CreateSecretModalProps) {
   return (
     <Modal
-      title='Add Secret'
+      title={<ColumnTips label="Add Secret" term="secret" />}
       open={open}
       onCancel={onCancel}
       onOk={onConfirm}

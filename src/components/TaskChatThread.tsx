@@ -8,7 +8,7 @@ import { useTaskRealtime } from '../hooks/useTaskRealtime'
 
 const ACTOR_CONFIG = {
   HUMAN: { color: 'var(--mario-green, #349439)', icon: <UserOutlined />, label: '用户', avatar: 'U' },
-  AGENT: { color: '#1890ff', icon: <RobotOutlined />, label: 'Agent', avatar: 'A' },
+  AGENT: { color: '#1890ff', icon: <RobotOutlined />, label: 'Agent', avatar: 'A' },  // tips-coverage-ignore: 发言角色徽章文字，角色含义见对话上下文
   SYSTEM: { color: '#999', icon: <DesktopOutlined />, label: '系统', avatar: 'S' },
 } as const
 

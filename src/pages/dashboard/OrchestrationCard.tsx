@@ -8,6 +8,7 @@ import { Card, Row, Col, Statistic, Space, Tag, Badge, Tooltip, Popconfirm, Butt
 import { ThunderboltOutlined, HistoryOutlined } from '@ant-design/icons'
 import type { FC } from 'react'
 import type { OrchestrationResult, OrchestratorStatus } from '../../api/agents'
+import { FieldTips } from '../../components/common'
 
 interface OrchestrationCardProps {
   orchestration: OrchestrationResult | null
@@ -43,7 +44,7 @@ const OrchestrationCard: FC<OrchestrationCardProps> = ({
             历史
           </Button>
           <Popconfirm
-            title="立即执行全局编排？"
+            title={<FieldTips label="立即执行全局编排？" term="orchestration" />}
             description="将依次执行：健康检查、工作流超时、触发器触发、冲突自动解决。"
             onConfirm={onRun}
           >
@@ -58,10 +59,10 @@ const OrchestrationCard: FC<OrchestrationCardProps> = ({
         <>
           <Row gutter={16} style={{ marginBottom: 12 }}>
             <Col span={4}>
-              <Statistic title="离线 Agent" value={orchestration.stale_agents} valueStyle={{ fontSize: 16 }} />
+              <Statistic title={<FieldTips label="离线 Agent" term="agentStatus" />} value={orchestration.stale_agents} valueStyle={{ fontSize: 16 }} />
             </Col>
             <Col span={4}>
-              <Statistic title="过期租约" value={orchestration.expired_leases} valueStyle={{ fontSize: 16 }} />
+              <Statistic title={<FieldTips label="过期租约" term="lease" />} value={orchestration.expired_leases} valueStyle={{ fontSize: 16 }} />
             </Col>
             <Col span={4}>
               <Statistic title="升级任务" value={orchestration.escalated_tasks} valueStyle={{ fontSize: 16 }} />
@@ -70,7 +71,7 @@ const OrchestrationCard: FC<OrchestrationCardProps> = ({
               <Statistic title="超时步骤" value={orchestration.timed_out_steps} valueStyle={{ fontSize: 16 }} />
             </Col>
             <Col span={4}>
-              <Statistic title="触发器触发" value={orchestration.triggers_fired} valueStyle={{ fontSize: 16, color: '#1890ff' }} />
+              <Statistic title={<FieldTips label="触发器触发" term="trigger" />} value={orchestration.triggers_fired} valueStyle={{ fontSize: 16, color: '#1890ff' }} />
             </Col>
             <Col span={4}>
               <Statistic title="冲突自动解决" value={orchestration.conflicts_auto_resolved} valueStyle={{ fontSize: 16, color: '#52c41a' }} />

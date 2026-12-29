@@ -6,7 +6,7 @@
 import { Button, Card, Empty, Popconfirm, Space, Spin, Table, Tag, Tooltip } from 'antd'
 import { ClockCircleOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import type { FC } from 'react'
-import { ColumnTips } from '../../components/common'
+import { ColumnTips, FieldTips } from '../../components/common'
 
 interface TriggerItem {
   id: number
@@ -114,7 +114,7 @@ const ScheduledTriggersCard: FC<ScheduledTriggersCardProps> = ({
                   <Button size="small" onClick={() => onToggleTrigger(r)}>
                     {r.is_active ? '停用' : '启用'}
                   </Button>
-                  <Popconfirm title="确定删除此触发器？" onConfirm={() => onDeleteTrigger(r.id)}>
+                  <Popconfirm title={<FieldTips label="确定删除此触发器？" term="trigger" />} onConfirm={() => onDeleteTrigger(r.id)}>
                     <Button size="small" danger icon={<DeleteOutlined />} />
                   </Popconfirm>
                 </Space>

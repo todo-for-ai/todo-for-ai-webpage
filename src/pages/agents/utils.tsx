@@ -74,7 +74,7 @@ export const AGENT_TEMPLATES: Record<string, {
   model: string
 }> = {
   code_reviewer: {
-    label: '🔍 代码审查 Agent',
+    label: '🔍 代码审查 Agent',  // tips-coverage-ignore: AgentKind 字典项，作为下拉选型文字，含义由选项组标题解释
     name: 'Code Reviewer',
     description: '自动审查代码变更，检查风格、安全漏洞和最佳实践',
     kind: 'assistant',
@@ -83,7 +83,7 @@ export const AGENT_TEMPLATES: Record<string, {
     model: 'claude-sonnet-4-6',
   },
   test_runner: {
-    label: '🧪 测试 Agent',
+    label: '🧪 测试 Agent',  // tips-coverage-ignore: AgentKind 字典项，同上
     name: 'Test Runner',
     description: '编写和执行单元测试、集成测试，报告覆盖率',
     kind: 'autonomous',
@@ -92,7 +92,7 @@ export const AGENT_TEMPLATES: Record<string, {
     model: 'claude-sonnet-4-6',
   },
   doc_writer: {
-    label: '📝 文档 Agent',
+    label: '📝 文档 Agent',  // tips-coverage-ignore: AgentKind 字典项，同上
     name: 'Doc Writer',
     description: '生成 API 文档、README 和使用指南',
     kind: 'assistant',
@@ -101,7 +101,7 @@ export const AGENT_TEMPLATES: Record<string, {
     model: 'claude-sonnet-4-6',
   },
   coordinator: {
-    label: '🎯 协调器 Agent',
+    label: '🎯 协调器 Agent',  // tips-coverage-ignore: AgentKind 字典项，同上
     name: 'Coordinator',
     description: '管理任务分配、监控 Agent 状态、自动派活',
     kind: 'coordinator',
@@ -110,7 +110,7 @@ export const AGENT_TEMPLATES: Record<string, {
     model: '',
   },
   devops: {
-    label: '🚀 DevOps Agent',
+    label: '🚀 DevOps Agent',  // tips-coverage-ignore: AgentKind 字典项，同上
     name: 'DevOps Runner',
     description: '执行 CI/CD 流水线、部署、监控和告警',
     kind: 'autonomous',

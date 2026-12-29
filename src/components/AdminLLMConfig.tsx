@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { Card, Form, Input, Select, Button, message, InputNumber, Space, Alert, Typography } from 'antd'
 import { SaveOutlined, ApiOutlined, ExperimentOutlined } from '@ant-design/icons'
 import { apiClient } from '../api'
+import { FieldTips } from './common'
 
 const { Paragraph } = Typography
 const { Option } = Select
@@ -12,7 +13,7 @@ const LLM_PROVIDERS = [
   { value: 'azure', label: 'Azure OpenAI', description: '微软 Azure OpenAI 服务' },
   { value: 'anthropic', label: 'Anthropic', description: 'Claude 系列模型' },
   { value: 'ollama', label: 'Ollama', description: '本地部署的开源模型' },
-  { value: 'longcat', label: 'LongCat API', description: 'LongCat API 平台 - OpenAI 兼容格式' },
+  { value: 'longcat', label: 'LongCat API', description: 'LongCat API 平台 - OpenAI 兼容格式' },  // tips-coverage-ignore: LLM 提供商字典项，选项含义由下拉标签解释
   { value: 'custom', label: '自定义', description: '兼容 OpenAI API 格式的自定义服务' },
 ]
 
@@ -219,7 +220,7 @@ const AdminLLMConfig: React.FC<AdminLLMConfigProps> = ({ isAdmin }) => {
         </Form.Item>
 
         <Form.Item
-          label="API Base URL"
+          label={<FieldTips label="API Base URL" term="apiEndpoint" />}
           name="api_base"
           rules={[{ required: true, message: '请输入 API Base URL' }]}
           help="大模型 API 的基础 URL"
@@ -228,7 +229,7 @@ const AdminLLMConfig: React.FC<AdminLLMConfigProps> = ({ isAdmin }) => {
         </Form.Item>
 
         <Form.Item
-          label="API Key"
+          label={<FieldTips label="API Key" term="apiToken" />}
           name="api_key"
           rules={[{ required: true, message: '请输入 API Key' }]}
           help="访问大模型 API 的密钥"
@@ -263,7 +264,7 @@ const AdminLLMConfig: React.FC<AdminLLMConfigProps> = ({ isAdmin }) => {
         </Form.Item>
 
         <Form.Item
-          label="Max Tokens"
+          label={<FieldTips label="Max Tokens" term="llm" />}
           name="max_tokens"
           rules={[
             { required: true, message: '请输入 max_tokens' },

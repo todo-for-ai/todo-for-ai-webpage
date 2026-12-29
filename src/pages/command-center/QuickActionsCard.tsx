@@ -6,6 +6,7 @@
 import { Card, Space, Button, Popconfirm } from 'antd'
 import { ThunderboltOutlined, CheckCircleOutlined, DownloadOutlined } from '@ant-design/icons'
 import type { FC } from 'react'
+import { FieldTips } from '../../components/common'
 
 interface QuickActionsCardProps {
   conflictActive: number
@@ -25,7 +26,7 @@ const QuickActionsCard: FC<QuickActionsCardProps> = ({
   <Card variant="borderless" style={{ marginBottom: 16 }}>
     <Space wrap>
       <Popconfirm
-        title="立即执行全局编排？"
+        title={<FieldTips label="立即执行全局编排？" term="orchestration" />}
         description="健康检查 + 工作流超时 + 触发器 + 冲突自动解决"
         onConfirm={onOrchestrate}
       >

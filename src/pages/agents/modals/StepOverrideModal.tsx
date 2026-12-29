@@ -15,6 +15,7 @@ import {
 } from 'antd'
 import { SearchOutlined, SettingOutlined } from '@ant-design/icons'
 import type { Agent } from '../../../api/agents'
+import { FieldTips } from '../../../components/common'
 
 export interface StepOverrideModalProps {
   open: boolean
@@ -74,7 +75,7 @@ const StepOverrideModal: React.FC<StepOverrideModalProps> = ({
         <Button size="small" icon={<SearchOutlined />} onClick={() => stepOverrideForm.run_id && stepOverrideForm.step_key && onLoadEffective(Number(stepOverrideForm.run_id), String(stepOverrideForm.step_key))} disabled={!stepOverrideForm.run_id || !stepOverrideForm.step_key} style={{ marginBottom: 16 }}>加载当前有效参数</Button>
         <Row gutter={12}>
           <Col span={12}>
-            <Form.Item label="指定 Agent">
+            <Form.Item label={<FieldTips label="指定 Agent" term="agent" />}>
               <Select value={stepOverrideForm.agent_id} onChange={v => setStepOverrideForm({ ...stepOverrideForm, agent_id: v })} allowClear placeholder="覆盖能力匹配" style={{ width: '100%' }}>
                 {agents.map(a => <Select.Option key={a.id} value={a.id}>{a.name}</Select.Option>)}
               </Select>
@@ -110,7 +111,7 @@ const StepOverrideModal: React.FC<StepOverrideModalProps> = ({
       {stepEffective && (
         <Card size="small" title="当前有效参数" style={{ marginTop: 8 }}>
           <Descriptions column={2} size="small">
-            <Descriptions.Item label="Agent">{String(stepEffective.effective_params?.agent_id ?? '-')}</Descriptions.Item>
+            <Descriptions.Item label={<FieldTips label="Agent" term="agent" />}>{String(stepEffective.effective_params?.agent_id ?? '-')}</Descriptions.Item>
             <Descriptions.Item label="超时">{stepEffective.effective_params?.timeout_seconds ?? '-'}s</Descriptions.Item>
             <Descriptions.Item label="重试">{stepEffective.effective_params?.retry_count ?? '-'}</Descriptions.Item>
             <Descriptions.Item label="失败策略">{stepEffective.effective_params?.on_failure ?? '-'}</Descriptions.Item>

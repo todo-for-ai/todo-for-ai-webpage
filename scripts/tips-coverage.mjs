@@ -142,8 +142,15 @@ function walk(dir) {
   return out
 }
 
-// antd 的 Form.Item tooltip= 同样渲染问号说明，算已覆盖
-const COVER_RE = [/<ColumnTips/, /<FieldTips/, /<KeyTips/, /<Tips\b/, /data-tip=/, /dataTip=/, /<HintIcon\b/, /tooltip=/]
+// 已覆盖标记：
+//   - Tips 家族（ColumnTips/FieldTips/KeyTips/Tips）与 data-tip 锚点
+//   - <HintIcon>
+//   - antd Form.Item 的 tooltip= 与 <Tooltip>：它们本身就是一段解释文案，
+//     不是「只报术语名却没有说明」的标签
+const COVER_RE = [
+  /<ColumnTips/, /<FieldTips/, /<KeyTips/, /<Tips\b/, /data-tip=/, /dataTip=/,
+  /<HintIcon\b/, /tooltip=/, /<Tooltip\b/,
+]
 
 function windowCovered(lines, idx, radius = 3) {
   const lo = Math.max(0, idx - radius)
@@ -217,6 +224,7 @@ if (AS_JSON) {
     hits,
     gaps: gaps.length,
     terms: allTerms,
+    gapList: gaps,
     byFile: Object.fromEntries(
       [...byFile].map(([f, v]) => [f, { count: v.count, terms: [...v.terms], samples: v.samples }]),
     ),

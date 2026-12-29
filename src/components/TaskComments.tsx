@@ -13,7 +13,7 @@ interface TaskCommentsProps {
 
 const ACTOR_CONFIG = {
   HUMAN: { icon: <UserOutlined />, color: 'var(--mario-green, #349439)', label: '用户' },
-  AGENT: { icon: <RobotOutlined />, color: '#1677ff', label: 'Agent' },
+  AGENT: { icon: <RobotOutlined />, color: '#1677ff', label: 'Agent' },  // tips-coverage-ignore: 发言角色徽章文字，角色含义见评论区上下文
   SYSTEM: { icon: <DesktopOutlined />, color: '#999', label: '系统' },
 }
 

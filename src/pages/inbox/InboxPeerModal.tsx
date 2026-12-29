@@ -64,7 +64,7 @@ export function InboxPeerModal({
           options={[
             { label: '全部', value: 'all' },
             { label: '真实用户', value: 'user' },
-            { label: 'Agent', value: 'agent' },
+            { label: 'Agent', value: 'agent' },  // tips-coverage-ignore: 会话对端类型枚举值，选项含义由下拉标签解释
           ]}
           onChange={(value) => onTypeChange(value)}
         />

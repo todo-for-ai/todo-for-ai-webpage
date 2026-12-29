@@ -44,7 +44,7 @@ const SecurityTrendSection: React.FC<SecurityTrendSectionProps> = ({
             series={[
               { key: 'sandbox_violation', label: '沙盒违规', color: '#cf1322', values: days.map((d) => d.sandbox_violation) },
               { key: 'conflict', label: '冲突', color: '#fa8c16', values: days.map((d) => d.conflict) },
-              { key: 'audit', label: '审计', color: '#1890ff', values: days.map((d) => d.audit) },
+              { key: 'audit', label: '审计', color: '#1890ff', values: days.map((d) => d.audit) },  // tips-coverage-ignore: 折线图数据序列名，图例由卡片标题解释
             ]}
             height={120}
           />

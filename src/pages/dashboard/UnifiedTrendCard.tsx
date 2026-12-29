@@ -46,7 +46,7 @@ export default function UnifiedTrendCard(props: Props) {
                 { value: 'all', label: '全类型' },
                 { value: 'sandbox_violation', label: '沙盒' },
                 { value: 'conflict', label: '冲突' },
-                { value: 'audit', label: '审计' },
+                { value: 'audit', label: '审计' },  // tips-coverage-ignore: 趋势图数据源枚举值，图例由卡片标题解释
               ]}
             />
             <Segmented

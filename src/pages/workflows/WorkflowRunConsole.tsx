@@ -19,6 +19,7 @@ import {
 import { useCollaborationSSE } from '../../hooks/useCollaborationSSE'
 
 import { STEP_STATUS_MAP, WORKFLOW_STATUS_COLORS } from './runStatus'
+import { FieldTips } from '../../components/common'
 
 interface WorkflowRunConsoleProps {
   open: boolean
@@ -361,7 +362,7 @@ const WorkflowRunConsole: React.FC<WorkflowRunConsoleProps> = ({
           <Alert style={{ marginBottom: 12 }} type="warning" message="仅填写需覆盖的字段；留空表示不修改。运行中步骤仅可覆盖 timeout_seconds / retry_count。" />
           <Row gutter={12}>
             <Col span={12}>
-              <Form.Item name="agent_id" label="指定 Agent ID"><Input type="number" placeholder="留空不修改" /></Form.Item>
+              <Form.Item name="agent_id" label={<FieldTips label="指定 Agent ID" term="agent" />}><Input type="number" placeholder="留空不修改" /></Form.Item>
             </Col>
             <Col span={12}>
               <Form.Item name="timeout_seconds" label="超时秒数"><Input type="number" placeholder="留空不修改" /></Form.Item>
