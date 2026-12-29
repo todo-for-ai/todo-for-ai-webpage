@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect } from 'react'
+import type { ReactNode } from 'react'
 import { Button, Card, Form, Input, InputNumber, Select, Space, Switch, Tabs, message, Row, Col } from 'antd'
 import type { Agent, AgentStatus } from '../../../api/agents'
 import { usePageTranslation } from '../../../i18n/hooks/useTranslation'
@@ -7,6 +8,7 @@ import type { AgentFormPayload, AgentFormValues } from './agentFormTypes'
 import AgentAvatarUpload from './AgentAvatarUpload'
 import { WorkingScheduleEditor, validateWorkingScheduleValue } from './WorkingScheduleEditor'
 import './AgentEditorForm.css'
+import { ColumnTips } from '../../../components/common'
 
 interface WorkspaceOption {
   label: string
@@ -15,7 +17,7 @@ interface WorkspaceOption {
 
 interface AgentEditorFormProps {
   mode: 'create' | 'edit'
-  title: string
+  title: ReactNode
   submitText: string
   loading?: boolean
   submitting?: boolean
@@ -240,7 +242,7 @@ export function AgentEditorForm({
                       <Col xs={24} md={16} lg={18}>
                         <Form.Item
                           name="name"
-                          label={tp('form.fields.name')}
+                          label=<ColumnTips label={tp('form.fields.name')} term="agent" />
                           rules={[{ required: true, message: tp('form.validation.nameRequired') }]}
                         >
                           <Input placeholder='writer-agent-prod' maxLength={128} />
@@ -283,11 +285,11 @@ export function AgentEditorForm({
                 label: tp('form.tabs.runtime'),
                 children: (
                   <>
-                    <Form.Item name='llm_provider' label={tp('form.fields.llmProvider')}>
+                    <Form.Item name='llm_provider' label=<ColumnTips label={tp('form.fields.llmProvider')} term="llm" />>
                       <Input placeholder='openai / anthropic / deepseek' maxLength={64} />
                     </Form.Item>
 
-                    <Form.Item name='llm_model' label={tp('form.fields.llmModel')}>
+                    <Form.Item name='llm_model' label=<ColumnTips label={tp('form.fields.llmModel')} term="llm" />>
                       <Input placeholder='gpt-5-mini' maxLength={128} />
                     </Form.Item>
 
@@ -303,11 +305,11 @@ export function AgentEditorForm({
                       <InputNumber min={0} max={1} step={0.05} className='agent-editor-form__number' />
                     </Form.Item>
 
-                    <Form.Item name='max_output_tokens' label={tp('form.fields.maxOutputTokens')}>
+                    <Form.Item name='max_output_tokens' label=<ColumnTips label={tp('form.fields.maxOutputTokens')} term="tokenUsage" />>
                       <InputNumber min={1} step={1} className='agent-editor-form__number' />
                     </Form.Item>
 
-                    <Form.Item name='context_window_tokens' label={tp('form.fields.contextWindowTokens')}>
+                    <Form.Item name='context_window_tokens' label=<ColumnTips label={tp('form.fields.contextWindowTokens')} term="tokenUsage" />>
                       <InputNumber min={1} step={1} className='agent-editor-form__number' />
                     </Form.Item>
 
@@ -323,7 +325,7 @@ export function AgentEditorForm({
                       <InputNumber min={30} step={10} className='agent-editor-form__number' />
                     </Form.Item>
 
-                    <Form.Item name='heartbeat_interval_seconds' label={tp('form.fields.heartbeatIntervalSeconds')}>
+                    <Form.Item name='heartbeat_interval_seconds' label=<ColumnTips label={tp('form.fields.heartbeatIntervalSeconds')} term="agentHeartbeat" />>
                       <InputNumber min={5} step={1} className='agent-editor-form__number' />
                     </Form.Item>
 
@@ -351,16 +353,16 @@ export function AgentEditorForm({
                       <Select
                         options={[
                           { label: tp('detail.enums.executionMode.external_pull'), value: 'external_pull' },
-                          { label: tp('detail.enums.executionMode.managed_runner'), value: 'managed_runner' },
+                          { label: <ColumnTips label={tp('detail.enums.executionMode.managed_runner')} term="runner" />, value: 'managed_runner' },
                         ]}
                       />
                     </Form.Item>
 
-                    <Form.Item name='runner_enabled' label={tp('form.fields.runnerEnabled')} valuePropName='checked'>
+                    <Form.Item name='runner_enabled' label=<ColumnTips label={tp('form.fields.runnerEnabled')} term="runner" /> valuePropName='checked'>
                       <Switch />
                     </Form.Item>
 
-                    <Form.Item name='sandbox_profile' label={tp('form.fields.sandboxProfile')}>
+                    <Form.Item name='sandbox_profile' label=<ColumnTips label={tp('form.fields.sandboxProfile')} term="sandbox" />>
                       <Input placeholder='standard' maxLength={64} />
                     </Form.Item>
 

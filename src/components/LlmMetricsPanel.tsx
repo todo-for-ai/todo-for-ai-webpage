@@ -10,6 +10,7 @@ import type {
   LlmMetricsSummary,
 } from '../api/llmMetrics'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
+import { ColumnTips } from '../components/common'
 
 /** 共享的 LLM 调用指标面板：用户级 / 组织级 / 单 Agent 三处复用 */
 
@@ -53,14 +54,14 @@ export function LlmMetricsPanel({ summary, loading = false, showByAgent = true }
   const dayColumns: ColumnsType<LlmMetricsDayPoint> = [
     { title: tp('llmUsage.date', { defaultValue: '日期' }), dataIndex: 'date', key: 'date' },
     { title: tp('llmUsage.calls', { defaultValue: '调用' }), dataIndex: 'calls', key: 'calls', render: fmtInt },
-    { title: tp('llmUsage.tokens', { defaultValue: 'Tokens' }), dataIndex: 'total_tokens', key: 'tokens', render: fmtInt },
+    { title: <ColumnTips label={tp('llmUsage.tokens', { defaultValue: 'Tokens' })} term="tokenUsage" />, dataIndex: 'total_tokens', key: 'tokens', render: fmtInt },
     { title: tp('llmUsage.avgDuration', { defaultValue: '平均耗时' }), dataIndex: 'avg_duration_ms', key: 'avg', render: fmtMs },
   ]
 
   const agentColumns: ColumnsType<LlmMetricsAgentRow> = [
-    { title: tp('llmUsage.agent', { defaultValue: 'Agent' }), dataIndex: 'agent_name', key: 'name' },
+    { title: <ColumnTips label={tp('llmUsage.agent', { defaultValue: 'Agent' })} term="agent" />, dataIndex: 'agent_name', key: 'name' },
     { title: tp('llmUsage.calls', { defaultValue: '调用' }), dataIndex: 'calls', key: 'calls', render: fmtInt },
-    { title: tp('llmUsage.tokens', { defaultValue: 'Tokens' }), dataIndex: 'total_tokens', key: 'tokens', render: fmtInt },
+    { title: <ColumnTips label={tp('llmUsage.tokens', { defaultValue: 'Tokens' })} term="tokenUsage" />, dataIndex: 'total_tokens', key: 'tokens', render: fmtInt },
     { title: tp('llmUsage.successRate', { defaultValue: '成功率' }), dataIndex: 'success_rate', key: 'rate', render: fmtPct },
     { title: tp('llmUsage.avgDuration', { defaultValue: '平均耗时' }), dataIndex: 'avg_duration_ms', key: 'avg', render: fmtMs },
   ]
@@ -68,7 +69,7 @@ export function LlmMetricsPanel({ summary, loading = false, showByAgent = true }
   const modelColumns: ColumnsType<LlmMetricsModelRow> = [
     { title: tp('llmUsage.model', { defaultValue: '模型' }), dataIndex: 'model', key: 'model' },
     { title: tp('llmUsage.calls', { defaultValue: '调用' }), dataIndex: 'calls', key: 'calls', render: fmtInt },
-    { title: tp('llmUsage.tokens', { defaultValue: 'Tokens' }), dataIndex: 'total_tokens', key: 'tokens', render: fmtInt },
+    { title: <ColumnTips label={tp('llmUsage.tokens', { defaultValue: 'Tokens' })} term="tokenUsage" />, dataIndex: 'total_tokens', key: 'tokens', render: fmtInt },
   ]
 
   const failureColumns: ColumnsType<LlmMetricsFailureRow> = [
@@ -90,7 +91,7 @@ export function LlmMetricsPanel({ summary, loading = false, showByAgent = true }
         <Col xs={12} sm={8} md={4}><Statistic title={tp('llmUsage.successRate', { defaultValue: '成功率' })} value={fmtPct(totals?.success_rate)} valueStyle={{ color: '#3f8600' }} loading={loading} /></Col>
         <Col xs={12} sm={8} md={4}><Statistic title="P50" value={fmtMs(totals?.p50_duration_ms)} loading={loading} /></Col>
         <Col xs={12} sm={8} md={4}><Statistic title="P95" value={fmtMs(totals?.p95_duration_ms)} loading={loading} /></Col>
-        <Col xs={12} sm={8} md={4}><Statistic title={tp('llmUsage.tokens', { defaultValue: 'Tokens' })} value={fmtInt(totals?.total_tokens)} loading={loading} /></Col>
+        <Col xs={12} sm={8} md={4}><Statistic title=<ColumnTips label={tp('llmUsage.tokens', { defaultValue: 'Tokens' })} term="tokenUsage" /> value={fmtInt(totals?.total_tokens)} loading={loading} /></Col>
         <Col xs={12} sm={8} md={4}><Statistic title={tp('llmUsage.cost', { defaultValue: '成本' })} value={fmtCost(totals?.cost_usd)} loading={loading} /></Col>
       </Row>
 
@@ -114,7 +115,7 @@ export function LlmMetricsPanel({ summary, loading = false, showByAgent = true }
       )}
 
       {showByAgent && byAgent.length > 0 && (
-        <Card size="small" className="flat-card" title={tp('llmUsage.byAgent', { defaultValue: '按 Agent' })} style={{ marginTop: 16 }}>
+        <Card size="small" className="flat-card" title=<ColumnTips label={tp('llmUsage.byAgent', { defaultValue: '按 Agent' })} term="agent" /> style={{ marginTop: 16 }}>
           <Table<LlmMetricsAgentRow>
             className="flat-table"
             size="small"

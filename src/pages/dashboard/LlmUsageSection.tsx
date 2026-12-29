@@ -3,6 +3,7 @@ import { Card } from 'antd'
 import LlmMetricsPanel from '../../components/LlmMetricsPanel'
 import { llmMetricsApi, type LlmMetricsSummary } from '../../api/llmMetrics'
 import { usePageTranslation } from '../../i18n/hooks/useTranslation'
+import { ColumnTips } from '../../components/common'
 
 /** 仪表板「LLM API 用量」区块：当前用户名下 Agent 的调用指标 */
 export default function LlmUsageSection() {
@@ -28,7 +29,7 @@ export default function LlmUsageSection() {
   return (
     <Card
       className="flat-card"
-      title={tp('llmUsage.sectionTitle', { defaultValue: 'LLM API 用量' })}
+      title=<ColumnTips label={tp('llmUsage.sectionTitle', { defaultValue: 'LLM API 用量' })} term="llm" />
       extra={tp('llmUsage.window', { defaultValue: '近 7 天' })}
       style={{ marginBottom: 16 }}
     >

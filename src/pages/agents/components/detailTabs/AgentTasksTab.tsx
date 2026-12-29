@@ -5,6 +5,7 @@ import { agentInsightsApi, type AgentTaskInsightItem } from '../../../../api/age
 import { usePageTranslation } from '../../../../i18n/hooks/useTranslation'
 import { emptyPagination, formatDateTime, taskStatusColorMap, taskStatusValues } from './shared'
 import './AgentTasksTab.css'
+import { ColumnTips } from '../../../../components/common'
 
 const { Search } = Input
 const { Text } = Typography
@@ -146,7 +147,7 @@ export function AgentTasksTab({ workspaceId, agentId, active }: AgentTasksTabPro
           ),
       },
       {
-        title: tp('detail.tasks.agentLogs', { defaultValue: 'Agent Logs' }),
+        title: <ColumnTips label={tp('detail.tasks.agentLogs', { defaultValue: 'Agent Logs' })} term="agent" />,
         dataIndex: 'agent_log_count',
         key: 'agent_log_count',
         width: 110,

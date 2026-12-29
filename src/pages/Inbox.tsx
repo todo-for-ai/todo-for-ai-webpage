@@ -28,6 +28,7 @@ import { useCollaborationSSE } from '../hooks/useCollaborationSSE'
 import { wsService } from '../services/websocketService'
 import { useAuthStore } from '../stores/useAuthStore'
 import { getErrorMessage } from '../utils/errorUtils'
+import { Tips } from '../components/common'
 import { InboxComposer } from './inbox/InboxComposer'
 import { InboxConversationList } from './inbox/InboxConversationList'
 import { InboxMessageList } from './inbox/InboxMessageList'
@@ -596,7 +597,7 @@ const Inbox = () => {
                     </Space>
                     <div className="inbox-peer-subtitle">
                       {headerPeer?.subtitle
-                        || (headerPeer ? (isAgentPeer(headerPeer) ? 'Agent' : '真实用户') : selectedThreadKey)}
+                        || (headerPeer ? (isAgentPeer(headerPeer) ? <Tips label="Agent" term="agent" size="small" /> : '真实用户') : selectedThreadKey)}
                     </div>
                   </div>
                 </Space>

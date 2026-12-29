@@ -28,6 +28,7 @@ import EventPayloadRenderer from './EventPayloadRenderer'
 import { useTaskCollaborationData } from './useTaskCollaborationData'
 import { useTaskAssignmentActions } from './useTaskAssignmentActions'
 import { TaskCollaborationModals } from './TaskCollaborationModals'
+import { ColumnTips } from '../../../components/common'
 const { Text } = Typography
 const { TextArea } = Input
 
@@ -348,7 +349,7 @@ export const TaskCollaborationTimeline: React.FC<TaskCollaborationTimelineProps>
   return (
     <>
       <Card
-        title={tp('collaboration.title')}
+        title=<ColumnTips label={tp('collaboration.title')} term="agent" />
         style={{ marginTop: 16 }}
         extra={(
           <Space size={8}>

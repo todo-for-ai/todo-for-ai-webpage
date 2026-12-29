@@ -26,6 +26,7 @@ import { goalLoopApi, type GoalLoop } from '../../api/goalLoops'
 import { usePageTranslation } from '../../i18n/hooks/useTranslation'
 import { withHint } from '../common/HintIcon'
 import type { ProjectOverview } from '../../api/projectContext'
+import { ColumnTips } from '../../components/common'
 
 interface GoalLoopsCardProps {
   projectId: number
@@ -217,7 +218,7 @@ export function GoalLoopsCard({ projectId, overview, canManage }: GoalLoopsCardP
       },
     },
     {
-      title: tp('goalLoop.colAgent'),
+      title: <ColumnTips label={tp('goalLoop.colAgent')} term="agent" />,
       key: 'agent',
       width: 180,
       render: (_, record) => {

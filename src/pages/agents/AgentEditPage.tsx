@@ -9,6 +9,7 @@ import { usePageTranslation } from '../../i18n/hooks/useTranslation'
 import { AgentEditorForm } from './components/AgentEditorForm'
 import { useAgentWorkspaceOptions } from './hooks/useAgentWorkspaceOptions'
 import type { AgentFormPayload } from './components/agentFormTypes'
+import { ColumnTips } from '../../components/common'
 
 export default function AgentEditPage() {
   const { tp } = usePageTranslation('agents')
@@ -130,7 +131,7 @@ export default function AgentEditPage() {
   return (
     <AgentEditorForm
       mode="edit"
-      title={tp('editTitle')}
+      title={<ColumnTips label={tp('editTitle')} term="agent" />}
       submitText={tp('form.save')}
       loading={workspacesLoading || loadingAgent}
       submitting={submitting}

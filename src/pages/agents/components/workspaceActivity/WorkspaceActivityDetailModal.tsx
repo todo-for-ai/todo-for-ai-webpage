@@ -3,6 +3,7 @@ import { Descriptions, Modal, Typography } from 'antd'
 import type { AgentActivityItem } from '../../../../api/agents'
 import { formatDateTime } from '../detailTabs/shared'
 import './WorkspaceActivityDetailModal.css'
+import { ColumnTips } from '../../../../components/common'
 
 const { Text } = Typography
 
@@ -34,7 +35,7 @@ export function WorkspaceActivityDetailModal({
       width={900}
     >
       <Descriptions bordered size='small' column={2}>
-        <Descriptions.Item label={tp('workspaceActivity.agent', { defaultValue: 'Agent' })} span={2}>
+        <Descriptions.Item label=<ColumnTips label={tp('workspaceActivity.agent', { defaultValue: 'Agent' })} term="agent" /> span={2}>
           {item?.agent_display_name || item?.agent_name || '-'}
           {item?.agent_id ? ` (#${item.agent_id})` : ''}
         </Descriptions.Item>

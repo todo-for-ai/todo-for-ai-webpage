@@ -16,6 +16,7 @@ import { AgentLlmMetricsTab } from './detailTabs/AgentLlmMetricsTab'
 import { AgentTasksTab } from './detailTabs/AgentTasksTab'
 import { AgentTriggersTab } from './detailTabs/AgentTriggersTab'
 import './AgentDetailTabs.css'
+import { ColumnTips } from '../../../components/common'
 
 interface AgentDetailTabsProps {
   workspaceId: number | null
@@ -68,7 +69,7 @@ export function AgentDetailTabs({
   }
 
   return (
-    <Card title={tp('detail.title', { defaultValue: 'Agent Detail' })} className='agent-detail-tabs-card flat-card'>
+    <Card title=<ColumnTips label={tp('detail.title', { defaultValue: 'Agent Detail' })} term="agent" /> className='agent-detail-tabs-card flat-card'>
       <Tabs
         activeKey={activeTab}
         onChange={handleTabChange}
@@ -116,7 +117,7 @@ export function AgentDetailTabs({
           },
           {
             key: 'llm',
-            label: tp('detail.tabs.llm', { defaultValue: 'LLM Usage' }),
+            label: <ColumnTips label={tp('detail.tabs.llm', { defaultValue: 'LLM Usage' })} term="llm" />,
             children: isTabLoaded('llm') ? (
               <AgentLlmMetricsTab workspaceId={workspaceId} agent={agent} active={activeTab === 'llm'} />
             ) : null,
@@ -130,14 +131,14 @@ export function AgentDetailTabs({
           },
           {
             key: 'triggers',
-            label: tp('detail.tabs.triggers', { defaultValue: 'Triggers' }),
+            label: <ColumnTips label={tp('detail.tabs.triggers', { defaultValue: 'Triggers' })} term="trigger" />,
             children: isTabLoaded('triggers') ? (
               <AgentTriggersTab workspaceId={workspaceId} agentId={agent.id} active={activeTab === 'triggers'} />
             ) : null,
           },
           {
             key: 'keys',
-            label: tp('detail.tabs.keys', { defaultValue: 'Keys' }),
+            label: <ColumnTips label={tp('detail.tabs.keys', { defaultValue: 'Keys' })} term="secret" />,
             children: isTabLoaded('keys') ? (
               <AgentKeysCard workspaceId={workspaceId} agentId={agent.id} agentName={agent.name} />
             ) : null,

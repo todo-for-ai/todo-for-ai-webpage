@@ -19,6 +19,7 @@ import {
 import { usePageTranslation } from '../../i18n/hooks/useTranslation'
 import { withHint } from '../common/HintIcon'
 import { GoalLoopsCard } from './GoalLoopsCard'
+import { ColumnTips } from '../../components/common'
 
 interface GovernanceTabProps {
   projectId: number
@@ -71,7 +72,7 @@ export function GovernanceTab({ projectId, overview, canManage = false }: Govern
 
   const approvalColumns: ColumnsType<PendingPRApproval> = [
     {
-      title: tp('governanceTab.colPR'),
+      title: <ColumnTips label={tp('governanceTab.colPR')} term="pr" />,
       key: 'pr',
       render: (_, record) =>
         record.repo_full_name ? (

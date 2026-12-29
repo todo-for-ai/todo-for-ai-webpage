@@ -3,7 +3,7 @@ import { Alert, Button, Card, Input, List, Select, Space, Tabs, Tag, Typography,
 import { CopyOutlined, RobotOutlined } from '@ant-design/icons'
 import { useSearchParams } from 'react-router-dom'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
-import { PageHeader } from '../components/common'
+import { ColumnTips, PageHeader } from '../components/common'
 
 const { Title, Paragraph, Text } = Typography
 
@@ -84,7 +84,7 @@ const MCPInstallation: React.FC = () => {
       <Tabs activeKey={activeTab} onChange={handleTabChange} size="large" items={[
         {
           key: 'skill',
-          label: tp('tabs.skill'),
+          label: <ColumnTips label={tp('tabs.skill')} term="skill" />,
           children: (
             <Card>
               <Title level={4}>{tp('skill.title')}</Title>
@@ -114,7 +114,7 @@ const MCPInstallation: React.FC = () => {
         },
         {
           key: 'mcp',
-          label: tp('tabs.mcp'),
+          label: <ColumnTips label={tp('tabs.mcp')} term="mcp" />,
           children: (
             <Card>
               <Title level={4}>{tp('mcp.title')}</Title>

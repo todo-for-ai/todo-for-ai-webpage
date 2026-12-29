@@ -412,9 +412,14 @@ import { FieldTips, ColumnTips, KeyTips } from '@/components/common'
 
 | 位置 | 形态 | 说明 |
 | --- | --- | --- |
-| 列头 / 卡片标题 | `title: 'Agent'`、`title="Token 预算"` | 前置 `.` 的 `document.title =` 已排除 |
-| 表单标签 | `label: 'Webhook 地址'`、`label="编排"` | |
+| 列头 / 卡片标题（字面量） | `title: 'Agent'`、`title="Token 预算"` | 前置 `.` 的 `document.title =` 已排除 |
+| 表单标签（字面量） | `label: 'Webhook 地址'`、`label="编排"` | |
 | 短文案节点 | `<Tag>MCP</Tag>`、`<th>审计</th>` | |
+| 列头 / 字段（翻译表） | `title: <ColumnTips label={tp('…')} term="agent" />` 未挂时：`title: tc('key')`、`label: tp('key')`、`title={tp('key', {defaultValue})}` | 按 `src/i18n/resources/zh-CN/**/*.json` 展开 key 得到中文文案再匹配术语（见 11.3） |
+
+**为什么加翻译表口径**：页面文案早已迁到 i18n，字面量口径清零后仍有 73 处
+`title: tc(...)` / `label: tp(...)` 带着 Agent/Token/LLM 等术语却没有问号 —— 用户看到的
+正是这些标签。只扫字面量等于只守住已经搬走的那一半。
 
 术语表在脚本顶部 `TERMS` 中是**显式专有词**（Agent/MCP/Token/Webhook/租约/编排/触发/
 审计……），不从 glossary 键自动拆词 —— 拆词会把 `rate`、`step`、`member` 这类泛词
@@ -427,22 +432,29 @@ import { FieldTips, ColumnTips, KeyTips } from '@/components/common'
 `<ColumnTips>` · `<FieldTips>` · `<KeyTips>` · `<Tips>` · `data-tip=` · `<HintIcon>` ·
 `tooltip=`（antd `Form.Item` 自带的问号也算）
 
-### 11.3 豁免
+### 11.3 豁免与翻译表解析规则
 
 - 行级：`// tips-coverage-ignore: <原因>`
 - 文件级：`src/i18n/`（术语定义本体）、`*.test.ts(x)`（不是用户可见界面）
 - 含 `${...}` 的模板拼接不当作文案判定，避免动态文案误报
+- 翻译表：只用 zh-CN 中文文案判术语（en 键集合已由 glossary 一致性用例兜住）；
+  同名 key 在多个命名空间重复时取首个解析结果；解析不到文案的 key 跳过（不计缺口）。
+- **整句不判**：翻译出来的文案若超过 12 字或含句读（`？?。！!，,、；;：:…「」《》()（）`），
+  当作句子而不是标签 —— 「确定要删除这个Token吗？」「未找到 Agent」这类提示语挂问号
+  反而更吵。该过滤把首版误报从 88 处降到 73 处。
 
-### 11.4 2026-12-30 基线
+### 11.4 基线（2026-12-30 收口后）
 
 ```
-扫描 410 个 tsx/jsx 文件（已排除 i18n 资源与测试），术语标签位置 137 处
-其中缺 Tips 的 121 处，涉及 56 个文件、16 个术语
+扫描 410 个 tsx/jsx 文件（已排除 i18n 资源与测试），术语标签位置 186 处
+  其中字面量标签 113 处、翻译表标签 73 处（按 zh-CN 文案解析）
+所有术语标签位置都有 Tips 覆盖
 ```
 
-缺口集中在 `src/pages/agents/*`（agentsTableColumns 8 处）、`Integrations.tsx`（7 处）、
-`dashboard/*`、`OrganizationDetail/*`、`workflows/TriggerCreationModal`、`SystemMonitor`。
-收口目标是把该数字压到 0，之后每次 CI 都跑这条门禁。
+历史走向：字面量口径 137 处 / 缺 121 处（T3 前基线）→ T3/T4 清零 → 加翻译表口径后
+73 处翻译表标签里暴露 68 处缺口 → 本批把这 68 处 i18n 驱动的 `title/label` 包成
+`<ColumnTips>`，再补 Dashboard 区块标题、API 文档页头摘要、Inbox 会话副标题 3 处
+（字面量 110→113）→ **186 处 / 缺口 0**。
 
 ### 11.5 术语表条目（glossary）与门禁术语表的对应
 

@@ -46,7 +46,7 @@ import {
   translateStatusLabel,
 } from './organizations/components/organizationViewShared'
 import './OrganizationDetail.css'
-import { PageHeader } from '../components/common'
+import { ColumnTips, PageHeader } from '../components/common'
 import { useOrganizationDetailData,
   ORG_STATUS_COLORS,
   PROJECT_STATUS_COLORS,
@@ -151,7 +151,7 @@ const OrganizationDetail = () => {
   return (
     <div className="page-container">
       <PageHeader
-        title={tp('detail.title')}
+        title=<ColumnTips label={tp('detail.title')} term="agent" />
         summary={tp('detail.subtitle')}
         intro={{
           storageKey: 'page-intro:organizationDetail:v1',
@@ -456,7 +456,7 @@ const OrganizationDetail = () => {
 
       <OrganizationDetailTabsSection {...data} {...derived} />
       <Modal
-        title={tp('createAgentModal.title')}
+        title=<ColumnTips label={tp('createAgentModal.title')} term="agent" />
         open={createAgentVisible}
         onOk={createAgent}
         onCancel={() => setCreateAgentVisible(false)}
@@ -467,7 +467,7 @@ const OrganizationDetail = () => {
         <Form layout="vertical" form={createAgentForm}>
           <Form.Item
             name="name"
-            label={tp('createAgentModal.name')}
+            label=<ColumnTips label={tp('createAgentModal.name')} term="agent" />
             rules={[{ required: true, message: tp('createAgentModal.nameRequired') }]}
           >
             <Input />

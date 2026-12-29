@@ -6,6 +6,7 @@ import { usePageTranslation } from '../../../../i18n/hooks/useTranslation'
 import { SkillProfileCard } from '../SkillProfileCard'
 import { formatDateTime } from './shared'
 import './AgentOverviewTab.css'
+import { ColumnTips } from '../../../../components/common'
 
 interface AgentOverviewTabProps {
   agent: Agent
@@ -13,7 +14,7 @@ interface AgentOverviewTabProps {
 
 interface LabelValueItem {
   key: string
-  label: string
+  label: ReactNode
   value: ReactNode
 }
 
@@ -164,7 +165,7 @@ export function AgentOverviewTab({ agent }: AgentOverviewTabProps) {
 
   const identityItems = useMemo<LabelValueItem[]>(
     () => [
-      { key: 'agentId', label: tp('detail.overview.agentId', { defaultValue: 'Agent ID' }), value: renderIdBadge(agent.id) },
+      { key: 'agentId', label: <ColumnTips label={tp('detail.overview.agentId', { defaultValue: 'Agent ID' })} term="agent" />, value: renderIdBadge(agent.id) },
       { key: 'workspaceId', label: tp('detail.overview.workspaceId', { defaultValue: 'Workspace ID' }), value: renderIdBadge(agent.workspace_id) },
       { key: 'creatorUserId', label: tp('detail.overview.creatorUserId', { defaultValue: 'Creator User ID' }), value: renderIdBadge(agent.creator_user_id) },
       { key: 'createdAt', label: tp('detail.overview.createdAt', { defaultValue: 'Created At' }), value: formatDateTime(agent.created_at) },
@@ -189,7 +190,7 @@ export function AgentOverviewTab({ agent }: AgentOverviewTabProps) {
           </Tag>
         ),
       },
-      { key: 'runnerEnabled', label: tp('detail.overview.runnerEnabled', { defaultValue: 'Runner Enabled' }), value: renderBooleanTag(agent.runner_enabled) },
+      { key: 'runnerEnabled', label: <ColumnTips label={tp('detail.overview.runnerEnabled', { defaultValue: 'Runner Enabled' })} term="runner" />, value: renderBooleanTag(agent.runner_enabled) },
       { key: 'llmModel', label: tp('detail.overview.summary.llmModel', { defaultValue: 'Current Model' }), value: renderModelBadge(agent.llm_model) },
     ],
     [
@@ -233,7 +234,7 @@ export function AgentOverviewTab({ agent }: AgentOverviewTabProps) {
           },
           {
             key: 'sandboxProfile',
-            label: tp('detail.overview.sandboxProfile', { defaultValue: 'Sandbox Profile' }),
+            label: <ColumnTips label={tp('detail.overview.sandboxProfile', { defaultValue: 'Sandbox Profile' })} term="sandbox" />,
             value: agent.sandbox_profile || emptyText,
           },
           {
@@ -257,8 +258,8 @@ export function AgentOverviewTab({ agent }: AgentOverviewTabProps) {
         icon: <ExperimentOutlined />,
         tone: 'model',
         items: [
-          { key: 'llmProvider', label: tp('form.fields.llmProvider'), value: agent.llm_provider || emptyText },
-          { key: 'llmModel', label: tp('form.fields.llmModel'), value: renderModelBadge(agent.llm_model) },
+          { key: 'llmProvider', label: <ColumnTips label={tp('form.fields.llmProvider')} term="llm" />, value: agent.llm_provider || emptyText },
+          { key: 'llmModel', label: <ColumnTips label={tp('form.fields.llmModel')} term="llm" />, value: renderModelBadge(agent.llm_model) },
           {
             key: 'reasoningMode',
             label: tp('form.fields.reasoningMode'),
@@ -270,8 +271,8 @@ export function AgentOverviewTab({ agent }: AgentOverviewTabProps) {
           },
           { key: 'temperature', label: tp('form.fields.temperature'), value: typeof agent.temperature === 'number' ? agent.temperature : emptyText },
           { key: 'topP', label: tp('form.fields.topP'), value: typeof agent.top_p === 'number' ? agent.top_p : emptyText },
-          { key: 'maxOutputTokens', label: tp('form.fields.maxOutputTokens'), value: agent.max_output_tokens ?? emptyText },
-          { key: 'contextWindowTokens', label: tp('form.fields.contextWindowTokens'), value: agent.context_window_tokens ?? emptyText },
+          { key: 'maxOutputTokens', label: <ColumnTips label={tp('form.fields.maxOutputTokens')} term="tokenUsage" />, value: agent.max_output_tokens ?? emptyText },
+          { key: 'contextWindowTokens', label: <ColumnTips label={tp('form.fields.contextWindowTokens')} term="tokenUsage" />, value: agent.context_window_tokens ?? emptyText },
         ],
       },
       {
@@ -286,9 +287,9 @@ export function AgentOverviewTab({ agent }: AgentOverviewTabProps) {
           { key: 'maxConcurrency', label: tp('form.fields.maxConcurrency'), value: agent.max_concurrency ?? emptyText },
           { key: 'maxRetry', label: tp('form.fields.maxRetry'), value: agent.max_retry ?? emptyText },
           { key: 'timeoutSeconds', label: tp('form.fields.timeoutSeconds'), value: agent.timeout_seconds ?? emptyText },
-          { key: 'heartbeatIntervalSeconds', label: tp('form.fields.heartbeatIntervalSeconds'), value: agent.heartbeat_interval_seconds ?? emptyText },
+          { key: 'heartbeatIntervalSeconds', label: <ColumnTips label={tp('form.fields.heartbeatIntervalSeconds')} term="agentHeartbeat" />, value: agent.heartbeat_interval_seconds ?? emptyText },
           { key: 'configVersion', label: tp('detail.overview.configVersion', { defaultValue: 'Config Version' }), value: agent.config_version ?? 1 },
-          { key: 'runnerConfigVersion', label: tp('detail.overview.runnerConfigVersion', { defaultValue: 'Runner Config Version' }), value: agent.runner_config_version ?? 1 },
+          { key: 'runnerConfigVersion', label: <ColumnTips label={tp('detail.overview.runnerConfigVersion', { defaultValue: 'Runner Config Version' })} term="runner" />, value: agent.runner_config_version ?? 1 },
           { key: 'soulVersion', label: tp('detail.overview.soulVersion', { defaultValue: 'SOUL Version' }), value: agent.soul_version ?? 1 },
         ],
       },
