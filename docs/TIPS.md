@@ -470,3 +470,31 @@ Secret / Prompt / Context Rule / Rule Marketplace / Co-Author / Cron / Endpoint�
 
 解析链路已由 `tests/unit/i18n/glossaryNewTerms.test.tsx` 逐条断言（term 模式与
 `{{term:key}}` 模板模式都要拿到文案，含一个「不存在的键必须解析失败」的反例）。
+
+### 11.6 页面族分组（验收口径）
+
+全站页面按「谁在什么时候读」分成两族，T3/T4 分别清零、CI 门禁一次跑全部：
+
+**页面族 A（Agent 与治理面）** —— 管理员/开发者配置 Agent、集成、组织策略时读到的页面：
+`pages/Agents.tsx`、`pages/agents/*`、`OrganizationDetail*`、`pages/organizations/*`、
+`Integrations`、`SiteFederation`、`SystemMonitor`、`RuleMarketplace`、`MCPInstallation`、
+`ContextRules`/`CreateContextRule`、`CustomPrompts`、`UserManagement`、`OrganizationRoles`、
+`Workflows`/`pages/workflows/*`、`Notifications`、`APIDocumentation`、`DeploymentGuide`、
+`VariableDocs`、`ClientSessions`/`pages/client-sessions/*`，以及 `components/` 下被这些页面
+复用的表格/卡片/弹窗（`AdminLLMConfig`、`AgentPerformanceDashboard`、`AgentTeamDetail`、
+`GovernanceRuleEditor`、`Layout/TopNavigation`、`NotificationChannelManager`、
+`PlatformActivityTrendSection`、`SecurityEventDetailModal`、`SecurityTrendSection`、
+`TaskChatThread`、`TaskComments`、`Workflow/*`）。
+
+**页面族 B（日常工作流）** —— 每个人每天打开的看板/任务/项目/命令中心/个人代理：
+`Dashboard`/`pages/dashboard/*`、`Kanban`、`Tasks`、`TaskDetail`、`TaskLogs`、`Projects`、
+`CreateProject`、`ProjectDetail`/`pages/projects/*`/`components/ProjectDetail/*`、`CreateTask`、
+`pages/components/TaskDetail*`/`TaskEditor`/`TaskFormBasicInfo`、`CommandCenter`/
+`pages/command-center/*`、`Inbox`/`pages/inbox/*`、`PersonalAgent`/`PersonalAgentChat`/
+`pages/personal-agent/*`、`pages/console/*`，以及账号与合规页（`Login`、`Profile`、
+`UserProfilePage`、`Settings`、`PrivacyPolicy`、`TermsOfService`、`CommandLineDemo`、
+`TestTelegramGroup`）。
+
+分组边界由 `tests/unit/scripts/pageFamilies.test.ts` 钉死：新增页面必须归入某一族，
+否则该用例失败；文档与代码口径不会各写各的。两族清零后 `npm run tips:coverage`
+输出 `所有术语标签位置都有 Tips 覆盖`、退出码 0，即两族的缺口同时为 0。
