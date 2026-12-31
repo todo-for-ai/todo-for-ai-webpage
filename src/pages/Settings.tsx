@@ -11,7 +11,7 @@ import { useAuthStore } from '../stores/useAuthStore'
 import NotificationChannelManager from '../components/NotificationChannelManager'
 import AdminLLMConfig from '../components/AdminLLMConfig'
 import { useNotificationCatalog } from '../modules/notifications'
-import { FieldTips, PageHeader } from '../components/common'
+import { FieldTips, PageHeader, TermText } from '../components/common'
 
 const { Option } = Select
 
@@ -103,11 +103,11 @@ const Settings = () => {
     <div className="page-container">
       <PageHeader
         title={pageTitle}
-        summary={pageSubtitle}
+        summary={<TermText text={pageSubtitle} />}
         intro={{
           storageKey: 'page-intro:settings:v1',
           title: tc('pageIntro.settings.title'),
-          description: tc('pageIntro.settings.desc'),
+          description: <TermText text={tc('pageIntro.settings.desc')} />,
         }}
       />
 
@@ -178,7 +178,7 @@ const Settings = () => {
             scopeType="user"
             scopeId={user.id}
             title="个人外部通知渠道"
-            description="把属于你的通知同步到个人飞书、企业微信、钉钉或通用 Webhook。"
+            description={<TermText text="把属于你的通知同步到个人飞书、企业微信、钉钉或通用 Webhook。" />}
           />
         </div>
       ) : null}

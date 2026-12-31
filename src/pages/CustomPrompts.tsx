@@ -4,7 +4,7 @@ import { EditOutlined } from '@ant-design/icons'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
 import { ProjectPromptEditor, TaskPromptButtons } from '../components/CustomPrompts'
-import { PageHeader } from '../components/common'
+import { PageHeader, TermText } from '../components/common'
 
 
 const CustomPrompts: React.FC = () => {
@@ -54,11 +54,11 @@ const CustomPrompts: React.FC = () => {
     <div style={{ padding: '24px' }}>
       <PageHeader
         title={tp('title')}
-        summary={tp('description')}
+        summary={<TermText text={tp('description')} only={['customPrompt', 'task']} />}
         intro={{
           storageKey: 'page-intro:customPrompts:v1',
           title: tc('pageIntro.customPrompts.title'),
-          description: tc('pageIntro.customPrompts.desc'),
+          description: <TermText text={tc('pageIntro.customPrompts.desc')} only={['customPrompt']} />,
         }}
       />
       <Space direction="vertical" size="large" style={{ width: '100%' }}>

@@ -6,6 +6,7 @@
 import { Button, Card, Col, Row, Spin, Tag } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import type { FC } from 'react'
+import { TermText } from '../../components/common'
 
 interface WorkflowTemplate {
   key: string
@@ -41,7 +42,7 @@ const WorkflowTemplatesCard: FC<WorkflowTemplatesCardProps> = ({
             >
               <div style={{ fontWeight: 600, marginBottom: 4, fontSize: 13 }}>{tpl.name}</div>
               <div style={{ color: '#8c8c8c', fontSize: 11, marginBottom: 4 }}>
-                {tpl.description.length > 60 ? tpl.description.slice(0, 60) + '…' : tpl.description}
+                <TermText text={tpl.description.length > 60 ? tpl.description.slice(0, 60) + '…' : tpl.description} only={['agent', 'cron', 'workflow']} />
               </div>
               <div style={{ display: 'flex', gap: 4 }}>
                 <Tag color="blue" style={{ fontSize: 10 }}>{tpl.category}</Tag>

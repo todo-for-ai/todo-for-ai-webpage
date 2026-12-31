@@ -25,6 +25,7 @@ import {
 import type { Task } from '../../api/tasks'
 import { advanceTaskStatus, loadWorkbench, type ActionBuckets } from '../../api/workbench'
 import { useCollaborationSSE } from '../../hooks/useCollaborationSSE'
+import { TermText } from '../../components/common'
 import './workbench-shell.css'
 
 const { Text, Title } = Typography
@@ -327,7 +328,7 @@ export default function WorkbenchShell() {
             <Empty
               description={
                 <Space direction="vertical">
-                  <Text>还没有任务。先把想做的事写下来，Agent 会接手执行。</Text>
+                  <Text><TermText text="还没有任务。先把想做的事写下来，Agent 会接手执行。" only={['agent']} /></Text>
                   <Button type="primary" onClick={() => navigate('/todo-for-ai/pages/tasks/create')}>
                     创建第一个任务
                   </Button>

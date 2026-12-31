@@ -379,6 +379,7 @@
     "contextRule": "Context rule: project background automatically injected when an agent picks up a task from this project (architecture conventions, pitfalls, standards).",
     "soul": "SOUL (agent persona): an agent's identity and behavior settings (responsibilities, style), versioned so changes are traceable.",
     "trigger": "Trigger: a rule that wakes an agent run automatically when conditions are met (task created, schedule reached).",
+    "openclaw": "OpenClaw: the platform's CLI agent runtime that plugs command-line AI assistants (Claude Code, Codex, etc.) into the platform — it pulls tasks, runs them, and syncs status back.",
     "orchestration": "Team orchestration: splitting one task across multiple role-playing agents; the platform assigns work and collects results.",
     "budget": "Budget: usage limits for an organization or project. When exceeded, new agent work is restricted.",
     "approvalQueue": "Approval queue: items needing a human decision (risky operations, PR merges) wait here; agents pause until resolved.",

@@ -1,7 +1,7 @@
 import type { ChangeEvent } from 'react'
 import { AppstoreOutlined, PlusOutlined, ReloadOutlined, SearchOutlined, UnorderedListOutlined } from '@ant-design/icons'
 import { Button, Col, Input, Row, Space } from 'antd'
-import { PageHeader } from '../../components/common'
+import { PageHeader, TermText } from '../../components/common'
 import type { ProjectFilters, ProjectsViewMode, ProjectTranslate } from './types'
 
 const { Search } = Input
@@ -39,7 +39,7 @@ export const ProjectsHeader = ({
     <>
       <PageHeader
         title={t('title')}
-        summary={t('subtitle')}
+        summary={<TermText text={t('subtitle')} />}
         actions={(
           <Space>
             <Space.Compact>

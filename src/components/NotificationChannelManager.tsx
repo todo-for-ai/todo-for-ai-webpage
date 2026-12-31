@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import type { ReactNode } from 'react'
 import { useMemo, useState } from 'react'
 import {
   Button,
@@ -28,7 +29,7 @@ interface NotificationChannelManagerProps {
   scopeType: ScopeType
   scopeId: number
   title?: string
-  description?: string
+  description?: ReactNode
   canManage?: boolean
 }
 

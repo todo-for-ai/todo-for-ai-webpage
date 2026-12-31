@@ -456,6 +456,23 @@ import { FieldTips, ColumnTips, KeyTips } from '@/components/common'
 `<ColumnTips>`，再补 Dashboard 区块标题、API 文档页头摘要、Inbox 会话副标题 3 处
 （字面量 110→113）→ **186 处 / 缺口 0**。
 
+第二版基线（2027-01-01，句子级口径）：
+- 门禁口径不变（仍只判标签位置），当前 411 文件 / **193 处（字面量 119 + 翻译表 74）** /
+  缺口 0。
+- 门禁**看不到句子中间**的术语，因此另加一层「行内模式」：`src/components/common/TermText.tsx`
+  对整段文案里的术语逐个调用 `Tips`（锚点仍是 `data-tip`/`data-tip-term`），
+  并把 `TermText` 计入 `scripts/readability-audit.mjs` 的锚点统计。
+  新增台账：`docs/audits/2027-01-01-termtext-inline-tips-audit.md`。
+- 行内模式的用法（强烈建议传 `only`，否则按 `DEFAULT_TERM_ALIASES` 全表匹配）：
+
+```tsx
+<PageHeader summary={<TermText text={tp('subtitle')} only={['agent', 'mcp']} />} />
+<Paragraph type="secondary"><TermText text="你的 Personal Agent 持有个人人格…" /></Paragraph>
+```
+
+- 行为约定：拉丁词整词匹配、中文词子串匹配；**每段文案每个术语只标首次出现**；
+  glossary 缺条时保持原文（不产生空锚点）；非字符串 children 原样返回。
+
 ### 11.5 术语表条目（glossary）与门禁术语表的对应
 
 门禁脚本 `TERMS` 里的每个词都要能在 `src/i18n/resources/{zh-CN,en}/common.json`

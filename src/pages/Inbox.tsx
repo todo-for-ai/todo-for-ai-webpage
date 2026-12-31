@@ -28,7 +28,7 @@ import { useCollaborationSSE } from '../hooks/useCollaborationSSE'
 import { wsService } from '../services/websocketService'
 import { useAuthStore } from '../stores/useAuthStore'
 import { getErrorMessage } from '../utils/errorUtils'
-import { Tips } from '../components/common'
+import { TermText, Tips } from '../components/common'
 import { InboxComposer } from './inbox/InboxComposer'
 import { InboxConversationList } from './inbox/InboxConversationList'
 import { InboxMessageList } from './inbox/InboxMessageList'
@@ -511,7 +511,7 @@ const Inbox = () => {
             )}
           </Space>
           <div className="inbox-subtitle">
-            真实用户之间、用户与 Agent、Agent 与 Agent 双向通信
+            <TermText text="真实用户之间、用户与 Agent、Agent 与 Agent 双向通信" />
           </div>
         </div>
         <Space wrap size={8}>

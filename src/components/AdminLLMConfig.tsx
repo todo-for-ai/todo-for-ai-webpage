@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { Card, Form, Input, Select, Button, message, InputNumber, Space, Alert, Typography } from 'antd'
 import { SaveOutlined, ApiOutlined, ExperimentOutlined } from '@ant-design/icons'
 import { apiClient } from '../api'
-import { FieldTips } from './common'
+import { FieldTips, TermText } from './common'
 
 const { Paragraph } = Typography
 const { Option } = Select
@@ -145,7 +145,7 @@ const AdminLLMConfig: React.FC<AdminLLMConfigProps> = ({ isAdmin }) => {
         <Alert
           type="warning"
           message="需要管理员权限"
-          description="大模型 API 配置仅管理员可访问和修改。"
+          description={<TermText text="大模型 API 配置仅管理员可访问和修改。" />}
         />
       </Card>
     )

@@ -6,7 +6,7 @@
 import { Button, Card, Empty, Popconfirm, Space, Spin, Table, Tag, Tooltip } from 'antd'
 import { ClockCircleOutlined, DeleteOutlined, PlusOutlined } from '@ant-design/icons'
 import type { FC } from 'react'
-import { ColumnTips, FieldTips } from '../../components/common'
+import { ColumnTips, FieldTips, TermText } from '../../components/common'
 
 interface TriggerItem {
   id: number
@@ -61,7 +61,7 @@ const ScheduledTriggersCard: FC<ScheduledTriggersCardProps> = ({
   >
     <Spin spinning={triggerLoading}>
       {triggers.length === 0 ? (
-        <Empty description="暂无触发器。添加一个 Cron 或一次性触发器来自动执行工作流" />
+        <Empty description={<TermText text="暂无触发器。添加一个 Cron 或一次性触发器来自动执行工作流" only={['triggerCron', 'trigger']} />} />
       ) : (
         <Table
           size="small"

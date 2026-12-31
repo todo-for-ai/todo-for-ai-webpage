@@ -189,7 +189,7 @@ export function CommandCenterModals({ data, graph, tc, tn, navigate }: Props) {
           onNodeClick={(agentId) => {
             const node = collabGraph?.nodes.find((n: any) => n.id === agentId)
             setGraphFullscreen(false)
-            loadCollabDetail(agentId, node?.name || `Agent#${agentId}`)
+            loadCollabDetail(agentId, node?.name || `Agent ${String(agentId ?? '').slice(0, 8)}`)
           }}
         />
       </Modal>

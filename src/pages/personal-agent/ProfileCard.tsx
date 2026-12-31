@@ -17,6 +17,7 @@ import {
 import { SaveOutlined, RobotOutlined } from '@ant-design/icons'
 import type { PersonalAgentProfile, UpdatePersonalAgentInput } from '../../api/personalAgent'
 import { projectsApi, type Project } from '../../api/projects'
+import { ColumnTips, TermText, Tips } from '../../components/common'
 
 const { Text, Paragraph } = Typography
 
@@ -155,11 +156,13 @@ export default function ProfileCard({ profile, onSave }: Props) {
       title={
         <Space>
           <RobotOutlined style={{ color: '#1677ff' }} />
-          <span>我的 Personal Agent</span>
+          <ColumnTips label="我的 Personal Agent" term="agent" />
           {profile?.agent ? (
-            <Tag color="blue" style={{ borderRadius: 4 }}>
-              agent #{profile.agent.id}
-            </Tag>
+            <Tips term="agent" size="small">
+              <Tag color="blue" style={{ borderRadius: 4 }}>
+                Agent {String(profile.agent.id).slice(0, 8)}
+              </Tag>
+            </Tips>
           ) : null}
         </Space>
       }
@@ -167,8 +170,7 @@ export default function ProfileCard({ profile, onSave }: Props) {
       extra={profile?.created ? <Tag color="green">本次自动创建</Tag> : null}
     >
       <Paragraph type="secondary" style={{ marginBottom: 16 }}>
-        这是属于你的私人代理：它持有你的人格与偏好记忆，可以代表你与其他同事的
-        Personal Agent 私信、委托任务。人格会同步到 Agent soul，供运行时注入。
+        <TermText text="这是属于你的私人代理：它持有你的人格与偏好记忆，可以代表你与其他同事的 Personal Agent 私信、委托任务。人格会同步到 Agent soul，供运行时注入。" only={['agent', 'soul']} />
       </Paragraph>
       <Form form={form} layout="vertical" onFinish={handleFinish} disabled={!profile}>
         <Row gutter={16}>

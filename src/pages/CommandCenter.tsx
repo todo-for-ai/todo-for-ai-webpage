@@ -29,7 +29,7 @@ import ConflictsTrendChart from '../components/ConflictsTrendChart'
 import { useCollaborationSSE } from '../hooks/useCollaborationSSE'
 import { useTranslation } from '../i18n/hooks/useTranslation'
 import { CommandCenterStatsRow, SecurityEventTrendAlert, QuickActionsCard, AgentMonitorCard, SecurityEventsCard, OrchestratorStatusCard, PRApprovalsCard } from './command-center'
-import { FieldTips, PageHeader } from '../components/common'
+import { FieldTips, PageHeader, TermText } from '../components/common'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
 
 const { Title, Text, Paragraph } = Typography
@@ -166,11 +166,11 @@ const CommandCenter: React.FC = () => {
     <div>
       <PageHeader
         title={<FieldTips label="Agent 协作指挥中心" term="agentCommandCenter" />}
-        summary="聚合 Agent 监控、安全审计事件、协作冲突与全局编排状态四大数据源；数据每 60 秒自动刷新，协作事件实时推送。"
+        summary={<TermText text="聚合 Agent 监控、安全审计事件、协作冲突与全局编排状态四大数据源；数据每 60 秒自动刷新，协作事件实时推送。" />}
         intro={{
           storageKey: 'page-intro:commandCenter:v1',
           title: tc('pageIntro.commandCenter.title'),
-          description: tc('pageIntro.commandCenter.desc'),
+          description: <TermText text={tc('pageIntro.commandCenter.desc')} />,
         }}
         actions={(
           <Space>

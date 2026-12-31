@@ -6,7 +6,7 @@ import { useUserManagement } from '../hooks/useUserManagement'
 import { UserStatsCards } from '../components/UserManagement/UserStatsCards'
 import { UserFilters } from '../components/UserManagement/UserFilters'
 import { UserTable } from '../components/UserManagement/UserTable'
-import { PageHeader } from '../components/common'
+import { PageHeader, TermText } from '../components/common'
 
 
 const UserManagement: React.FC = () => {
@@ -33,7 +33,10 @@ const UserManagement: React.FC = () => {
   return (
     <AuthGuard requireAuth requireAdmin>
       <div className="page-container">
-        <PageHeader title={t('title')} summary={t('description')} />
+        <PageHeader
+          title={t('title')}
+          summary={<TermText text={t('description')} only={['role', 'permission']} />}
+        />
 
         <UserStatsCards stats={stats} tp={t} />
 

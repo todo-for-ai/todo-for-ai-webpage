@@ -11,6 +11,9 @@
 
 ## 审查与计划
 
+- [audits/2027-01-01-termtext-inline-tips-audit.md](audits/2027-01-01-termtext-inline-tips-audit.md) —
+  第二轮可读性审查：句子中间的术语补齐（`TermText` 复用 `Tips`），活体探针 bodyBare 34→0、
+  零锚点页面 12→4。复核：`node scripts/readability-audit.mjs --json` + 活体探针。
 - [audits/2026-12-30-tips-readability-audit.md](audits/2026-12-30-tips-readability-audit.md) —
   全站可读性审查：186 处术语标签位置全覆盖、两族锚点 230/200、42 个页面入口逐条说明。
   复核：`node scripts/readability-audit.mjs --json`。

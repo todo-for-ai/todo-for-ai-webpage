@@ -12,7 +12,7 @@ import {
   saveOrganizationsViewModeToIndexedDb,
   type OrganizationsViewMode,
 } from './organizations/storage'
-import { FieldTips, ColumnTips, PageHeader } from '../components/common'
+import { FieldTips, ColumnTips, PageHeader, TermText } from '../components/common'
 
 const { Text } = Typography
 
@@ -91,11 +91,11 @@ const Organizations = () => {
     <div className="page-container">
       <PageHeader
         title={tp('title')}
-        summary={tp('subtitle')}
+        summary={<TermText text={tp('subtitle')} />}
         intro={{
           storageKey: 'page-intro:organizations:v1',
           title: tc('pageIntro.organizations.title'),
-          description: tc('pageIntro.organizations.desc'),
+          description: <TermText text={tc('pageIntro.organizations.desc')} />,
         }}
         actions={(
           <Space>

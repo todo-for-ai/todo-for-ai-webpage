@@ -8,6 +8,7 @@ import {
   UserOutlined,
 } from '@ant-design/icons'
 import type { PersonalAgentPeer } from '../../api/personalAgent'
+import { TermText, Tips } from '../../components/common'
 
 const { Text, Paragraph } = Typography
 
@@ -30,7 +31,7 @@ export default function PeersCard({ peers, onSearch, onMessage, onDelegate }: Pr
       title={
         <Space>
           <TeamOutlined style={{ color: '#13c2c2' }} />
-          <span>同工作区的 Personal Agent</span>
+          <Tips label="同工作区的 Personal Agent" term="agent" size="small" />
           <Tag style={{ borderRadius: 4 }}>{peers.length}</Tag>
         </Space>
       }
@@ -51,7 +52,7 @@ export default function PeersCard({ peers, onSearch, onMessage, onDelegate }: Pr
       {peers.length === 0 ? (
         <Empty
           image={Empty.PRESENTED_IMAGE_SIMPLE}
-          description="暂无同工作区的同事代理（需要双方都在同一组织且已启用 Personal Agent）"
+          description={<TermText text="暂无同工作区的同事代理（需要双方都在同一组织且已启用 Personal Agent）" only={['agent']} />}
         />
       ) : (
         <List
