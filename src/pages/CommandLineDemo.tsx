@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Typography, Space, Button, Card } from 'antd'
 import { CodeOutlined } from '@ant-design/icons'
 import CommandLinePlayer, { type CommandLineScript } from '../components/CommandLinePlayer/CommandLinePlayer'
+import { TermText } from '../components/common'
 
 const { Title, Text } = Typography
 
@@ -88,17 +89,16 @@ const CommandLineDemoPage: React.FC = () => {
       <Space direction="vertical" size="large" style={{ width: '100%' }}>
         <div>
           <Title level={2}>
-            <CodeOutlined /> Command Line Player Demo
+            <CodeOutlined /> Player Demo
           </Title>
           <Text type="secondary">
-            A powerful command line demo player with source editing capabilities.
-            Supports BATCH syntax highlighting and VIM-style editing.
+            <TermText text="命令行演示播放器：支持源码编辑、BATCH 语法高亮与 VIM 风格编辑，用于演练 CLI 操作。" />
           </Text>
         </div>
 
         <Card>
           <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-            <Text strong>Select Demo Script:</Text>
+            <Text strong>选择演示脚本：</Text>
             <Space>
               {scripts.map((script) => (
                 <Button

@@ -133,7 +133,7 @@ export function GovernanceTab({ projectId, overview, canManage = false }: Govern
       dataIndex: 'actor_type',
       width: 110,
       render: (actorType: string | null | undefined, record) =>
-        actorType ?? (record.actor_agent_id ? `agent #${record.actor_agent_id}` : '-'),
+        actorType ?? (record.actor_agent_id ? `Agent ${String(record.actor_agent_id).slice(0, 8)}` : '-'),
     },
     {
       title: tp('governanceTab.colTask'),

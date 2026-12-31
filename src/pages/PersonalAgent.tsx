@@ -30,7 +30,7 @@ import PeersCard from './personal-agent/PeersCard'
 import MessagesCard from './personal-agent/MessagesCard'
 import DelegationsCard from './personal-agent/DelegationsCard'
 import PeerActionModal, { type PeerActionMode } from './personal-agent/PeerActionModal'
-import { FieldTips } from '../components/common'
+import { FieldTips, TermText } from '../components/common'
 
 const { Title, Paragraph, Text } = Typography
 
@@ -65,7 +65,7 @@ export default function PersonalAgentPage() {
             </Space>
           </Title>
           <Paragraph type="secondary" style={{ marginBottom: 0 }}>
-            你的 Personal Agent 持有个人人格与偏好记忆，可代表你与同事的代理协作。
+            <TermText text="你的 Personal Agent 持有个人人格与偏好记忆，可代表你与同事的代理协作。" />
           </Paragraph>
         </Col>
         <Col>

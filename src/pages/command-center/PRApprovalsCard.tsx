@@ -6,6 +6,7 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { Button, Card, List, Popconfirm, Space, Tag, Tooltip } from 'antd'
+import { TermText, Tips } from '../../components/common'
 import {
   ApiOutlined,
   CheckCircleOutlined,
@@ -67,7 +68,7 @@ const PRApprovalsCard: FC = () => {
     <Card
       title={
         <span>
-          <MergeOutlined /> PR 审批队列
+          <MergeOutlined /> <Tips label="PR 审批队列" term="approvalQueue" size="small" />
         </span>
       }
       extra={
@@ -81,7 +82,7 @@ const PRApprovalsCard: FC = () => {
       <List
         loading={loading}
         dataSource={Array.isArray(items) ? items : []}
-        locale={{ emptyText: '没有待审批的 PR 请求' }}
+        locale={{ emptyText: <TermText text="没有待审批的 PR 请求" only={['pr']} /> }}
         renderItem={(item) => {
           const meta = TYPE_META[item.interaction_type] ?? { label: item.interaction_type, color: 'default' }
           return (

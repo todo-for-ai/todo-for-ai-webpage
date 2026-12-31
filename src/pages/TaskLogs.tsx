@@ -5,6 +5,7 @@ import { Button, Card, Input, List, Space, Tag, Typography, message } from 'antd
 import { ArrowLeftOutlined, PlusOutlined } from '@ant-design/icons'
 import { tasksApi, type TaskLog } from '../api/tasks'
 import { getErrorMessage } from '../utils/errorUtils'
+import { Tips } from '../components/common'
 
 const { TextArea } = Input
 const { Title, Text, Paragraph } = Typography
@@ -60,7 +61,7 @@ const TaskLogs = () => {
             <Button type="text" className="flat-btn flat-btn--secondary" icon={<ArrowLeftOutlined />} onClick={() => navigate(`/todo-for-ai/pages/tasks/${taskId}`)}>
               Back to task
             </Button>
-            <Title level={4} style={{ margin: 0 }}>Task Logs #{taskId}</Title>
+            <Title level={4} style={{ margin: 0 }}><Tips label="任务日志" term="task" /> #{taskId}</Title>
           </Space>
         </Space>
       </Card>

@@ -24,7 +24,7 @@ import { useContextRuleStore } from '../stores'
 import { MarkdownEditor } from '../components/MarkdownEditor'
 import { ComplianceNotice } from '../components/ComplianceNotice'
 import type { CreateContextRuleData, UpdateContextRuleData } from '../api/contextRules'
-import { PageHeader } from '../components/common'
+import { PageHeader, TermText } from '../components/common'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
 const { TextArea } = Input
 const CreateContextRule = () => {
@@ -167,7 +167,7 @@ return (
         intro={{
           storageKey: 'page-intro:createContextRule:v1',
           title: tc('pageIntro.createContextRule.title'),
-          description: tc('pageIntro.createContextRule.desc'),
+          description: <TermText text={tc('pageIntro.createContextRule.desc')} only={['contextRule', 'agent']} />,
         }}
       />
 {}

@@ -25,6 +25,7 @@ import SecurityTrendSection from '../../components/SecurityTrendSection'
 import SecurityEventListItem from '../../components/SecurityEventListItem'
 import SecurityEventDetailModal from '../../components/SecurityEventDetailModal'
 import CollaborationGraphView from '../../components/CollaborationGraphView'
+import { Tips } from '../../components/common'
 import PlatformActivityTrendSection from '../../components/PlatformActivityTrendSection'
 import ConflictsTrendChart from '../../components/ConflictsTrendChart'
 import { useCollaborationSSE } from '../../hooks/useCollaborationSSE'
@@ -87,7 +88,7 @@ export function CommandCenterCollabCard({ data, graph, tc, tn, navigate }: Props
         <Card
           title={
             <Space>
-              <ShareAltOutlined /> Agent 协作关系图
+              <ShareAltOutlined /> <Tips label="Agent 协作关系图" term="agent" size="small" />
               {collabSummary && (
                 <Text type="secondary" style={{ fontSize: 12, fontWeight: 'normal' }}>
                   {collabSummary.nodeCount} 节点 · {collabSummary.edgeCount} 边
@@ -191,7 +192,7 @@ export function CommandCenterCollabCard({ data, graph, tc, tn, navigate }: Props
             forceLinkDistance={forceLinkDistance}
             onNodeClick={(agentId) => {
               const node = collabGraph?.nodes.find((n: any) => n.id === agentId)
-              loadCollabDetail(agentId, node?.name || `Agent#${agentId}`)
+              loadCollabDetail(agentId, node?.name || `Agent ${String(agentId ?? '').slice(0, 8)}`)
             }}
           />
         </Card>

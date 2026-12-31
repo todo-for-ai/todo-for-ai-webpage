@@ -9,7 +9,7 @@ import {
   type OrganizationRoleDefinition,
 } from '../api/organizations'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
-import { PageHeader } from '../components/common'
+import { PageHeader, TermText } from '../components/common'
 
 
 interface RoleFormValues {
@@ -111,7 +111,12 @@ const OrganizationRoles = () => {
     <div className="page-container">
       <PageHeader
         title={tp('roles.manageTitle')}
-        summary={organization ? `${organization.name}` : undefined}
+        summary={
+          <TermText
+            text={organization ? `${organization.name}（组织内角色与权限）` : '组织内角色与权限'}
+            only={['role', 'permission']}
+          />
+        }
         above={(
           <Button
             className="flat-btn"

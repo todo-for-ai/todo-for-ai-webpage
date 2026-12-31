@@ -3,7 +3,7 @@ import { Alert, Button, Card, Input, List, Select, Space, Tabs, Tag, Typography,
 import { CopyOutlined, RobotOutlined } from '@ant-design/icons'
 import { useSearchParams } from 'react-router-dom'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
-import { ColumnTips, PageHeader } from '../components/common'
+import { ColumnTips, PageHeader, TermText, Tips } from '../components/common'
 
 const { Title, Paragraph, Text } = Typography
 
@@ -73,11 +73,11 @@ const MCPInstallation: React.FC = () => {
     <div style={{ padding: '24px' }}>
       <PageHeader
         title={tp('title')}
-        summary={tp('subtitle')}
+        summary={<TermText text={tp('subtitle')} />}
         intro={{
           storageKey: 'page-intro:mcpInstallation:v1',
           title: tc('pageIntro.mcpInstallation.title'),
-          description: tc('pageIntro.mcpInstallation.desc'),
+          description: <TermText text={tc('pageIntro.mcpInstallation.desc')} />,
         }}
       />
 
@@ -87,13 +87,13 @@ const MCPInstallation: React.FC = () => {
           label: <ColumnTips label={tp('tabs.skill')} term="skill" />,
           children: (
             <Card>
-              <Title level={4}>{tp('skill.title')}</Title>
-              <Paragraph>{tp('skill.description')}</Paragraph>
+              <Title level={4}><ColumnTips label={tp('skill.title')} term="skill" /></Title>
+              <Paragraph><TermText text={tp('skill.description')} /></Paragraph>
               <Alert
                 type="info"
                 showIcon
-                message={tp('skill.alertTitle')}
-                description={tp('skill.alertDescription')}
+                message={<TermText text={tp('skill.alertTitle')} only={['skill']} />}
+                description={<TermText text={tp('skill.alertDescription')} />}
                 style={{ marginBottom: 16 }}
               />
               <Paragraph>
@@ -107,7 +107,7 @@ const MCPInstallation: React.FC = () => {
                   tp('skill.steps.2'),
                   tp('skill.steps.3'),
                 ]}
-                renderItem={(item) => <List.Item>{item}</List.Item>}
+                renderItem={(item) => <List.Item><TermText text={item} /></List.Item>}
               />
             </Card>
           )
@@ -118,7 +118,7 @@ const MCPInstallation: React.FC = () => {
           children: (
             <Card>
               <Title level={4}>{tp('mcp.title')}</Title>
-              <Paragraph>{tp('mcp.description')}</Paragraph>
+              <Paragraph><TermText text={tp('mcp.description')} /></Paragraph>
               <Paragraph>
                 <Text strong>{tp('mcp.commandTitle')}</Text>
               </Paragraph>
@@ -132,7 +132,7 @@ const MCPInstallation: React.FC = () => {
                   tp('mcp.recommendations.1'),
                   tp('mcp.recommendations.2'),
                 ]}
-                renderItem={(item) => <List.Item>{item}</List.Item>}
+                renderItem={(item) => <List.Item><TermText text={item} /></List.Item>}
               />
             </Card>
           )
@@ -147,7 +147,7 @@ const MCPInstallation: React.FC = () => {
                 把 Claude Code / Codex / Cursor 接进来
               </Title>
               <Paragraph>
-                本平台的 MCP 服务是 <Text strong>stdio</Text> 模式：客户端把
+                本平台的 <Tips label="MCP" term="mcp" size="small" /> 服务是 <Text strong>stdio</Text> 模式：客户端把
                 <Text code>npx -y @todo-for-ai/mcp</Text> 当子进程拉起即可，
                 <Text strong>不要</Text>填一个 URL。
               </Paragraph>
@@ -223,11 +223,11 @@ const MCPInstallation: React.FC = () => {
         },
         {
           key: 'openclaw',
-          label: tp('tabs.openclaw'),
+          label: <ColumnTips label={tp('tabs.openclaw')} term="openclaw" />,
           children: (
             <Card>
               <Title level={4}>{tp('openclaw.title')}</Title>
-              <Paragraph>{tp('openclaw.description')}</Paragraph>
+              <Paragraph><TermText text={tp('openclaw.description')} /></Paragraph>
               <Paragraph>
                 <Text strong>{tp('openclaw.protocolTitle')}</Text>
               </Paragraph>
@@ -238,9 +238,9 @@ const MCPInstallation: React.FC = () => {
                   tp('openclaw.protocol.2'),
                   tp('openclaw.protocol.3'),
                 ]}
-                renderItem={(item) => <List.Item>{item}</List.Item>}
+                renderItem={(item) => <List.Item><TermText text={item} /></List.Item>}
               />
-              <Alert type="warning" showIcon message={tp('openclaw.notice')} />
+              <Alert type="warning" showIcon message={<TermText text={tp('openclaw.notice')} />} />
             </Card>
           )
         }

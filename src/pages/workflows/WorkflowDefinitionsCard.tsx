@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Button, Card, Col, Empty, Popconfirm, Row, Space, Spin, Tag, Tooltip } from 'antd'
 import { ApartmentOutlined, ClockCircleOutlined, DeleteOutlined, DownloadOutlined, HistoryOutlined, PartitionOutlined, PlayCircleOutlined } from '@ant-design/icons'
 import WorkflowDagViewer from '../../components/Workflow/WorkflowDagViewer'
-import { Tips } from '../../components/common'
+import { TermText, Tips } from '../../components/common'
 
 interface Props {
   workflows: any
@@ -96,7 +96,7 @@ export default function WorkflowDefinitionsCard(props: Props) {
                   >
                     {wf.description && (
                       <div style={{ color: '#8c8c8c', fontSize: 12, marginBottom: 8 }}>
-                        {wf.description.length > 80 ? wf.description.substring(0, 80) + '...' : wf.description}
+                        <TermText text={wf.description.length > 80 ? wf.description.substring(0, 80) + '...' : wf.description} only={['agent', 'cron', 'workflow']} />
                       </div>
                     )}
                     <WorkflowDagViewer

@@ -28,7 +28,7 @@ import { MarkdownEditor } from '../components/MarkdownEditor'
 import { useTranslation, usePageTranslation } from '../i18n/hooks/useTranslation'
 import { getErrorMessage } from '../utils/errorUtils'
 import type { ContextRule } from '../api/contextRules'
-import { PageHeader } from '../components/common'
+import { PageHeader, TermText } from '../components/common'
 const { Title } = Typography
 const ContextRules = () => {
   const { tc } = usePageTranslation('common')
@@ -219,11 +219,11 @@ const ContextRules = () => {
     <div className="page-container">
       <PageHeader
         title={t('title')}
-        summary={t('subtitle')}
+        summary={<TermText text={t('subtitle')} />}
         intro={{
           storageKey: 'page-intro:contextRules:v1',
           title: tc('pageIntro.contextRules.title'),
-          description: tc('pageIntro.contextRules.desc'),
+          description: <TermText text={tc('pageIntro.contextRules.desc')} />,
         }}
         actions={(
           <Space>

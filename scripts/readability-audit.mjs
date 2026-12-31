@@ -73,7 +73,8 @@ for (const m of appSrc.matchAll(/<Route\s+(?:path="([^"]*)"\s+element|index\s+el
 }
 
 // 3) 页面族锚点数：入口 + 同目录直属组件 + 它自己 import 的本地组件（递归一层）
-const ANCHOR_RE = /<(ColumnTips|FieldTips|KeyTips|Tips|HintIcon)\b|tipId=|data-tip=|template="\{\{term:/g
+// TermText 是句子级术语标注，内部复用 Tips 并写出 data-tip 锚点，因此与 Tips 家族同等计数。
+const ANCHOR_RE = /<(ColumnTips|FieldTips|KeyTips|Tips|HintIcon|TermText)\b|tipId=|data-tip=|template="\{\{term:/g
 const anchorsIn = (relSrcPath) => {
   const abs = join(SRC, relSrcPath)
   return existsSync(abs) ? (readFileSync(abs, 'utf8').match(ANCHOR_RE) || []).length : 0

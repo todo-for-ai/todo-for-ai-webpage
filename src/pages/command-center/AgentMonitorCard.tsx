@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom'
 import { Badge, Card, Col, Empty, List, Row, Space, Statistic, Tag, Typography } from 'antd'
 import { ApiOutlined } from '@ant-design/icons'
 import type { FC } from 'react'
+import { TermText, Tips } from '../../components/common'
 
 const { Text } = Typography
 
@@ -27,7 +28,7 @@ const AgentMonitorCard: FC<AgentMonitorCardProps> = ({
 
   return (
     <Card
-      title={<Space><ApiOutlined /> Agent 监控（24h）</Space>}
+      title={<Space><ApiOutlined /> <Tips label="Agent 监控（24h）" term="agent" size="small" /></Space>}
       variant="borderless"
       extra={<Badge status={activeAgents > 0 ? 'success' : 'default'} text={activeAgents > 0 ? `${activeAgents} 在线` : '无在线'} />}
     >
@@ -49,7 +50,14 @@ const AgentMonitorCard: FC<AgentMonitorCardProps> = ({
                   onClick={() => navigate(`/todo-for-ai/pages/agents?agent_id=${a.id}`)}
                 >
                   <Space style={{ width: '100%', justifyContent: 'space-between' }}>
-                    <Text ellipsis style={{ maxWidth: 160, color: '#1890ff' }}>{a.name || `Agent#${a.id}`}</Text>
+                    <Text ellipsis style={{ maxWidth: 160, color: '#1890ff' }}>
+                      <TermText
+                        text={
+                          a.name || a.agent_name || (a.id != null ? `Agent#${a.id}` : '未命名 Agent')
+                        }
+                        only={['agent']}
+                      />
+                    </Text>
                     <Space size={4}>
                       <Tag color={a.status === 'active' ? 'green' : a.status === 'busy' ? 'orange' : 'default'}>
                         {a.status || 'unknown'}
@@ -61,7 +69,7 @@ const AgentMonitorCard: FC<AgentMonitorCardProps> = ({
               )}
             />
           ) : (
-            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="无 Agent" style={{ marginTop: 12 }} />
+            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="暂无 Agent 数据" style={{ marginTop: 12 }} />
           )}
         </>
       ) : (
