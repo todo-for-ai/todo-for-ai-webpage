@@ -137,7 +137,40 @@ node scripts/tips-coverage.mjs          # 「所有术语标签位置都有 Tips
 node scripts/readability-audit.mjs --json | grep -o '"zeroAnchorPages":.*'  # 4 个入口
 ```
 
-## 8. 残留风险
+## 8. 生产验收（2027-01-01 发布后实测）
+
+发布：父仓库 `bash scripts/deploy-prod.sh --target=frontend`，产物取自 `todo-for-ai-webpage origin/main` 快照
+（`git archive origin/main` → `npx vite build`），因此验收对象就是已推送的 main。
+
+| 检查 | 实测值 |
+| --- | --- |
+| 线上 index.html 主包 | `assets/index-o-nq0IPZ.js`（脚本 `LIVE_BUNDLE` 比对通过） |
+| 线上 JS md5 vs 本次构建 md5 | `692bf9e1209af62c9eab78d208677f6f`（一致，脚本第 248–250 行判定） |
+| 线上主包含行内标注实现 | `grep -c "ui-term-text" prod-index.js` = 1；`grep -c "MCP（Model Context Protocol）"` = 2 |
+| 公网 API health | `healthy` |
+| 线上冒烟（真实 Chromium，14 页） | `SMOKE_BASE_URL=https://todo.myaigchub.cn npm run smoke:pages` → 14/14 ok，无 `pageerror` |
+| 行内问号 hover（mcp-installation） | `.ui-term-text [data-tip]` 首个锚点 `term=mcp`，tooltip 可见、74 字，正文以「MCP（Model Context Protocol）：AI 助手与外部工具通信的标准协议」开头 |
+| 行内问号 hover（settings） | `term=apiToken`，tooltip 可见、60 字，正文以「API Token：程序化访问平台 API 的凭证」开头 |
+| 行内问号 hover（command-center） | `term=agent`，tooltip 可见、82 字，正文以「AI Agent（智能体）：接入平台的 AI 编程助手」开头 |
+
+三页线上正文裸术语（口径同 §4：问号锚点自身、`.ui-term-text` 覆盖段、下拉/代码块均不计）：
+
+| 页面 | 锚点 | 其中行内问号 | 被 TermText 接管、改版前会算裸词的术语数 | 线上剩余裸术语 |
+| --- | --- | --- | --- | --- |
+| `mcp-installation` | 19 | 13 | 18 | 0 |
+| `settings` | 8 | 3 | 6 | 0 |
+| `command-center` | 19 | 6 | 4 | 0 |
+
+复核命令（脚本在仓库外临时目录，用完即删；`executablePath=/usr/bin/chromium-browser`，
+guest 登录取 `/todo-for-ai/api/v1/auth/login/guest` 302 里的 `access_token`）：
+
+```bash
+SMOKE_BASE_URL=https://todo.myaigchub.cn npm run smoke:pages   # 14/14 ok
+# 线上探针：统计每页 [data-tip] / .ui-term-text [data-tip]，hover 首个行内锚点断言 .ant-tooltip-inner 非空
+node /tmp/tfa-live-audit/probe-prod.cjs
+```
+
+## 9. 残留风险
 
 - `TermText` 只标**首次出现**，同段重复出现的术语不再带问号（这是有意的，避免满屏问号）；
   若读者跳读到后半句，需要回看第一处。
