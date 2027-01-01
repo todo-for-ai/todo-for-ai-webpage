@@ -2,6 +2,7 @@ import { Avatar, Badge, Empty, Spin } from 'antd'
 import type { InboxConversationItem } from '../../api/inbox'
 import { PeerTag } from './PeerTag'
 import { avatarText, formatInboxTime } from './types'
+import { TermText } from '../../components/common'
 
 interface InboxConversationListProps {
   conversations: InboxConversationItem[]
@@ -47,7 +48,7 @@ export function InboxConversationList({
                 <span className="inbox-conversation-main">
                   <span className="inbox-conversation-top">
                     <span className="inbox-conversation-name">
-                      {peer.display_name}
+                      <TermText text={peer.display_name} only={['agent']} />
                     </span>
                     {conv.unread_count > 0 && (
                       <Badge

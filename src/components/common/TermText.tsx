@@ -44,6 +44,8 @@ export const DEFAULT_TERM_ALIASES: Record<string, string> = {
   'SSE': 'sse',
   'OAuth': 'oauth',
   'JWT': 'jwt',
+  'HTTP': 'http',
+  'JSON': 'json',
   'RAG': 'rag',
   'SLA': 'sla',
   'DoD': 'dod',

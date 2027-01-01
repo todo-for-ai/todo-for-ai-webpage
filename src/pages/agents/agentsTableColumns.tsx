@@ -16,7 +16,7 @@ import type {
 } from '../../api/agents'
 import CapabilityRadar from '../../components/Agent/CapabilityRadar'
 import { statusColor, stateColor, formatDateTime, renderCapabilities } from './utils'
-import { ColumnTips } from '../../components/common'
+import { ColumnTips, TermText } from '../../components/common'
 
 const { Text } = Typography
 
@@ -59,7 +59,9 @@ export function buildAgentsTableColumns(ctx: AgentsTableColumnsCtx) {
             <Tag color={statusColor[record.status]}>{record.status}</Tag>
           </Space>
           <Text type="secondary">
-            {record.description || `${record.provider || 'runtime'} ${record.model || ''}`.trim() || '未配置描述'}
+            <TermText
+              text={record.description || `${record.provider || 'runtime'} ${record.model || ''}`.trim() || '未配置描述'}
+            />
           </Text>
         </Space>
       ),

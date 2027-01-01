@@ -6,6 +6,7 @@ import {
   UndoOutlined,
 } from '@ant-design/icons'
 import type { InboxMessage } from '../../api/inbox'
+import { TermText } from '../../components/common'
 import { PeerTag } from './PeerTag'
 import { avatarText, formatInboxTime } from './types'
 
@@ -70,7 +71,7 @@ export function InboxMessageList({
                 <div className="inbox-bubble-meta">
                   <Space size={6} wrap align="center">
                     <Text strong style={{ fontSize: 12 }}>
-                      {mine ? '我' : (sender?.display_name || '对方')}
+                      {mine ? '我' : <TermText text={sender?.display_name || '对方'} only={['agent']} />}
                     </Text>
                     <PeerTag peer={mine ? item.recipient : sender} />
                     {!mine && !item.is_read && (

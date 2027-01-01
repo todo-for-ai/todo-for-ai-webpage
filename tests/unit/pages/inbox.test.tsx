@@ -538,7 +538,8 @@ describe('Inbox page', () => {
     }))
     const focused = screen.getByTestId('inbox-message-55')
     expect(focused).toHaveClass('is-focused')
-    expect(screen.getAllByText('Coder Agent').length).toBeGreaterThan(0)
+    // 会话头部显示名经 TermText 拆成「Coder 」+「Agent」问号锚点，按子串断言
+    expect(screen.getAllByText(/Coder/).length).toBeGreaterThan(0)
   })
 
   itSlow('shows an error state with retry when conversations fail to load', async () => {

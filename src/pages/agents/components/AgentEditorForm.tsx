@@ -8,7 +8,7 @@ import type { AgentFormPayload, AgentFormValues } from './agentFormTypes'
 import AgentAvatarUpload from './AgentAvatarUpload'
 import { WorkingScheduleEditor, validateWorkingScheduleValue } from './WorkingScheduleEditor'
 import './AgentEditorForm.css'
-import { ColumnTips } from '../../../components/common'
+import { ColumnTips, TermText } from '../../../components/common'
 
 interface WorkspaceOption {
   label: string
@@ -138,7 +138,9 @@ export function AgentEditorForm({
         <Space align='center' className='agent-editor-form__header-space'>
           <div>
             <h2 className='agent-editor-form__title'>{title}</h2>
-            <div className='agent-editor-form__description'>{tp('form.description')}</div>
+            <div className='agent-editor-form__description'>
+              <TermText text={tp('form.description')} only={['agent']} />
+            </div>
           </div>
 
           <Space>

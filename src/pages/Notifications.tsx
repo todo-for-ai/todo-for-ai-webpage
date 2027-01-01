@@ -31,7 +31,7 @@ import {
   notificationLevelLabelMap,
   useNotifications,
 } from '../modules/notifications'
-import { Tips, PageHeader } from '../components/common'
+import { Tips, PageHeader, TermText } from '../components/common'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
 import { wsService } from '../services/websocketService'
 import { getErrorMessage } from '../utils/errorUtils'
@@ -212,7 +212,9 @@ const Notifications = () => {
                     : (notificationLevelDotColorMap[item.level] || '#1677ff'),
                 }}
               />
-              <Text strong={!item.is_read}>{item.title}</Text>
+              <Text strong={!item.is_read}>
+                <TermText text={item.title} only={['agent']} />
+              </Text>
               <Tips tipId="notification.level" template="{{term:notificationLevel}}">
                 <Tag color={notificationLevelColorMap[item.level] || 'blue'} style={{ marginInlineEnd: 0 }}>
                   {levelLabel}
@@ -224,7 +226,7 @@ const Notifications = () => {
           )}
           description={(
             <Space direction="vertical" size={2} style={{ width: '100%' }}>
-              <Text type="secondary">{item.body || item.event_type}</Text>
+              <Text type="secondary"><TermText text={item.body || item.event_type} /></Text>
               <Text type="secondary" style={{ fontSize: 12 }}>
                 {formatNotificationTime(item.created_at)}
               </Text>

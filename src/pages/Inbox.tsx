@@ -591,7 +591,7 @@ const Inbox = () => {
                   <div>
                     <Space size={6} wrap>
                       <Text strong style={{ fontSize: 15 }}>
-                        {headerPeer?.display_name || '会话'}
+                        <TermText text={headerPeer?.display_name || '会话'} only={['agent']} />
                       </Text>
                       {headerPeer && <PeerTag peer={headerPeer} />}
                     </Space>
