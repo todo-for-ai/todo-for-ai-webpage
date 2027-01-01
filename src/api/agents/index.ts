@@ -256,6 +256,13 @@ export { agentKeysApi } from './keys'
 export { agentSoulApi } from './soul'
 export { agentSecretsApi } from './secrets'
 export { agentAutomationApi } from './automation'
+export { agentAutoRunApi } from './autoRunOverview'
+export type {
+  AutoRunOverview,
+  AutoRunAgentOverview,
+  AutoRunBlock,
+  AutoRunOrphanTask,
+} from './autoRunOverview'
 export { agentInsightsApi } from './insights'
 
 // Workspace Agent types available as WorkspaceAgent (see types.ts)
