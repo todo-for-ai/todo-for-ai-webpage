@@ -22,7 +22,9 @@ import {
   SaveOutlined,
   ThunderboltOutlined,
 } from '@ant-design/icons'
-import { agentAutomationApi, type AgentRunnerConfig } from '../../../../api/agents'
+import { agentAutomationApi, type AgentRunnerConfig, type AutoRunScope } from '../../../../api/agents'
+import { organizationsApi } from '../../../../api/organizations'
+import { ColumnTips, FieldTips } from '../../../../components/common'
 import { usePageTranslation } from '../../../../i18n/hooks/useTranslation'
 import type { Agent } from '../../../../api/agents'
 import './AgentRuntimeTab.css'
@@ -38,35 +40,64 @@ interface AgentRuntimeTabProps {
 
 import { createRuntimeOptions } from './runtimeOptions'
 
+/** 生效范围的兜底：后端字段缺失时按「组织下全部项目」展示，避免整块信息消失 */
+const EMPTY_SCOPE: AutoRunScope = { workspace_id: null, project_ids: [], all_projects: true }
+
 export function AgentRuntimeTab({ workspaceId, agent, active }: AgentRuntimeTabProps) {
   const { tp } = usePageTranslation('agents')
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
   const [config, setConfig] = useState<AgentRunnerConfig | null>(null)
+  const [scope, setScope] = useState<AutoRunScope | null>(null)
+  const [workspaceName, setWorkspaceName] = useState<string | null>(null)
   const [form] = Form.useForm()
   const [isEditing, setIsEditing] = useState(false)
 
-  const loadConfig = useCallback(async () => {
+  /** 组织名只用于展示生效范围；拿不到就回退「组织 #id」，不影响配置读写 */
+  const loadWorkspaceName = useCallback(async (id: number) => {
+    try {
+      const org = await organizationsApi.getOrganization(id)
+      const name = (org as { name?: string; display_name?: string } | null)?.name
+        || (org as { display_name?: string } | null)?.display_name
+        || null
+      setWorkspaceName(name)
+    } catch {
+      setWorkspaceName(null)
+    }
+  }, [])
+
+  /**
+   * silent=true 只刷新 config（保存后用），不碰 loading/表单/组织名。
+   * 保存后若把整个 Tab 重新置 loading，用户正看的页面会闪成「加载中」，
+   * 且 form.setFieldsValue 会把编辑态刚保存的值再抹一遍。
+   */
+  const loadConfig = useCallback(async (options?: { silent?: boolean }) => {
     if (!workspaceId || !active) {
       return
     }
+    const silent = Boolean(options?.silent)
     try {
-      setLoading(true)
+      if (!silent) setLoading(true)
       const data = await agentAutomationApi.getRunnerConfig(workspaceId, agent.id)
       setConfig(data)
+      setScope(data.auto_run_scope ?? null)
       form.setFieldsValue({
         execution_mode: data.execution_mode,
         runner_enabled: data.runner_enabled,
+        auto_run_enabled: Boolean(data.auto_run_enabled),
         sandbox_profile: data.sandbox_profile,
         network_mode: data.sandbox_policy?.network_mode || 'whitelist',
         allowed_domains: data.sandbox_policy?.allowed_domains?.join('\n') || '',
       })
+      if (!silent) await loadWorkspaceName(workspaceId)
     } catch (error: any) {
-      message.error(error?.message || tp('messages.loadFailed', { defaultValue: 'Failed to load runtime config' }))
+      if (!silent) {
+        message.error(error?.message || tp('messages.loadFailed', { defaultValue: 'Failed to load runtime config' }))
+      }
     } finally {
-      setLoading(false)
+      if (!silent) setLoading(false)
     }
-  }, [workspaceId, agent.id, active, form, tp])
+  }, [workspaceId, agent.id, active, form, tp, loadWorkspaceName])
 
   useEffect(() => {
     if (active) {
@@ -89,6 +120,7 @@ export function AgentRuntimeTab({ workspaceId, agent, active }: AgentRuntimeTabP
       await agentAutomationApi.updateRunnerConfig(workspaceId, agent.id, {
         execution_mode: values.execution_mode,
         runner_enabled: values.runner_enabled,
+        auto_run_enabled: Boolean(values.auto_run_enabled),
         sandbox_profile: values.sandbox_profile,
         sandbox_policy: {
           network_mode: values.network_mode,
@@ -98,7 +130,7 @@ export function AgentRuntimeTab({ workspaceId, agent, active }: AgentRuntimeTabP
 
       message.success(tp('messages.saveSuccess', { defaultValue: 'Runtime config saved successfully' }))
       setIsEditing(false)
-      void loadConfig()
+      void loadConfig({ silent: true })
     } catch (error: any) {
       if (error?.errorFields) {
         return
@@ -108,6 +140,63 @@ export function AgentRuntimeTab({ workspaceId, agent, active }: AgentRuntimeTabP
       setSaving(false)
     }
   }, [workspaceId, agent.id, form, loadConfig, tp])
+
+  // 生效范围展示数据：组织名 + 项目清单；后端 name 为空时回退 ID
+  const effectiveScope = scope ?? EMPTY_SCOPE
+  const scopeOrganizationLabel = useMemo(() => {
+    const id = effectiveScope.workspace_id ?? workspaceId
+    if (workspaceName) return workspaceName
+    return id ? tp('detail.runtime.fields.autoRunEnabled.organizationFallback', { defaultValue: 'Organization #{id}', id }) : '-'
+  }, [effectiveScope.workspace_id, workspaceId, workspaceName, tp])
+
+  const scopeProjects = useMemo(() => {
+    const fromScope = effectiveScope.projects ?? []
+    const ids = effectiveScope.project_ids ?? []
+    if (fromScope.length > 0) {
+      return fromScope.map((p) => ({
+        id: p.id,
+        name: p.name || tp('detail.runtime.fields.autoRunEnabled.projectFallback', { defaultValue: 'Project #{id}', id: p.id }),
+      }))
+    }
+    return ids.map((id) => ({
+      id,
+      name: tp('detail.runtime.fields.autoRunEnabled.projectFallback', { defaultValue: 'Project #{id}', id }),
+    }))
+  }, [effectiveScope.projects, effectiveScope.project_ids, tp])
+
+  // 生效范围只读展示：编辑态与查看态共用同一块
+  const renderAutoRunScope = useCallback(() => {
+    const fieldPrefix = 'detail.runtime.fields.autoRunEnabled'
+    const scopeLabel = tp(`${fieldPrefix}.scopeLabel`, { defaultValue: 'Effective Scope' })
+    return (
+      <div className="agent-runtime-tab__auto-run-scope">
+        <Space align="center" size={8}>
+          <Text strong>{scopeLabel}</Text>
+          <FieldTips label="Effective Scope" term="autoRun" />
+        </Space>
+        <Descriptions column={1} labelStyle={{ width: 180, fontWeight: 500 }} contentStyle={{ flex: 1 }}>
+          <Descriptions.Item label={tp(`${fieldPrefix}.scopeOrganization`, { defaultValue: 'Organization' })}>
+            <Tag color="blue">{scopeOrganizationLabel}</Tag>
+          </Descriptions.Item>
+          <Descriptions.Item label={tp(`${fieldPrefix}.scopeProjectList`, { defaultValue: 'Allowed projects' })}>
+            {effectiveScope.all_projects ? (
+              <Tag color="green">{tp(`${fieldPrefix}.scopeAllProjects`, { defaultValue: 'All projects' })}</Tag>
+            ) : scopeProjects.length > 0 ? (
+              <Space size={4} wrap>
+                {scopeProjects.map((p) => (
+                  <Tag key={p.id}>{p.name}</Tag>
+                ))}
+              </Space>
+            ) : (
+              <Text type="secondary">
+                {tp(`${fieldPrefix}.scopeNoProject`, { defaultValue: '(no allowed project — scope is empty)' })}
+              </Text>
+            )}
+          </Descriptions.Item>
+        </Descriptions>
+      </div>
+    )
+  }, [tp, scopeOrganizationLabel, effectiveScope.all_projects, scopeProjects])
 
   // Field label with tooltip helper
   const FieldLabel = useCallback(({ translationKey, tooltipKey }: { translationKey: string; tooltipKey: string }) => {
@@ -265,6 +354,36 @@ export function AgentRuntimeTab({ workspaceId, agent, active }: AgentRuntimeTabP
             </Form.Item>
           </Card>
 
+          {/* Auto Run Card：自动领取生效范围内的新任务 */}
+          <Card
+            title={
+              <Space>
+                {tp('detail.runtime.sections.autoRun', { defaultValue: 'Auto Run' })}
+                <ColumnTips label={tp('detail.runtime.sections.autoRun', { defaultValue: 'Auto Run' })} term="autoRun" />
+              </Space>
+            }
+            className="agent-runtime-tab__card"
+          >
+            <Form.Item
+              name="auto_run_enabled"
+              label={<FieldLabel translationKey="autoRunEnabled" tooltipKey="autoRunEnabled" />}
+              valuePropName="checked"
+              className="agent-runtime-tab__switch-item"
+              extra={tp('detail.runtime.fields.autoRunEnabled.editHint', { defaultValue: '' })}
+            >
+              <Switch
+                checkedChildren={tp('detail.runtime.fields.autoRunEnabled.enabled', { defaultValue: 'On' })}
+                unCheckedChildren={tp('detail.runtime.fields.autoRunEnabled.disabled', { defaultValue: 'Off' })}
+              />
+            </Form.Item>
+            <Form.Item noStyle shouldUpdate>
+              {({ getFieldValue }) => (!getFieldValue('runner_enabled') && getFieldValue('auto_run_enabled')) ? (
+                <Text type="warning">{tp('detail.runtime.fields.autoRunEnabled.needsRunner', { defaultValue: '' })}</Text>
+              ) : null}
+            </Form.Item>
+            {renderAutoRunScope()}
+          </Card>
+
           {/* Sandbox Configuration Card */}
           <Card
             title={tp('detail.runtime.sections.sandbox', { defaultValue: 'Sandbox Configuration' })}
@@ -370,6 +489,36 @@ export function AgentRuntimeTab({ workspaceId, agent, active }: AgentRuntimeTabP
                 <Tag className="agent-runtime-tab__version-tag">v{config.runner_config_version}</Tag>
               </Descriptions.Item>
             </Descriptions>
+          </Card>
+
+          {/* Auto Run View：开关状态 + 生效范围 */}
+          <Card
+            title={
+              <Space>
+                {tp('detail.runtime.sections.autoRun', { defaultValue: 'Auto Run' })}
+                <ColumnTips label={tp('detail.runtime.sections.autoRun', { defaultValue: 'Auto Run' })} term="autoRun" />
+              </Space>
+            }
+            className="agent-runtime-tab__card"
+          >
+            <Descriptions column={1} labelStyle={{ width: 180, fontWeight: 500 }} contentStyle={{ flex: 1 }}>
+              <Descriptions.Item
+                label={<FieldLabel translationKey="autoRunEnabled" tooltipKey="autoRunEnabled" />}
+              >
+                {config.auto_run_enabled ? (
+                  <Badge
+                    status="success"
+                    text={tp('detail.runtime.fields.autoRunEnabled.enabled', { defaultValue: 'On - auto-claim new tasks in scope' })}
+                  />
+                ) : (
+                  <Badge
+                    status="default"
+                    text={tp('detail.runtime.fields.autoRunEnabled.disabled', { defaultValue: 'Off - wait for manual assignment' })}
+                  />
+                )}
+              </Descriptions.Item>
+            </Descriptions>
+            {renderAutoRunScope()}
           </Card>
 
           {/* Sandbox Configuration View */}

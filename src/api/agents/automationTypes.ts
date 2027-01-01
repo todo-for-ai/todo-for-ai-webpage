@@ -1,7 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+/**
+ * 自动干活的生效范围（由后端 runner-config 的 GET 返回）：
+ * - all_projects = true：组织下所有项目都在范围内；
+ * - 否则只有 project_ids / projects 内列出的项目在范围内（空列表 = 范围为空）。
+ */
+export interface AutoRunScope {
+  workspace_id: number | null
+  project_ids: number[]
+  all_projects: boolean
+  projects?: Array<{ id: number; name: string | null }>
+}
+
 export interface AgentRunnerConfig {
   execution_mode: 'external_pull' | 'managed_runner' | string
   runner_enabled: boolean
+  /** 是否自动领取生效范围内新出现的 AI 任务 */
+  auto_run_enabled?: boolean
+  /** 自动干活的生效范围（组织 + 授权项目） */
+  auto_run_scope?: AutoRunScope
   sandbox_profile: string
   sandbox_policy: {
     network_mode?: string
@@ -14,6 +30,7 @@ export interface AgentRunnerConfig {
 export interface UpdateAgentRunnerConfigRequest {
   execution_mode?: 'external_pull' | 'managed_runner' | string
   runner_enabled?: boolean
+  auto_run_enabled?: boolean
   sandbox_profile?: string
   sandbox_policy?: {
     network_mode?: string

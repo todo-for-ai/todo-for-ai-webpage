@@ -312,7 +312,8 @@
       "notConfigured": "Runtime not configured",
       "sections": {
         "execution": "Execution Settings",
-        "sandbox": "Sandbox Configuration"
+        "sandbox": "Sandbox Configuration",
+        "autoRun": "Auto Run"
       },
       "fields": {
         "executionMode": {
@@ -332,6 +333,22 @@
           "tooltip": "Enable platform-managed runner infrastructure",
           "enabled": "Enabled - Platform manages task execution",
           "disabled": "Disabled - Self-managed execution"
+        },
+        "autoRunEnabled": {
+          "label": "Auto Run",
+          "tooltip": "When on, newly created AI tasks inside the scope below are claimed and executed by this agent automatically; when off, tasks wait for manual assignment.",
+          "enabled": "On - auto-claim new tasks in scope",
+          "disabled": "Off - wait for manual assignment",
+          "scopeLabel": "Effective Scope",
+          "scopeTooltip": "Auto-claim only applies inside this scope: projects under its organization, limited to the projects this agent is allowed to work on.",
+          "scopeOrganization": "Organization",
+          "scopeAllProjects": "All projects",
+          "scopeProjectList": "Allowed projects",
+          "scopeNoProject": "(no allowed project — scope is empty)",
+          "organizationFallback": "Organization #{id}",
+          "projectFallback": "Project #{id}",
+          "needsRunner": "Note: auto run depends on the Runner (pull mode). With Runner disabled it will not actually claim tasks.",
+          "editHint": "Takes effect immediately after saving; the next task entering todo is claimed with the new setting."
         },
         "configVersion": {
           "label": "Config Version",
