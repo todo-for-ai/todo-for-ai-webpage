@@ -30,6 +30,7 @@ import type { WorkspaceAgent as Agent, WorkspaceAgentStatus as AgentStatus } fro
 import { resolveUserAvatarSrc } from '../../utils/defaultAvatars'
 import { usePageTranslation } from '../../i18n/hooks/useTranslation'
 import { AgentWorkspaceActivityCenter } from './components/AgentWorkspaceActivityCenter'
+import { AutoRunOverviewCard } from './components/AutoRunOverviewCard'
 import AgentStatusPanel from '../../components/AgentStatusPanel'
 import ApprovalQueue from '../../components/ApprovalQueue'
 import { AgentTaskMonitor } from '../../components/AgentTaskMonitor'
@@ -470,7 +471,12 @@ export default function AgentsPage() {
                 <Tips template="管理当前工作区下的全部 Agent：搜索、按状态/所有权筛选、切换列表或卡片视图，并进入详情或编辑。" />
               </Space>
             ),
-            children: listCard,
+            children: (
+              <>
+                <AutoRunOverviewCard workspaceId={workspaceId} />
+                {listCard}
+              </>
+            ),
           },
           {
             key: 'activity_center',
