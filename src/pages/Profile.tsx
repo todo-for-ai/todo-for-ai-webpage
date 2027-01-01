@@ -385,7 +385,7 @@ const Profile = () => {
               tab={
                 <span>
                   <KeyOutlined />
-                  {tp('tabs.tokens')}
+                  <TermText text={tp('tabs.tokens')} only={['apiToken']} />
                 </span>
               }
               key="tokens"

@@ -299,7 +299,7 @@ const VariableDocs: React.FC = () => {
                 <Text code>${`{project.name}`}</Text> - {tp('usage.exampleUsage.projectName')}<br/>
                 <Text code>${`{task.title}`}</Text> - {tp('usage.exampleUsage.taskTitle')}<br/>
                 <Text code>${`{system.current_time}`}</Text> - {tp('usage.exampleUsage.currentTime')}<br/>
-                <Text code>${`{context_rules.merged.all}`}</Text> - {tp('usage.exampleUsage.allRules')}
+                <Text code>${`{context_rules.merged.all}`}</Text> - <TermText text={tp('usage.exampleUsage.allRules')} only={['contextRule']} />
               </Paragraph>
             </div>
 
@@ -319,7 +319,7 @@ const VariableDocs: React.FC = () => {
                 <li>{tp('usage.notes.item1')}</li>
                 <li>{tp('usage.notes.item2')}</li>
                 <li>{tp('usage.notes.item3')}</li>
-                <li>{tp('usage.notes.item4')}</li>
+                <li><TermText text={tp('usage.notes.item4')} only={['contextRule']} /></li>
               </ul>
             </div>
           </Space>

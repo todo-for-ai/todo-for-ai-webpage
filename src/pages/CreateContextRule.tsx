@@ -204,7 +204,7 @@ style={{ cursor: 'pointer' }}
 onClick={() => navigate('/todo-for-ai/pages/context-rules')}
 style={{ cursor: 'pointer' }}
 >
-{t('breadcrumb.globalContextRules')}
+<TermText text={t('breadcrumb.globalContextRules')} only={['contextRule']} />
 </span>
 </Breadcrumb.Item>
 )}

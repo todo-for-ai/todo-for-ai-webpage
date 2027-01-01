@@ -45,7 +45,7 @@ import {
 } from './storage'
 import { statusColorMap, type WorkspaceTabKey } from './utils'
 import './AgentsPage.css'
-import { PageHeader, TermText } from '../../components/common'
+import { PageHeader, ColumnTips, TermText } from '../../components/common'
 import { Tips } from '../../components/common/Tips'
 
 const { Text } = Typography
@@ -108,12 +108,7 @@ export default function AgentsPage() {
   const listCard = (
     <Card
       style={{ marginBottom: 16 }}
-      title={
-        <Space size={4}>
-          {tp('table.title')}
-          <Tips template="{{term:agent}}" />
-        </Space>
-      }
+      title={<TermText text={tp('table.title')} only={['agent']} />}
       extra={
         <Space wrap>
           <Input.Search
@@ -177,12 +172,7 @@ export default function AgentsPage() {
           })}
           columns={[
             {
-              title: (
-                <Space size={4}>
-                  {tp('table.agent')}
-                  <Tips template="一个 Agent 就是一个可被调度的智能体实例。点击整行可进入它的概览、能力、运行记录与配置。" />
-                </Space>
-              ),
+              title: <ColumnTips label={tp('table.agent')} term="agent" />,
               key: 'name',
               render: (_, row) => (
                 <Space align="center">
@@ -195,7 +185,9 @@ export default function AgentsPage() {
                   </Avatar>
                   <div>
                     <Space size={4}>
-                      <div style={{ fontWeight: 600 }}>{row.display_name || row.name}</div>
+                      <div style={{ fontWeight: 600 }}>
+                        <TermText text={row.display_name || row.name} only={['agent']} />
+                      </div>
                       {row.is_owner && (
                         <Tag color="gold" className="agents-page__tag agents-page__tag--owner" style={{ fontSize: 11, padding: '0 4px', lineHeight: '16px' }}>
                           {tp('ownership.owner', { defaultValue: 'Owner' })}
@@ -215,12 +207,7 @@ export default function AgentsPage() {
               render: (value: string) => <Tag color={statusColorMap[value] || 'default'}>{value}</Tag>,
             },
             {
-              title: (
-                <Space size={4}>
-                  {tp('table.capabilities')}
-                  <Tips template="{{term:agentCapability}}" />
-                </Space>
-              ),
+              title: <ColumnTips label={tp('table.capabilities')} term="agentCapability" />,
               key: 'capability_tags',
               render: (_, row) => (
                 <Space wrap>
@@ -232,10 +219,10 @@ export default function AgentsPage() {
             },
             {
               title: (
-                <Space size={4}>
-                  {tp('table.actions')}
-                  <Tips template="查看详情、编辑配置，或撤销（停用）该 Agent。撤销后它将不再被分配新任务，但历史记录保留。" />
-                </Space>
+                <ColumnTips
+                  label={tp('table.actions')}
+                  template="查看详情、编辑配置，或撤销（停用）该 Agent。撤销后它将不再被分配新任务，但历史记录保留。"
+                />
               ),
               key: 'actions',
               width: 300,

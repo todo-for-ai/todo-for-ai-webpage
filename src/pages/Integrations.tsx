@@ -207,11 +207,11 @@ const IntegrationsPage: React.FC<IntegrationsPageProps> = ({ workspaceId: propWs
       <Card
         key={provider}
         size="small"
-        title={<Space>{meta.title}{config?.enabled ? <Badge status="success" text="已启用" /> : <Badge status="default" text="未启用" />}</Space>}
+        title={<Space><TermText text={meta.title} only={['webhook']} />{config?.enabled ? <Badge status="success" text="已启用" /> : <Badge status="default" text="未启用" />}</Space>}
         extra={<Button size="small" type="primary" ghost onClick={() => openEdit(provider)}>配置</Button>}
         style={{ borderRadius: 6 }}
       >
-        <Text type="secondary" style={{ fontSize: 12 }}>{meta.desc}</Text>
+        <Text type="secondary" style={{ fontSize: 12 }}><TermText text={meta.desc} /></Text>
         <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 6 }}>
           <Text code style={{ fontSize: 11, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
             {wsId ? `${window.location.origin}${meta.ingestPath(wsId)}` : '—'}
@@ -270,7 +270,7 @@ const IntegrationsPage: React.FC<IntegrationsPageProps> = ({ workspaceId: propWs
             },
             {
               key: 'webhooks',
-              label: <span><ApiOutlined /> 出站 Webhook</span>,
+              label: <span><ApiOutlined /> <TermText text="出站 Webhook" only={['webhook']} /></span>,
               children: (
                 <>
                   <div style={{ marginBottom: 12, display: 'flex', justifyContent: 'space-between' }}>
