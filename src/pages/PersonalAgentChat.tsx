@@ -40,6 +40,7 @@ import {
 } from './personal-agent/MessageBubble'
 import PushStatusBar from './personal-agent/PushStatusBar'
 import { tasksApi } from '../api/tasks'
+import { TermText } from '../components/common'
 
 const { Text } = Typography
 
@@ -428,7 +429,12 @@ export default function PersonalAgentChatPage() {
       {/* 消息流 */}
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
         {!status?.configured ? (
-          <Alert type="warning" showIcon message="助手还没有接上模型" description={modelHint} />
+          <Alert
+            type="warning"
+            showIcon
+            message={<TermText text="助手还没有接上模型" />}
+            description={<TermText text={modelHint} only={['llm']} />}
+          />
         ) : null}
 
         <PushStatusBar
@@ -450,7 +456,7 @@ export default function PersonalAgentChatPage() {
           }
           extra={
             <Text type="secondary" style={{ fontSize: 12 }}>
-              {status?.configured ? modelHint : '回显模式'}
+              {status?.configured ? <TermText text={modelHint} only={['llm']} /> : '回显模式'}
             </Text>
           }
           style={{ borderRadius: 8, flex: 1, display: 'flex', flexDirection: 'column' }}

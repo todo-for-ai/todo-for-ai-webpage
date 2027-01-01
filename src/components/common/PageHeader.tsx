@@ -18,6 +18,7 @@
 import type { ReactNode } from 'react'
 import { Typography } from 'antd'
 import { PageIntro } from './PageIntro'
+import { TermText } from './TermText'
 import './PageHeader.css'
 
 const { Title, Paragraph } = Typography
@@ -52,12 +53,24 @@ export function PageHeader({
     <header className={`ui-page-header${className ? ` ${className}` : ''}`}>
       {above ? <div className="ui-page-header__above">{above}</div> : null}
       {intro && showIntro ? (
-        <PageIntro storageKey={intro.storageKey} title={intro.title} description={intro.description} />
+        <PageIntro
+          storageKey={intro.storageKey}
+          title={typeof intro.title === 'string' ? <TermText text={intro.title} /> : intro.title}
+          description={
+            typeof intro.description === 'string' ? <TermText text={intro.description} /> : intro.description
+          }
+        />
       ) : null}
       <div className="ui-page-header__row">
         <div className="ui-page-header__titles">
-          <Title level={2} className="page-title">{title}</Title>
-          {summary ? <Paragraph className="page-description">{summary}</Paragraph> : null}
+          <Title level={2} className="page-title">
+            {typeof title === 'string' ? <TermText text={title} /> : title}
+          </Title>
+          {summary ? (
+            <Paragraph className="page-description">
+              {typeof summary === 'string' ? <TermText text={summary} /> : summary}
+            </Paragraph>
+          ) : null}
         </div>
         {actions ? <div className="ui-page-header__actions">{actions}</div> : null}
       </div>

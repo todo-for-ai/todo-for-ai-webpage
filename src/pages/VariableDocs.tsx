@@ -3,7 +3,7 @@ import { Card, Typography, Table, Space, Tag, Button, message, Anchor } from 'an
 import { BookOutlined, CopyOutlined, ArrowLeftOutlined } from '@ant-design/icons'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
 import { useNavigate } from 'react-router-dom'
-import { ColumnTips } from '../components/common'
+import { ColumnTips, TermText } from '../components/common'
 
 const { Title, Paragraph, Text } = Typography
 
@@ -109,6 +109,7 @@ const VariableDocs: React.FC = () => {
       title: tp('table.columns.description'),
       dataIndex: 'description',
       key: 'description',
+      render: (text: string) => <TermText text={text} only={['contextRule']} />,
     },
     {
       title: tp('table.columns.type'),
@@ -155,7 +156,7 @@ const VariableDocs: React.FC = () => {
             </Title>
           </Space>
           <Paragraph type="secondary">
-            {tp('subtitle')}
+            <TermText text={tp('subtitle')} />
           </Paragraph>
         </div>
 
@@ -235,9 +236,11 @@ const VariableDocs: React.FC = () => {
 
         {/* 上下文规则变量 */}
         <Card id="context_rules">
-          <Title level={3}>{tp('sections.contextRules.title')}</Title>
+          <Title level={3}>
+            <ColumnTips label={tp('sections.contextRules.title')} term="contextRule" />
+          </Title>
           <Paragraph>
-            {tp('sections.contextRules.description')}
+            <TermText text={tp('sections.contextRules.description')} only={['contextRule']} />
           </Paragraph>
           <Table
             dataSource={contextRulesVariables}

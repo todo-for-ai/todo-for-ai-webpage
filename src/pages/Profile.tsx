@@ -37,7 +37,7 @@ import {
   setStoredAvatarToken,
 } from '../utils/defaultAvatars'
 import { useProfileAvatar } from './useProfileAvatar'
-import { PageHeader } from '../components/common'
+import { PageHeader, TermText } from '../components/common'
 
 const { Title, Text } = Typography
 const { TabPane } = Tabs
@@ -241,7 +241,7 @@ const Profile = () => {
               <div style={{ marginTop: 16 }}>
                 <Space direction="vertical" size="small">
                   <Text>
-                    <strong>{tp('userInfo.role')}</strong>
+                    <strong><TermText text={tp('userInfo.role')} only={['role']} /></strong>
                     {user.role === 'admin' ? tp('userInfo.roles.admin') : tp('userInfo.roles.user')}
                   </Text>
                   <Text>

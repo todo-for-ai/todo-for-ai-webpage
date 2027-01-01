@@ -76,6 +76,15 @@ const IGNORED = new Set(['Fragment', 'Component'])
 // 单字母大写名（<P> / <T>）在 .tsx 里几乎都是泛型/类型参数，不是组件
 const isTypeParam = (name) => name.length === 1
 
+/**
+ * 扫描 JSX 标签前先把块注释抹成空白（保留换行与字符位置）。
+ * 组件用法文档常写 `*   <Tips ...><Button>创建</Button></Tips>` 这类示例，
+ * 不剥离会被当成真实 JSX 报「未 import」，把门禁变成存量噪音。
+ */
+function stripBlockComments(src) {
+  return src.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+}
+
 const problems = []
 for (const file of ROOTS.flatMap((r) => walk(r))) {
   const src = readFileSync(file, 'utf8')
@@ -84,8 +93,9 @@ for (const file of ROOTS.flatMap((r) => walk(r))) {
   const tags = new Set()
   // 只看真实 JSX 开标签：前面是 ( { [ > = 逗号 或行首空白，且后面紧跟 ≥ / > / 空白 / 属性
   const tagRe = /(?:^|[\s(={[,;>])(<([A-Z][A-Za-z0-9_$]*)(?=[\s/>]))/gm
+  const scannable = stripBlockComments(src)
   let m
-  while ((m = tagRe.exec(src))) tags.add(m[2])
+  while ((m = tagRe.exec(scannable))) tags.add(m[2])
   for (const tag of tags) {
     if (IGNORED.has(tag) || isTypeParam(tag) || imported.has(tag) || local.has(tag)) continue
     problems.push(`${relative('.', file)} → <${tag}> 未 import / 未本地定义`)

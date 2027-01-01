@@ -256,7 +256,7 @@ export default function ProfileCard({ profile, onSave }: Props) {
               name="auto_accept_delegations"
               label="自动接受委托"
               valuePropName="checked"
-              extra="仍需项目访问权限"
+              extra={<TermText text="仍需项目访问权限" only={['permission']} />}
             >
               <Switch />
             </Form.Item>

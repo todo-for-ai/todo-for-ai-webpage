@@ -72,7 +72,7 @@ export function buildAgentsTableColumns(ctx: AgentsTableColumnsCtx) {
       render: (kind: AgentKind) => <Tag>{kind}</Tag>,
     },
     {
-      title: '协作角色',
+      title: <ColumnTips label="协作角色" term="role" />,
       dataIndex: 'collaboration_role',
       key: 'collaboration_role',
       width: 100,

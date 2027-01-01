@@ -3,6 +3,7 @@ import { Spin, Result, Button } from 'antd'
 import { Navigate } from 'react-router-dom'
 import { useAuthStore } from '../../stores/useAuthStore'
 import { useTranslation } from '../../i18n/hooks/useTranslation'
+import { TermText } from '../common'
 
 interface AuthGuardProps {
   children: React.ReactNode
@@ -84,8 +85,8 @@ const AuthGuard: React.FC<AuthGuardProps> = ({
     return (
       <Result
         status="403"
-        title={tc('authGuard.forbidden.title')}
-        subTitle={tc('authGuard.forbidden.subtitle')}
+        title={<TermText text={tc('authGuard.forbidden.title')} only={['permission']} />}
+        subTitle={<TermText text={tc('authGuard.forbidden.subtitle')} only={['permission']} />}
         extra={
           <Button type="primary" href="/todo-for-ai/pages">
             {tc('authGuard.backHome')}

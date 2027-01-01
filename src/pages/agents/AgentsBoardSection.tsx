@@ -75,6 +75,7 @@ import {
   type CollaborationGraph,
 } from '../../api/agents'
 import CapabilityRadar from '../../components/Agent/CapabilityRadar'
+import { Tips } from '../../components/common'
 import { dashboardApi, type DashboardStats } from '../../api/dashboard'
 
 import { DEFAULT_DISPATCH_PREVIEW_OPTIONS, statusColor, stateColor, statusOptions, formatDateTime, parseLines, stringifyConfig, toStringList, matchStrategyLabel, normalizeDispatchOptions, normalizeDispatchPolicyPayload, getAgentDispatchPolicy, withAgentDispatchPolicy, getClaimMatch, renderCapabilities } from './utils'
@@ -183,7 +184,9 @@ const AgentsBoardSection = ({
 }: AgentsBoardSectionProps) => (
   <>
       <div className="page-header-flex" style={{ marginBottom: 24 }}>
-        <Title level={2} style={{ margin: 0 }}>Agent 协作</Title>
+        <Title level={2} style={{ margin: 0 }}>
+          <Tips label="Agent" term="agent" size="small" /> 协作
+        </Title>
         <Space wrap>
           <NotificationPopover
             unreadCount={unreadCount}
@@ -212,7 +215,9 @@ const AgentsBoardSection = ({
           <Button icon={<SafetyOutlined />} onClick={openSandboxes}>沙盒</Button>
           <Button icon={<SettingOutlined />} onClick={() => openStepOverride()}>步骤重配置</Button>
           <Button icon={<WarningOutlined />} onClick={openConflicts}>冲突</Button>
-          <Button type="primary" icon={<ApiOutlined />} onClick={openCreateModal}>注册 Agent</Button>
+          <Button type="primary" icon={<ApiOutlined />} onClick={openCreateModal}>
+            注册 <Tips label="Agent" term="agent" size="small" />
+          </Button>
         </Space>
       </div>
 
