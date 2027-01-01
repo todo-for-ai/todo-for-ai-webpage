@@ -6,6 +6,7 @@
 > 上一轮（[2026-12-30](2026-12-30-tips-readability-audit.md)）已把**标签位置**的术语清零，
 > 但那一轮的口径只看「标签」——页面说明、引导条、空态、列表项里**句子中间**的术语它抓不到。
 > 本文是第二轮：口径从「标签」扩到「句子」，数字全部由脚本/活体探针现场产出。
+> 第三轮收尾（活体复测残留 40 → 2）见 [§10](#10-第三轮收尾2027-01-01-晚活体复测残留-40--2)。
 
 ## 1. 一句话结论
 
@@ -57,11 +58,13 @@ node scripts/readability-audit.mjs --json  # 锚点/零锚点页面
 | 口径 | 值 | 来源 |
 | --- | --- | --- |
 | 扫描文件 | 411 个 tsx/jsx | `tips-coverage` |
-| 术语标签位置 | **119 处**（字面量 119 + 翻译表 74） | `coverage.totalHits=193` |
+| 术语标签位置 | **122 处**（字面量 122 + 翻译表 76） | `coverage.totalHits=198` |
 | 缺口 | **0** | `literalGaps=0, i18nGaps=0` |
-| 族 A（Agent 与治理面） | 169 文件 / **260** 锚点 / 缺口 0 | `families.A` |
-| 族 B（日常工作流） | 134 文件 / **221** 锚点 / 缺口 0 | `families.B` |
-| 页面入口 | 42 个，**38 个有锚点**，4 个零锚点 | `pages.ranked` |
+| 族 A（Agent 与治理面） | 169 文件 / **293** 锚点 / 缺口 0 | `families.A` |
+| 族 B（日常工作流） | 134 文件 / **256** 锚点 / 缺口 0 | `families.B` |
+| 页面入口 | 42 个，**38 个有锚点**，4 个零锚点 | `pages.ranked`（页面级锚点合计 846） |
+
+（第二轮收尾时是 119 处 / 193 总命中、族 A 260、族 B 221；第三轮见 §10。）
 
 活体探针口径（Chromium 遍历真实渲染页面，排除侧栏/导航、Tips 锚点自身、`pre`/`code`/
 Monaco，同一术语每页只计一次）：
@@ -177,3 +180,63 @@ node /tmp/tfa-live-audit/probe-prod.cjs
 - `only` 白名单由调用方决定，新增文案若忘了传参会退回完整别名表匹配，可能比预期标得多。
 - 探针口径按「术语每页计一次」统计，数字用于横向对比，不等于绝对出现次数。
 - 零锚点的 4 个页面由评审维护理由；门禁只强制「术语标签位置」，零锚点不会让 CI 变红。
+
+## 10. 第三轮收尾（2027-01-01 晚）：活体复测残留 40 → 2
+
+第二轮发布后用活体探针重扫 30 个路由，仍有 9 个路由残留 40 项裸词（Agent 列表页、
+协作页、集成页、收件箱、通知、档案页、上下文规则创建页、变量文档、自定义提示词）。
+本轮按「先改源码、再复测、词条不够就补 glossary」的顺序收口。
+
+### 10.1 改动清单
+
+| 文件 | 改动 |
+| --- | --- |
+| `src/pages/agents/AgentsPage.tsx` | 列表标题 `<TermText only={['agent']}>`；「Agent」列头改 `ColumnTips term="agent"`、「能力」列头改 `ColumnTips term="agentCapability"`、「操作」列头 `ColumnTips`；行内 Agent 显示名包 `TermText` |
+| `src/pages/agents/agentsTableColumns.tsx` | 协作页名称列 `<Text strong>` 与描述列都包 `TermText`（库里返回的 `name` / `description` 由此接管） |
+| `src/pages/agents/components/AgentEditorForm.tsx` | 表单描述行包 `TermText only={['agent']}` |
+| `src/pages/Integrations.tsx` | 「通用 Webhook」卡片标题 `only={['webhook']}`、描述 `TermText`（整段）、“出站 Webhook”页签标签 |
+| `src/pages/Profile.tsx` | 「API Token」页签标签 `only={['apiToken']}` |
+| `src/pages/CreateContextRule.tsx` | 面包屑「全局上下文规则」`only={['contextRule']}` |
+| `src/pages/VariableDocs.tsx` | 示例说明与「使用说明」第 4 条包 `TermText only={['contextRule']}` |
+| `src/pages/inbox/InboxConversationList.tsx` | 会话名 `peer.display_name` 包 `TermText only={['agent']}` |
+| `src/pages/inbox/InboxMessageList.tsx` | 气泡 meta 的 sender 显示名包 `TermText`（消息正文属用户数据，**不标**） |
+| `src/pages/Notifications.tsx` | 通知标题与正文包 `TermText` |
+| `src/pages/Inbox.tsx` | 会话头部显示名包 `TermText` |
+| `src/components/common/TermText.tsx` | 别名表补 `HTTP → http`、`JSON → json` |
+| `src/i18n/resources/{zh-CN,en}/common.json` | glossary 各 +2（`http`、`json`），两边键数仍一致 |
+| `tests/unit/pages/inbox.test.tsx` | 断言的整名 `Coder Agent` 改子串 `Coder`（TermText 会把「Agent」拆成独立问号锚点） |
+
+### 10.2 活体复测（发布 `index-rbmLu2PG.js` 后，30 路由）
+
+| 指标 | 第二轮发布后 | 本轮发布后 |
+| --- | --- | --- |
+| 有裸词的路由 | 9 | **2** |
+| 裸词条目合计 | 40 | **2** |
+| 页面锚点合计 | 283 | 283（本轮新增锚点集中在 agents/协作/inbox 行内） |
+
+`agents`、`agents/create`、`agent-collaboration`、`integrations`、`context-rules/create`、
+`variable-docs`、`profile`、`notifications` **全部降到 0**。
+
+剩余 2 项及理由（**不再处理**）：
+
+| 页面 | 残留 | 理由 |
+| --- | --- | --- |
+| `inbox` | `欢迎使用统一站内信！你可以在这里和真实用户、Agent 以及其他工作区成员保持异步沟通。` | 它是站内信**首条种子消息的正文**（线上库里的用户数据，渲染在 `div.inbox-bubble-content`），前端不可篡改也不该包问号 |
+| `custom-prompts` | 模板样例里的 `使用MCP工具连接到Todo系统…` | 代码样例口径不标（`pre`/代码块内的提示词模板原样输出） |
+
+另有两类「看起来是裸词、其实是后端运行数据」的条目，本轮已在**渲染点**用 `TermText`
+接管（`Guest User 的 Personal Agent` 来自 agent 表 `display_name` / inbox 消息 sender，
+`来自 … 的站内信` 由 `api/inbox_service.py:690` 拼模板）：源码侧已无遗漏，若库里数据改词，
+渲染处仍会自动标注。
+
+### 10.3 生产验收
+
+| 检查 | 实测值 |
+| --- | --- |
+| 父仓发布 commit | `aa1a6bb1 merge: dev → main（webpage 子模块指针到 14350ab）` |
+| 线上 index.html 主包 | `assets/index-rbmLu2PG.js` |
+| 线上 JS md5 与本地构建一致 | `876e2e0d7413d96852376b0e3ab8c5f7` |
+| 镜像清理保护 | `CHECK_OK 运行中容器引用的 21 个镜像引用全部仍在` |
+| 公网 API health | `healthy` |
+| 门禁 | `tsc -b` 0 错误；`vitest` 81 文件 / 621 通过；`tips-coverage` 122+76 处全覆盖；`arch:audit` PASS |
+
