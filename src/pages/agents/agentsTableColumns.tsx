@@ -55,7 +55,9 @@ export function buildAgentsTableColumns(ctx: AgentsTableColumnsCtx) {
       render: (_: string, record: Agent) => (
         <Space direction="vertical" size={2}>
           <Space>
-            <Text strong>{record.name}</Text>
+            <Text strong>
+              <TermText text={record.name} only={['agent']} />
+            </Text>
             <Tag color={statusColor[record.status]}>{record.status}</Tag>
           </Space>
           <Text type="secondary">
