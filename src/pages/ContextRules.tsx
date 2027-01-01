@@ -222,8 +222,8 @@ const ContextRules = () => {
         summary={<TermText text={t('subtitle')} />}
         intro={{
           storageKey: 'page-intro:contextRules:v1',
-          title: tc('pageIntro.contextRules.title'),
-          description: <TermText text={tc('pageIntro.contextRules.desc')} />,
+          title: <TermText text={tc('pageIntro.contextRules.title')} only={['contextRule']} />,
+          description: <TermText text={tc('pageIntro.contextRules.desc')} only={['contextRule', 'agent']} />,
         }}
         actions={(
           <Space>

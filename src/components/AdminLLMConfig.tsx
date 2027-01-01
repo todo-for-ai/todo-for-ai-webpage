@@ -144,7 +144,7 @@ const AdminLLMConfig: React.FC<AdminLLMConfigProps> = ({ isAdmin }) => {
       <Card>
         <Alert
           type="warning"
-          message="需要管理员权限"
+          message={<TermText text="需要管理员权限" only={['permission']} />}
           description={<TermText text="大模型 API 配置仅管理员可访问和修改。" />}
         />
       </Card>

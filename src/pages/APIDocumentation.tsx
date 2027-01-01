@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 import { Card, Typography } from 'antd'
 import { CodeBlock } from '../components/common/CodeBlock'
 import { usePageTranslation } from '../i18n/hooks/useTranslation'
-import { PageHeader, Tips } from '../components/common'
+import { PageHeader, TermText } from '../components/common'
 
 const { Paragraph } = Typography
 
@@ -19,10 +19,7 @@ const APIDocumentation: React.FC = () => {
       <PageHeader
         title={tp('title')}
         summary={
-          <>
-            REST API<Tips term="api" /> 接入指南：认证方式、核心资源端点与可直接复制的示例请求；Agent<Tips term="agent" />
-            与脚本都通过这套接口读写任务。
-          </>
+          <TermText text="REST API 接入指南：认证方式、核心资源端点与可直接复制的示例请求；Agent 与脚本都通过这套接口读写任务。" />
         }
         intro={{
           storageKey: 'page-intro:apiDocumentation:v1',
@@ -33,12 +30,12 @@ const APIDocumentation: React.FC = () => {
 
       <Card title={tp('sections.overview.title')} style={{ marginBottom: '16px' }}>
         <Paragraph>
-          {tp('sections.overview.description')}
+          <TermText text={tp('sections.overview.description')} />
         </Paragraph>
       </Card>
 
       <Card title={tp('sections.auth.title')} style={{ marginBottom: '16px' }}>
-        <Paragraph>{tp('sections.auth.description')}</Paragraph>
+        <Paragraph><TermText text={tp('sections.auth.description')} /></Paragraph>
         <CodeBlock language="bash">
 curl -H "Authorization: Bearer YOUR_API_TOKEN" \
      https://todo4ai.org/todo-for-ai/api/v1/tasks

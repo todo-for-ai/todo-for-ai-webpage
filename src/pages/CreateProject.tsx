@@ -24,7 +24,7 @@ import {
   type ProjectUrlEnvironment,
 } from '../api/projects'
 import { getErrorMessage } from '../utils/errorUtils'
-import { FieldTips } from '../components/common'
+import { FieldTips, TermText } from '../components/common'
 
 const TECH_STACK_OPTIONS = [
   'Python', 'Flask', 'FastAPI', 'Django',
@@ -206,7 +206,7 @@ const CreateProject: React.FC = () => {
             label={<FieldTips label={tp('form.name.label')} tipId="project.form.name" template="{{term:project}} 名称显示在列表、看板与通知里。" />}
             name="name"
             rules={[{ required: true, message: tp('form.name.required') }]}
-            extra={tp('form.name.hint')}
+            extra={<TermText text={tp('form.name.hint')} />}
           >
             <Input placeholder={tp('form.name.placeholder')} />
           </Form.Item>
@@ -214,7 +214,7 @@ const CreateProject: React.FC = () => {
           <Form.Item
             label={<FieldTips label={tp('form.organization.label')} tipId="project.form.organization" template="{{term:organization}} 项目归属的组织，决定成员可见范围。" />}
             name="organization_id"
-            extra={tp('form.organization.hint')}
+            extra={<TermText text={tp('form.organization.hint')} />}
           >
             <Select
               allowClear
@@ -229,7 +229,7 @@ const CreateProject: React.FC = () => {
           <Form.Item
             label={<FieldTips label={tp('form.description.label')} tipId="project.form.description" content="项目简介：说明目标与范围，Agent 读取任务时会参考。" />}
             name="description"
-            extra={tp('form.description.hint')}
+            extra={<TermText text={tp('form.description.hint')} />}
           >
             <Input.TextArea rows={4} placeholder={tp('form.description.placeholder')} />
           </Form.Item>
@@ -237,7 +237,7 @@ const CreateProject: React.FC = () => {
           <Form.Item
             label={<FieldTips label={tp('form.color.label')} tipId="project.form.color" template="{{term:projectColor}}" />}
             name="color"
-            extra={tp('form.color.hint')}
+            extra={<TermText text={tp('form.color.hint')} />}
           >
             <Input type="color" />
           </Form.Item>
@@ -247,7 +247,7 @@ const CreateProject: React.FC = () => {
           <Form.Item
             label={<FieldTips label={tp('form.githubUrl.label')} tipId="project.form.githubUrl" content="代码仓库地址：Agent 完成任务后会从这里拉代码、提交分支与开 PR。" />}
             name="github_url"
-            extra={tp('form.githubUrl.hint')}
+            extra={<TermText text={tp('form.githubUrl.hint')} />}
           >
             <Input placeholder={tp('form.githubUrl.placeholder')} />
           </Form.Item>
@@ -255,7 +255,7 @@ const CreateProject: React.FC = () => {
           <Form.Item
             label={<FieldTips label={tp('form.defaultBranch.label')} tipId="project.form.defaultBranch" content="默认分支：Agent 提交改动时基于该分支创建任务分支。" />}
             name="default_branch"
-            extra={tp('form.defaultBranch.hint')}
+            extra={<TermText text={tp('form.defaultBranch.hint')} />}
             rules={[
               {
                 pattern: /^[^\s/][^\s]*$/,
@@ -268,7 +268,7 @@ const CreateProject: React.FC = () => {
 
           <Form.Item
             label={tp('form.urls.label')}
-            extra={tp('form.urls.hint')}
+            extra={<TermText text={tp('form.urls.hint')} />}
           >
             <Form.List name="urls">
               {(fields, { add, remove }) => (
@@ -397,7 +397,7 @@ const CreateProject: React.FC = () => {
             label={tp('form.feishu.linkedLabel')}
             name="feishu_group_linked"
             valuePropName="checked"
-            extra={tp('form.feishu.linkedHint')}
+            extra={<TermText text={tp('form.feishu.linkedHint')} />}
           >
             <Switch />
           </Form.Item>
@@ -415,7 +415,7 @@ const CreateProject: React.FC = () => {
               <Form.Item
                 label={tp('form.feishu.chatIdLabel')}
                 name="feishu_chat_id"
-                extra={tp('form.feishu.chatIdHint')}
+                extra={<TermText text={tp('form.feishu.chatIdHint')} />}
               >
                 <Input placeholder={tp('form.feishu.chatIdPlaceholder')} />
               </Form.Item>
@@ -427,7 +427,7 @@ const CreateProject: React.FC = () => {
           <Form.Item
             label={tp('form.techStack.label')}
             name="tech_stack"
-            extra={tp('form.techStack.hint')}
+            extra={<TermText text={tp('form.techStack.hint')} />}
           >
             <Select
               mode="tags"
@@ -440,7 +440,7 @@ const CreateProject: React.FC = () => {
           <Form.Item
             label={tp('form.tags.label')}
             name="tags"
-            extra={tp('form.tags.hint')}
+            extra={<TermText text={tp('form.tags.hint')} />}
           >
             <Select
               mode="tags"
@@ -450,9 +450,9 @@ const CreateProject: React.FC = () => {
           </Form.Item>
 
           <Form.Item
-            label={tp('form.claudeMd.label')}
+            label={<FieldTips label={tp('form.claudeMd.label')} template="项目级 CLAUDE.md 会随任务一起下发给 Agent：写清编码规范、目录约定与常用命令，Agent 执行时据此对齐本项目的做法。" />}
             name="claude_md"
-            extra={tp('form.claudeMd.hint')}
+            extra={<TermText text={tp('form.claudeMd.hint')} />}
           >
             <Input.TextArea
               rows={8}
@@ -464,7 +464,7 @@ const CreateProject: React.FC = () => {
           <Form.Item
             label={tp('form.projectContext.label')}
             name="project_context"
-            extra={tp('form.projectContext.hint')}
+            extra={<TermText text={tp('form.projectContext.hint')} />}
           >
             <Input.TextArea rows={6} placeholder={tp('form.projectContext.placeholder')} />
           </Form.Item>

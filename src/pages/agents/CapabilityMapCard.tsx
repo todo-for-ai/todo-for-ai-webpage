@@ -5,6 +5,7 @@
  */
 import { Card, Space, Tag, Typography } from 'antd'
 import type { FC } from 'react'
+import { ColumnTips, Tips } from '../../components/common'
 import type { Agent } from '../../api/agents'
 
 const { Text } = Typography
@@ -29,7 +30,7 @@ const CapabilityMapCard: FC<CapabilityMapCardProps> = ({ agents }) => {
   if (sorted.length === 0) return null
 
   return (
-    <Card title="能力图谱" size="small" style={{ marginBottom: 16 }}>
+    <Card title={<ColumnTips label="能力图谱" term="agentCapability" />} size="small" style={{ marginBottom: 16 }}>
       <Space size={[8, 8]} wrap>
         {sorted.map(([cap, info]) => (
           <Tag
@@ -43,7 +44,8 @@ const CapabilityMapCard: FC<CapabilityMapCardProps> = ({ agents }) => {
       </Space>
       <div style={{ marginTop: 8 }}>
         <Text type="secondary" style={{ fontSize: 12 }}>
-          共 {sorted.length} 项能力，{agents.filter(a => (a.capabilities || []).length > 0).length}/{agents.length} 个 Agent 已标注能力
+          共 {sorted.length} 项能力，{agents.filter(a => (a.capabilities || []).length > 0).length}/{agents.length} 个{' '}
+          <Tips label="Agent" term="agent" size="small" /> 已标注能力
         </Text>
       </div>
     </Card>

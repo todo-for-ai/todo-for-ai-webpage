@@ -24,6 +24,7 @@ import {
   ReloadOutlined,
 } from '@ant-design/icons'
 import { apiClient } from '../api'
+import { TermText } from '../components/common'
 
 interface DeployCheck {
   name: string
@@ -132,7 +133,7 @@ function DeploymentGuide() {
         <Alert
           type="warning"
           showIcon
-          message="需要管理员权限"
+          message={<TermText text="需要管理员权限" only={['permission']} />}
           description="部署引导自检报告仅对管理员开放。请使用管理员账号登录后重试。"
         />
       </div>

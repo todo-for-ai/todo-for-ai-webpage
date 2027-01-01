@@ -11,7 +11,7 @@ import { usePageTranslation } from '../i18n/hooks/useTranslation'
 import { taskLabelsApi } from '../api/taskLabels'
 import { projectsApi } from '../api/projects'
 import { projectContextApi } from '../api/projectContext'
-import { PageHeader } from '../components/common'
+import { PageHeader, TermText } from '../components/common'
 import { FieldTips, HintIcon } from '../components/common'
 
 const { Option } = Select
@@ -135,7 +135,7 @@ const CreateTask: React.FC = () => {
     <div style={{ padding: '24px', width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
       <PageHeader
         title={isEditMode ? tp('title.edit') : tp('title.create')}
-        summary={isEditMode ? tp('description.edit') : tp('description.create')}
+        summary={<TermText text={isEditMode ? tp('description.edit') : tp('description.create')} />}
         intro={{
           storageKey: 'page-intro:createTask:v1',
           title: tc('pageIntro.createTask.title'),
@@ -286,9 +286,8 @@ const CreateTask: React.FC = () => {
                 </Col>
                 <Col span={6}>
                   <Form.Item
-                    label="放置要求（可选）"
+                    label={<FieldTips label="放置要求（可选）" template="跨机器路由：指定任务必须由带这些标签的执行节点承接（如 gpu / builders）。留空表示任意节点。" />}
                     name="node_required_labels"
-                    tooltip="跨机器路由：指定任务必须由带这些标签的执行节点承接（如 gpu / builders）。留空表示任意节点"
                   >
                     <Select
                       mode="tags"
@@ -304,15 +303,17 @@ const CreateTask: React.FC = () => {
                 </Col>
                 <Col span={6}>
                   <Form.Item
-                    label="节点地域（可选）"
+                    label={<FieldTips label="节点地域（可选）" template="跨机器路由：只把任务派给该地域的执行节点（如 cn-east），用于数据驻留或就近执行。留空表示不限。" />}
                     name="node_region"
-                    tooltip="跨机器路由：只把任务派给该地域的执行节点（如 cn-east）。留空表示不限"
                   >
                     <Input placeholder="如 cn-east" allowClear />
                   </Form.Item>
                 </Col>
                 <Col span={6}>
-                  <Form.Item label="Agent 能力要求" name="required_capabilities" tooltip="指定需要哪些能力的 Agent 来处理此任务，系统会优先分配匹配的 Agent">
+                  <Form.Item
+                    label={<FieldTips label="Agent 能力要求" template="指定需要哪些能力的 Agent 来处理此任务，系统会优先分配匹配的 Agent。" />}
+                    name="required_capabilities"
+                  >
                     <Select
                       mode="multiple"
                       placeholder="选择所需能力"
@@ -336,9 +337,8 @@ const CreateTask: React.FC = () => {
               <Row gutter={16}>
                 <Col span={6}>
                   <Form.Item
-                    label="Token 预算上限（可选）"
+                    label={<FieldTips label="Token 预算上限（可选）" template="执行面强制上限（口径 input+output，不含缓存）：到上限即被拦截。" />}
                     name="token_budget"
-                    tooltip="执行面强制上限（口径 input+output，不含缓存）：到上限即被拦截"
                   >
                     <InputNumber<number>
                       min={0}
@@ -351,27 +351,24 @@ const CreateTask: React.FC = () => {
                 </Col>
                 <Col span={6}>
                   <Form.Item
-                    label="时长预算上限（分钟）"
+                    label={<FieldTips label="时长预算上限（分钟）" template="硬超时：任务执行累计超过该分钟数即中止（report 策略下也生效）。留空表示不限。" />}
                     name="time_budget_minutes"
-                    tooltip="硬超时：到上限即中止（report 策略下也生效）。留空表示不限"
                   >
                     <InputNumber min={0} placeholder="如 30" style={{ width: '100%' }} />
                   </Form.Item>
                 </Col>
                 <Col span={6}>
                   <Form.Item
-                    label="成本上限（美元）"
+                    label={<FieldTips label="成本上限（美元）" template="按模型单价折算的美元上限，超过即拦截。引擎上报真实成本时生效（Claude Code 的 total_cost_usd）；与 Token 预算可二选一或叠加。" />}
                     name="budget_cost_usd"
-                    tooltip="引擎上报真实成本时生效（Claude Code 的 total_cost_usd）"
                   >
                     <InputNumber<number> min={0} step={0.1} placeholder="如 3" style={{ width: '100%' }} />
                   </Form.Item>
                 </Col>
                 <Col span={6}>
                   <Form.Item
-                    label="回合上限"
+                    label={<FieldTips label="回合上限" template="Claude Code 的 --max-turns 硬上限：执行者可用的对话回合数上限，防止在一个任务上反复绕圈；其它引擎不支持则该维度不生效。" />}
                     name="budget_turns"
-                    tooltip="Claude Code 的 --max-turns 硬上限；其它引擎不支持则该维度不生效"
                   >
                     <InputNumber min={0} placeholder="如 20" style={{ width: '100%' }} />
                   </Form.Item>
@@ -380,9 +377,8 @@ const CreateTask: React.FC = () => {
               <Row gutter={16}>
                 <Col span={6}>
                   <Form.Item
-                    label="Token 预算下限（可选）"
+                    label={<FieldTips label="Token 预算下限（可选）" template="软下限：低于该值且仍有实质工作可做时，执行者会被要求继续推进（防糊弄）。" />}
                     name="budget_tokens_min"
-                    tooltip="软下限：低于该值且仍有实质工作可做时，执行者会被要求继续推进（防糊弄）"
                   >
                     <InputNumber<number>
                       min={0}
@@ -395,18 +391,16 @@ const CreateTask: React.FC = () => {
                 </Col>
                 <Col span={6}>
                   <Form.Item
-                    label="时长预算下限（分钟）"
+                    label={<FieldTips label="时长预算下限（分钟）" template="软下限：用于研究型/长跑任务，低于该分钟数且仍有实质工作可做时，执行者会被要求继续推进，避免过早收工。" />}
                     name="budget_minutes_min"
-                    tooltip="软下限：用于研究型/长跑任务，避免过早收工"
                   >
                     <InputNumber min={0} placeholder="如 10" style={{ width: '100%' }} />
                   </Form.Item>
                 </Col>
                 <Col span={6}>
                   <Form.Item
-                    label="超预算时"
+                    label={<FieldTips label="超预算时" template="超预算后的动作：report = 继续完成并说明；stop = 到上限即停；ask = 写审批事件，由人决定是否追加额度。" />}
                     name="budget_on_overrun"
-                    tooltip="report=继续完成并说明；stop=到上限即停；ask=写审批事件，由人决定是否追加额度"
                   >
                     <Select
                       style={{ width: '100%' }}
@@ -420,9 +414,8 @@ const CreateTask: React.FC = () => {
                 </Col>
                 <Col span={6}>
                   <Form.Item
-                    label="预算备注（可选）"
+                    label={<FieldTips label="预算备注（可选）" template="会随预算一起下发给 Agent，写清这笔预算为什么这么定（例如「先做核心链路」），审批人据此判断是否合理。" />}
                     name="budget_note"
-                    tooltip="会随预算一起下发给 Agent，例如「先做核心链路」"
                   >
                     <Input placeholder="如 先做核心链路" allowClear maxLength={200} />
                   </Form.Item>

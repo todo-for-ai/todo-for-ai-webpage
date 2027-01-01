@@ -13,6 +13,7 @@ import {
   ThunderboltOutlined,
 } from '@ant-design/icons'
 import type { FC } from 'react'
+import { TermText } from '../../components/common'
 import type { Agent, ReviewQueueItem } from '../../api/agents'
 
 const { Text } = Typography
@@ -29,7 +30,7 @@ const AgentStatsBar: FC<AgentStatsBarProps> = ({ agents, reviewQueue }) => (
         <div style={{ textAlign: 'center' }}>
           <DashboardOutlined style={{ fontSize: 20, color: '#1890ff' }} />
           <div style={{ marginTop: 4, fontSize: 24, fontWeight: 600 }}>{agents.length}</div>
-          <Text type="secondary">Agent 总数</Text>
+          <Text type="secondary"><TermText text="Agent 总数" only={['agent']} /></Text>
         </div>
       </Col>
       <Col span={4}>

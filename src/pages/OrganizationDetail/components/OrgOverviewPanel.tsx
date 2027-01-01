@@ -5,6 +5,7 @@
 import { Button, Space, Tag, Typography } from 'antd'
 import { translateStatusLabel, translateRoleLabel } from '../../organizations/components/organizationViewShared'
 import type { Organization } from '../../../api/organizations'
+import { TermText } from '../../../components/common'
 import type { OrgSignal, ProfileFact } from '../types'
 import './OrgOverviewPanel.css'
 
@@ -183,7 +184,7 @@ export const OrgOverviewPanel: React.FC<OrgOverviewPanelProps> = ({
             <Space size={[8, 8]} wrap>
               {signals.map((signal) => (
                 <Tag key={signal.key} color={signal.color} style={{ marginInlineEnd: 0 }}>
-                  {signal.text}
+                  <TermText text={signal.text} only={['role']} />
                 </Tag>
               ))}
             </Space>

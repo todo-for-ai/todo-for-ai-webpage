@@ -6,7 +6,7 @@ import {
 } from '@ant-design/icons'
 import type { ReactNode } from 'react'
 import type { Organization } from '../../../api/organizations'
-import { ColumnTips } from '../../../components/common'
+import { ColumnTips, Tips } from '../../../components/common'
 
 export const roleColorMap: Record<string, string> = {
   owner: 'green',
@@ -94,7 +94,7 @@ export function getOrganizationStatItems(
     {
       key: 'activeRoles',
       icon: <SafetyCertificateOutlined style={{ color: '#7c6cf0' }} />,
-      label: tp('table.activeRoles'),
+      label: <Tips label={tp('table.activeRoles')} term="role" size="small" />,
       value: org.active_role_count ?? 0,
       tint: 'rgba(124, 108, 240, 0.06)',
     },

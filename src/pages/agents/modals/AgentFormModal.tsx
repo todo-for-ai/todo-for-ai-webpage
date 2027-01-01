@@ -11,6 +11,7 @@ import {
 } from 'antd'
 import type { Agent } from '../../../api/agents'
 import { kindOptions, statusOptions, AGENT_TEMPLATES } from '../utils'
+import { FieldTips } from '../../../components/common'
 
 const { Text } = Typography
 const { TextArea } = Input
@@ -80,7 +81,11 @@ const AgentFormModal: React.FC<AgentFormModalProps> = ({
           <Form.Item name="status" label="状态" style={{ width: 180 }}>
             <Select options={statusOptions} />
           </Form.Item>
-          <Form.Item name="collaboration_role" label="协作角色" style={{ width: 180 }}>
+          <Form.Item
+            name="collaboration_role"
+            label={<FieldTips label="协作角色" term="role" />}
+            style={{ width: 180 }}
+          >
             <Select
               placeholder="选择协作角色"
               allowClear

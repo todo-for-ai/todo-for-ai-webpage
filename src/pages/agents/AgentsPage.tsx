@@ -45,7 +45,7 @@ import {
 } from './storage'
 import { statusColorMap, type WorkspaceTabKey } from './utils'
 import './AgentsPage.css'
-import { PageHeader } from '../../components/common'
+import { PageHeader, TermText } from '../../components/common'
 import { Tips } from '../../components/common/Tips'
 
 const { Text } = Typography
@@ -479,7 +479,7 @@ export default function AgentsPage() {
             key: 'agents',
             label: (
               <Space size={4}>
-                {tp('workspaceTabs.agents', { defaultValue: 'Agent List' })}
+                <TermText text={tp('workspaceTabs.agents', { defaultValue: 'Agent List' })} only={['agent']} />
                 <Tips template="管理当前工作区下的全部 Agent：搜索、按状态/所有权筛选、切换列表或卡片视图，并进入详情或编辑。" />
               </Space>
             ),
@@ -508,7 +508,7 @@ export default function AgentsPage() {
                 <Card
                   title={
                     <Space size={4}>
-                      Agent 状态
+                      <TermText text="Agent 状态" only={['agent']} />
                       <Tips template="展示当前工作区内各 Agent 的实时状态、活跃任务数与资源占用，便于快速发现异常或空闲的 Agent。" />
                     </Space>
                   }

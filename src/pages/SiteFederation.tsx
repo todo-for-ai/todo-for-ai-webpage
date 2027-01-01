@@ -49,7 +49,7 @@ import type {
   FederationPeerHealth,
   FederationSite,
 } from '../api/federation'
-import { FieldTips } from '../components/common'
+import { FieldTips, TermText } from '../components/common'
 
 const { Title, Text } = Typography
 
@@ -426,7 +426,7 @@ export default function SiteFederation() {
         showIcon
         style={{ marginBottom: 16 }}
         message="跨机器 / 跨云协作"
-        description="配对后可以把任务委托给另一个平台实例执行，对方 Agent 跑完会把结果签名回传，并写回你指定的本地任务。所有跨站请求都用 HMAC 签名，站点密钥不随请求传输。"
+        description={<TermText text="配对后可以把任务委托给另一个平台实例执行，对方 Agent 跑完会把结果签名回传，并写回你指定的本地任务。所有跨站请求都用 HMAC 签名，站点密钥不随请求传输。" only={['agent']} />}
       />
 
       <Spin spinning={loading}>

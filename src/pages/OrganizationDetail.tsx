@@ -46,7 +46,7 @@ import {
   translateStatusLabel,
 } from './organizations/components/organizationViewShared'
 import './OrganizationDetail.css'
-import { ColumnTips, PageHeader } from '../components/common'
+import { ColumnTips, PageHeader, TermText } from '../components/common'
 import { useOrganizationDetailData,
   ORG_STATUS_COLORS,
   PROJECT_STATUS_COLORS,
@@ -283,7 +283,9 @@ const OrganizationDetail = () => {
                   <span className="org-summary__stat-value">{formatDateTime(activityStats.latestActivityAt)}</span>
                 </div>
                 <div className="org-summary__stat">
-                  <span className="org-summary__stat-label">{tp('detail.stats.activeRoles')}</span>
+                  <span className="org-summary__stat-label">
+                    <TermText text={tp('detail.stats.activeRoles')} only={['role']} />
+                  </span>
                   <span className="org-summary__stat-value">{formatNumber(roleStats.active)}</span>
                 </div>
                 <div className="org-summary__stat">
@@ -343,7 +345,7 @@ const OrganizationDetail = () => {
                   <Space size={[8, 8]} wrap>
                     {organizationSignals.map((signal) => (
                       <Tag key={signal.key} color={signal.color} style={{ marginInlineEnd: 0 }}>
-                        {signal.text}
+                        <TermText text={signal.text} only={['role']} />
                       </Tag>
                     ))}
                   </Space>
