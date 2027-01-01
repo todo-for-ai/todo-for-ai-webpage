@@ -497,7 +497,8 @@
     "oauth": "OAuth: the standard for third-party sign-in and delegated access (this platform uses OAuth 2.0 / OIDC against the unified account). Users never hand over a password, only a limited scope.",
     "jwt": "JWT (JSON Web Token): a self-contained signed token. A server can verify the signature and trust the identity and permissions inside without hitting the database, common for APIs and SSO.",
     "http": "HTTP (HyperText Transfer Protocol): the request/response protocol between browsers and servers. Page loads and API calls all use it; POST submits data, GET reads it.",
-    "json": "JSON (JavaScript Object Notation): a plain-text structured data format built from braces and key/value pairs. All of the platform's REST request and response bodies are JSON."
+    "json": "JSON (JavaScript Object Notation): a plain-text structured data format built from braces and key/value pairs. All of the platform's REST request and response bodies are JSON.",
+    "autoRun": "Auto Run: a switch in the agent runtime config. When on, newly created AI tasks inside its effective scope (projects under its organization, limited to the projects it is allowed to work on) are claimed and executed automatically; when off, tasks wait for manual assignment."
   },
   "pageIntro": {
     "kanban": {

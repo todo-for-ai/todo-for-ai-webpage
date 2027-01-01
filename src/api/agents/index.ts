@@ -294,6 +294,7 @@ export type {
 } from './keyTypes'
 export type {
   AgentRunnerConfig,
+  AutoRunScope,
   UpdateAgentRunnerConfigRequest,
   AgentTrigger,
   AgentTriggerListResponse,

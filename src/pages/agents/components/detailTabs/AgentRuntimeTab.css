@@ -237,3 +237,14 @@
     font-size: 12px;
   }
 }
+
+/* Auto Run：开关 + 生效范围 */
+.agent-runtime-tab__auto-run-scope {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px dashed #f0f0f0;
+}
+
+.agent-runtime-tab__auto-run-scope .ant-descriptions {
+  margin-top: 8px;
+}

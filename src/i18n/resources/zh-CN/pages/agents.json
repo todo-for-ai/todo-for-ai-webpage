@@ -312,7 +312,8 @@
       "notConfigured": "运行时未配置",
       "sections": {
         "execution": "执行设置",
-        "sandbox": "沙盒配置"
+        "sandbox": "沙盒配置",
+        "autoRun": "自动干活"
       },
       "fields": {
         "executionMode": {
@@ -332,6 +333,22 @@
           "tooltip": "启用平台托管的运行器基础设施",
           "enabled": "已启用 - 平台管理任务执行",
           "disabled": "已禁用 - 自行管理执行"
+        },
+        "autoRunEnabled": {
+          "label": "自动干活",
+          "tooltip": "开启后，该生效范围内新出现的 AI 任务会被这个 Agent 自动领取并执行；关闭时任务留在待办里等人工指派。",
+          "enabled": "已开启 - 范围内新任务自动领取",
+          "disabled": "已关闭 - 等人工指派",
+          "scopeLabel": "生效范围",
+          "scopeTooltip": "自动领取只在这个范围内有效：所属组织下的项目，且不超出该 Agent 被授权的项目清单。",
+          "scopeOrganization": "所属组织",
+          "scopeAllProjects": "全部项目",
+          "scopeProjectList": "授权项目",
+          "scopeNoProject": "（没有授权项目，范围为空）",
+          "organizationFallback": "组织 #{id}",
+          "projectFallback": "项目 #{id}",
+          "needsRunner": "提示：自动干活依赖 Runner（拉取模式），当前未启用 Runner 时不会真的领取任务。",
+          "editHint": "保存后立即生效，下次有新任务进入待办时即按新设置领取。"
         },
         "configVersion": {
           "label": "配置版本",
